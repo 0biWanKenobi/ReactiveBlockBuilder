@@ -3,14 +3,14 @@
 	import type { Snippet } from 'svelte';
 
 	type ButtonProps = {
-		type?: Element;
+		elemType?: Element;
 		to?: HTMLElement;
 		onclick?: (event: MouseEvent | KeyboardEvent) => void;
 		children?: Snippet;
 	} & Partial<NativeProps<Element>>;
 
 	let {
-		type = 'button' as Element,
+		elemType: type = 'button' as Element,
 		to = $bindable(),
 		onclick,
 		children,
