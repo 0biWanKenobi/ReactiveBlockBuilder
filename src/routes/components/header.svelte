@@ -3,15 +3,56 @@
 	import PopoverMenu from '#lib/components/popover/PopoverMenu.svelte';
 	import PopoverMenuItem from '#lib/components/popover/PopoverMenuItem.svelte';
 	import Switch from '#lib/components/Switch.svelte';
+	import type { ThemeStyleStore } from '#lib/themes/store.ts';
 	import type { Tab } from '#lib/types/shared.ts';
 	import { getViewState } from '#lib/viewState.svelte.ts';
 
 	export type EditorMode = 'design' | 'play';
-	type HeaderProps = { mode: EditorMode };
+	type HeaderProps = { mode: EditorMode; themeStore: ThemeStyleStore };
 
-	let { mode = $bindable('design') }: HeaderProps = $props();
+	let { mode = $bindable('design'), themeStore }: HeaderProps = $props();
 
 	const viewState = getViewState();
+
+	const theme = $derived(themeStore.appliedCSS);
+
+	async function save() {
+		const { editor, sheet } = await import('#lib/editor/editor.svelte');
+		const { default: JSZip } = await import('jszip');
+		const formulas = JSON.stringify(sheet);
+		const document = JSON.stringify(editor.getJSON());
+		const themeSource = $theme;
+
+		const zip = new JSZip();
+		zip
+			.file('formulas.json', formulas)
+			.file('document.json', document)
+			.file('theme.css', themeSource);
+
+		const file = await zip.generateAsync({ type: 'uint8array' });
+
+		downloadZip(file, 'sheet.zip');
+	}
+
+	function downloadZip(data: Uint8Array<ArrayBufferLike>, filename: string): void {
+		const blob = new Blob([new Uint8Array(data)], {
+			type: 'application/zip'
+		});
+
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement('a');
+
+		a.href = url;
+		a.download = filename;
+
+		document.body.appendChild(a);
+		a.click();
+		a.remove();
+
+		setTimeout(() => URL.revokeObjectURL(url), 60_000);
+	}
+
+	async function open() {}
 
 	let definitionMenu: HTMLDivElement;
 </script>
@@ -38,7 +79,7 @@
 			aria-label="Tabs"
 		/>
 		<div>
-			<Button title="Save">💾</Button>
+			<Button title="Save" onclick={save}>💾</Button>
 			<Button title="Open">📂</Button>
 		</div>
 

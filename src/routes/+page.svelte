@@ -226,7 +226,7 @@
 </svelte:head>
 
 <div class="workspace" class:playing={mode === 'play'}>
-	<Header bind:mode />
+	<Header bind:mode themeStore={themeStyles} />
 
 	<div
 		class="editor-layout"
