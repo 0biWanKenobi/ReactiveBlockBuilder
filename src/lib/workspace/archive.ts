@@ -37,6 +37,27 @@ export async function writeArchive(archive: WorkspaceArchive): Promise<Uint8Arra
 	return zip.generateAsync({ type: 'uint8array' });
 }
 
+/** Parses a serialized sheet document (as saved in archives and storage). */
+export function parseDocument(json: string): JSONContent {
+	const document = JSON.parse(json) as JSONContent;
+	if (document?.type !== 'doc') throw new Error('document.json is not a sheet document');
+	return document;
+}
+
+/** Parses serialized formula fields (as saved in archives and storage). */
+export function parseFormulas(json: string): Sheet {
+	const formulas = JSON.parse(json) as Sheet;
+	if (!formulas || typeof formulas !== 'object' || Array.isArray(formulas)) {
+		throw new Error('formulas.json must be an object');
+	}
+	for (const [key, value] of Object.entries(formulas)) {
+		if (validateId(key) || !value || typeof value.formula !== 'string') {
+			throw new Error(`Invalid formula field ${key}`);
+		}
+	}
+	return formulas;
+}
+
 /** Parses and fully validates an archive; throws before anything can be applied. */
 export async function readArchive(
 	data: Blob | ArrayBuffer | Uint8Array
@@ -49,18 +70,8 @@ export async function readArchive(
 		return entry.async('string');
 	};
 
-	const document = JSON.parse(await read('document.json')) as JSONContent;
-	if (document?.type !== 'doc') throw new Error('document.json is not a sheet document');
-
-	const formulas = JSON.parse(await read('formulas.json')) as Sheet;
-	if (!formulas || typeof formulas !== 'object' || Array.isArray(formulas)) {
-		throw new Error('formulas.json must be an object');
-	}
-	for (const [key, value] of Object.entries(formulas)) {
-		if (validateId(key) || !value || typeof value.formula !== 'string') {
-			throw new Error(`Invalid formula field ${key}`);
-		}
-	}
+	const document = parseDocument(await read('document.json'));
+	const formulas = parseFormulas(await read('formulas.json'));
 
 	const theme = { ...defaultThemeStylesheets };
 	// Entries are listed in write order, which is the library's cascade order.

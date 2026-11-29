@@ -7,7 +7,9 @@ import { customNodeSync } from '../editor/customNodes';
 import { editor, sheet } from '../editor/editor.svelte';
 import { LocalStorageAdapter } from '../storage/StorageAdapter';
 import { createThemeStyleStore } from '../themes/store';
-import { readArchive, writeArchive } from './archive';
+import type { JSONContent } from '@tiptap/core';
+import type { Sheet } from '../formula/engine';
+import { parseDocument, parseFormulas, readArchive, writeArchive } from './archive';
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -25,11 +27,43 @@ export function createWorkspace(report: (message: string) => void) {
 		library.css = Object.fromEntries(entries);
 	}
 
+	/** Swaps formula fields in place: formula node views reference the `sheet` proxy. */
+	function applyFormulas(formulas: Sheet) {
+		for (const key of Object.keys(sheet)) delete sheet[key];
+		for (const [key, value] of Object.entries(formulas)) {
+			sheet[key] = { id: key, formula: value.formula };
+		}
+	}
+
+	/** Replaces the whole document; needs the library loaded to expand custom blocks. */
+	function applyDocument(document: JSONContent) {
+		editor
+			.chain()
+			.command(({ tr }) => {
+				// A full replacement is a validated import, not an undoable edit.
+				tr.setMeta(customNodeSync, true).setMeta('addToHistory', false);
+				return true;
+			})
+			.setContent(prepareDocument(document, library))
+			.run();
+	}
+
 	async function init() {
 		void themeStore.load();
 		try {
 			library.replace(await repository.list());
 			await reloadBlockStyles();
+			const [formulas, document] = await Promise.all([
+				repository.readFormulas(),
+				repository.readDocument()
+			]);
+			// Parse both before applying either, so a corrupt entry keeps the sample sheet.
+			const parsed = {
+				formulas: formulas === null ? null : parseFormulas(formulas),
+				document: document === null ? null : parseDocument(document)
+			};
+			if (parsed.formulas) applyFormulas(parsed.formulas);
+			if (parsed.document) applyDocument(parsed.document);
 		} catch (error) {
 			report(`Storage initialization failed: ${errorText(error)}`);
 		}
@@ -48,7 +82,7 @@ export function createWorkspace(report: (message: string) => void) {
 		download(data, 'sheet.zip');
 	}
 
-	/** Replaces the whole workspace (stored and in memory) with an archive's contents. */
+	/** Replaces the workspace with an archive, both in storage and in the live editor. */
 	async function load(file: Blob) {
 		try {
 			const archive = await readArchive(file);
@@ -67,21 +101,11 @@ export function createWorkspace(report: (message: string) => void) {
 			);
 
 			await themeStore.replace(archive.theme);
+			await repository.writeFormulas(JSON.stringify(archive.formulas));
+			await repository.writeDocument(JSON.stringify(archive.document));
 
-			// Preserve the reactive proxy: formula node views reference it.
-			for (const key of Object.keys(sheet)) delete sheet[key];
-			for (const [key, value] of Object.entries(archive.formulas)) {
-				sheet[key] = { id: key, formula: value.formula };
-			}
-
-			editor
-				.chain()
-				.command(({ tr }) => {
-					tr.setMeta(customNodeSync, true);
-					return true;
-				})
-				.setContent(prepareDocument(archive.document, library))
-				.run();
+			applyFormulas(archive.formulas);
+			applyDocument(archive.document);
 
 			report('Sheet opened');
 		} catch (error) {

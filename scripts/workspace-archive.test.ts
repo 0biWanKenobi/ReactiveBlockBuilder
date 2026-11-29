@@ -4,7 +4,14 @@ import { createDefinition } from '../src/lib/custom-blocks/model';
 import type { CustomBlockDefinition, PopulatedNode } from '../src/lib/custom-blocks/types';
 import { initialFields, sampleDocument } from '../src/lib/sample';
 import { defaultThemeStylesheets } from '../src/lib/themes/styles';
-import { readArchive, writeArchive, type WorkspaceArchive } from '../src/lib/workspace/archive';
+import { CustomBlockRepository } from '../src/lib/custom-blocks/repository';
+import {
+	parseDocument,
+	parseFormulas,
+	readArchive,
+	writeArchive,
+	type WorkspaceArchive
+} from '../src/lib/workspace/archive';
 
 const empty = { get: () => undefined, list: () => [] };
 const block = (name: string): CustomBlockDefinition =>
@@ -58,4 +65,20 @@ test('invalid archives are rejected before anything is applied', async () => {
 	await expect(broken((zip) => zip.file('blocks/orphan.css', '.x {}'))).rejects.toThrow(
 		'blocks/orphan.json'
 	);
+});
+
+test('the sheet document and formulas persist through the repository', async () => {
+	const files = new Map<string, string>();
+	const repository = new CustomBlockRepository({
+		read: async (path) => files.get(path) ?? null,
+		write: async (path, content) => void files.set(path, content),
+		delete: async (path) => void files.delete(path),
+		list: async () => []
+	});
+	expect(await repository.readDocument()).toBeNull();
+	expect(await repository.readFormulas()).toBeNull();
+	await repository.writeDocument(JSON.stringify(sampleDocument));
+	await repository.writeFormulas(JSON.stringify(initialFields));
+	expect(parseDocument((await repository.readDocument())!)).toEqual(sampleDocument);
+	expect(parseFormulas((await repository.readFormulas())!)).toEqual(initialFields);
 });
