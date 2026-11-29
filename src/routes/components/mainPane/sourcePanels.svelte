@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import type { JSONContent } from '@tiptap/core';
 	import type { Node } from '@tiptap/pm/model';
-	import Dialog from '#lib/components/Dialog.svelte';
+	import UnappliedJsonDialog from '#lib/components/UnappliedJsonDialog.svelte';
 	import CodeEditor from '#lib/editor/CodeEditor.svelte';
 	import ThemeCSS from './themeCSS.svelte';
 	import type { ThemeStylesheet } from '#lib/themes/styles';
@@ -16,7 +16,7 @@
 	import { getViewState } from '#lib/viewState.svelte.ts';
 	import type { ThemeStyleStore } from '#lib/themes/store';
 	import { editor, sheet } from '#lib/editor/editor.svelte';
-	import { getWorkspace } from '#lib/workspace/workspace.svelte.ts';
+	import { getWorkspace, type DraftStatus } from '#lib/workspace/workspace.svelte.ts';
 
 	let {
 		mode,
@@ -85,42 +85,59 @@
 	}
 
 	type PanelKind = 'Document' | 'Formulas';
-	let savePrompt = $state<{ kind: PanelKind; previewChanged: boolean } | null>(null);
+	const panelTitles: Record<PanelKind, string> = {
+		Document: 'Sheet Definition',
+		Formulas: 'Formula Definitions'
+	};
 
+	function status(kind: PanelKind): DraftStatus {
+		return kind === 'Document'
+			? {
+					draftEdited: !sameJSON(jsonSource, documentSync.text),
+					previewChanged: !editor.state.doc.eq(documentSync.doc)
+				}
+			: {
+					draftEdited: !sameJSON(formulaSource, formulasSync.text),
+					previewChanged: serializeFormulas() !== formulasSync.preview
+				};
+	}
+
+	const applyPanel = (kind: PanelKind) =>
+		kind === 'Document' ? applyDocumentToPreview() : applyFormulasToPreview();
 	const persist = (kind: PanelKind) =>
 		kind === 'Document' ? workspace.saveDocument() : workspace.saveFormulas();
 
+	// The drafts stay here; the workspace only queries them (e.g. for the header Save).
+	onMount(() => {
+		const unregister = (['Document', 'Formulas'] as const).map((kind) =>
+			workspace.registerDraft({
+				label: panelTitles[kind],
+				status: () => status(kind),
+				apply: () => applyPanel(kind)
+			})
+		);
+		return () => unregister.forEach((off) => off());
+	});
+
+	let savePrompt = $state<{
+		label: string;
+		previewChanged: boolean;
+		savePreview: () => void;
+		applyAndSave: () => void;
+	} | null>(null);
+
 	/** Saves the preview, first asking what to do with unapplied JSON edits. */
 	function requestSave(kind: PanelKind) {
-		const draftEdited =
-			kind === 'Document'
-				? !sameJSON(jsonSource, documentSync.text)
-				: !sameJSON(formulaSource, formulasSync.text);
+		const { draftEdited, previewChanged } = status(kind);
 		if (!draftEdited) return void persist(kind);
-		const previewChanged =
-			kind === 'Document'
-				? !editor.state.doc.eq(documentSync.doc)
-				: serializeFormulas() !== formulasSync.preview;
-		savePrompt = { kind, previewChanged };
-	}
-
-	function applyAndSave(kind: PanelKind) {
-		const applied = kind === 'Document' ? applyDocumentToPreview() : applyFormulasToPreview();
-		if (applied) void persist(kind);
-	}
-
-	// Built from plain arguments: the dialog clears `savePrompt` before running an action.
-	function savePromptButtons(kind: PanelKind, previewChanged: boolean) {
-		return [
-			{ text: 'Cancel' },
-			{ text: 'Save preview only', action: () => void persist(kind) },
-			{
-				text: 'Apply JSON & save',
-				primary: true,
-				danger: previewChanged,
-				action: () => applyAndSave(kind)
+		savePrompt = {
+			label: panelTitles[kind],
+			previewChanged,
+			savePreview: () => void persist(kind),
+			applyAndSave: () => {
+				if (applyPanel(kind)) void persist(kind);
 			}
-		];
+		};
 	}
 
 	type EditorProps = typeof editorProps;
@@ -130,7 +147,7 @@
 				return null;
 			case 'Document':
 				return {
-					title: 'Sheet Definition',
+					title: panelTitles.Document,
 					value: jsonSource,
 					onchange: (v: string) => (jsonSource = v),
 					apply: applyDocumentToPreview,
@@ -139,7 +156,7 @@
 				};
 			case 'Formulas':
 				return {
-					title: 'Formula Definitions',
+					title: panelTitles.Formulas,
 					value: formulaSource,
 					onchange: (v: string) => (formulaSource = v),
 					apply: applyFormulasToPreview,
@@ -305,14 +322,12 @@
 </SlideUp>
 
 {#if savePrompt}
-	<Dialog
-		bind:open={() => true, (open) => !open && (savePrompt = null)}
-		title="Save unapplied JSON?"
-		message={'The JSON panel has edits that are not applied to the preview. ' +
-			(savePrompt.previewChanged
-				? 'The preview has also changed since the last sync: applying the JSON will discard those preview changes.'
-				: 'Save the preview as it is, or apply the JSON first?')}
-		buttons={savePromptButtons(savePrompt.kind, savePrompt.previewChanged)}
+	<UnappliedJsonDialog
+		labels={[savePrompt.label]}
+		previewChanged={savePrompt.previewChanged}
+		onSavePreview={savePrompt.savePreview}
+		onApplyAndSave={savePrompt.applyAndSave}
+		onClose={() => (savePrompt = null)}
 	/>
 {/if}
 

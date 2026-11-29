@@ -3,6 +3,7 @@
 	import PopoverMenu from '#lib/components/popover/PopoverMenu.svelte';
 	import PopoverMenuItem from '#lib/components/popover/PopoverMenuItem.svelte';
 	import Switch from '#lib/components/Switch.svelte';
+	import UnappliedJsonDialog from '#lib/components/UnappliedJsonDialog.svelte';
 	import type { Tab } from '#lib/types/shared.ts';
 	import { getViewState } from '#lib/viewState.svelte.ts';
 	import { getWorkspace } from '#lib/workspace/workspace.svelte.ts';
@@ -13,6 +14,18 @@
 
 	const viewState = getViewState();
 	const workspace = getWorkspace();
+
+	let savePrompt = $state<{ labels: string[]; previewChanged: boolean } | null>(null);
+
+	/** Saves the workspace, first asking what to do with any panel's unapplied JSON. */
+	function save() {
+		const unapplied = workspace.unappliedDrafts();
+		if (!unapplied.length) return void workspace.save();
+		savePrompt = {
+			labels: unapplied.map(({ provider }) => provider.label),
+			previewChanged: unapplied.some(({ previewChanged }) => previewChanged)
+		};
+	}
 
 	async function open(picker: HTMLInputElement) {
 		const file = picker.files?.[0];
@@ -47,7 +60,7 @@
 			aria-label="Tabs"
 		/>
 		<div>
-			<Button title="Save" onclick={() => workspace.save()}>💾</Button>
+			<Button title="Save" onclick={save}>💾</Button>
 			<Button title="Export" onclick={() => workspace.exportArchive()}>📤</Button>
 			<input
 				id="file-picker"
@@ -91,6 +104,16 @@
 		aria-label="Editor mode"
 	/>
 </header>
+
+{#if savePrompt}
+	<UnappliedJsonDialog
+		labels={savePrompt.labels}
+		previewChanged={savePrompt.previewChanged}
+		onSavePreview={() => void workspace.save()}
+		onApplyAndSave={() => void workspace.save({ applyDrafts: true })}
+		onClose={() => (savePrompt = null)}
+	/>
+{/if}
 
 <style>
 	.center-header-actions {

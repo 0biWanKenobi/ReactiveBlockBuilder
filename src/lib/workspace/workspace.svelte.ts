@@ -11,6 +11,17 @@ import type { JSONContent } from '@tiptap/core';
 import type { Sheet } from '../formula/engine';
 import { parseDocument, parseFormulas, readArchive, writeArchive } from './archive';
 
+/** Sync state of an editable source (e.g. a JSON panel) against the live preview. */
+export type DraftStatus = { draftEdited: boolean; previewChanged: boolean };
+
+/** A source that owns a draft of preview state; registered so saves can query it. */
+export type DraftProvider = {
+	label: string;
+	status(): DraftStatus;
+	/** Applies the draft to the preview; false (after reporting why) when it cannot. */
+	apply(): boolean;
+};
+
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 export function createWorkspace(report: (message: string) => void) {
@@ -19,6 +30,22 @@ export function createWorkspace(report: (message: string) => void) {
 	const themeStore = createThemeStyleStore(repository, report);
 	/** Bumped whenever the document and formulas are replaced wholesale (restore, open). */
 	let revision = $state(0);
+	let drafts: DraftProvider[] = [];
+
+	/** Registers a draft source; returns the matching unregister function. */
+	function registerDraft(provider: DraftProvider) {
+		drafts = [...drafts, provider];
+		return () => {
+			drafts = drafts.filter((draft) => draft !== provider);
+		};
+	}
+
+	/** Draft sources whose edits are not applied to the preview yet. */
+	function unappliedDrafts() {
+		return drafts
+			.map((provider) => ({ provider, ...provider.status() }))
+			.filter(({ draftEdited }) => draftEdited);
+	}
 
 	async function reloadBlockStyles() {
 		const entries = await Promise.all(
@@ -92,8 +119,14 @@ export function createWorkspace(report: (message: string) => void) {
 		}
 	}
 
-	/** Persists everything on screen: document, formulas and every theme draft. */
-	async function save() {
+	/**
+	 * Persists everything on screen: document, formulas and every theme draft.
+	 * With `applyDrafts`, unapplied draft sources are applied first; a failed apply aborts.
+	 */
+	async function save({ applyDrafts = false } = {}) {
+		if (applyDrafts) {
+			for (const { provider } of unappliedDrafts()) if (!provider.apply()) return;
+		}
 		try {
 			// Custom blocks need nothing here: they are stored whenever a definition is saved.
 			await Promise.all([
@@ -164,6 +197,8 @@ export function createWorkspace(report: (message: string) => void) {
 		reloadBlockStyles,
 		saveDocument,
 		saveFormulas,
+		registerDraft,
+		unappliedDrafts,
 		save,
 		exportArchive,
 		load
