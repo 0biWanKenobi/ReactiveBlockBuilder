@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import type { JSONContent } from '@tiptap/core';
 	import CodeEditor from '#lib/editor/CodeEditor.svelte';
 	import ThemeCSS from './themeCSS.svelte';
@@ -7,7 +8,7 @@
 	import { customNodeSync } from '#lib/editor/customNodes';
 	import { prepareDocument } from '#lib/custom-blocks/model';
 	import { DEFAULT_THEME } from '#lib/custom-blocks/repository';
-	import { allowedNodeTypes, initialFields, sampleDocument, validateId, type Sheet } from '#lib';
+	import { allowedNodeTypes, validateId, type Sheet } from '#lib';
 	import type { EditorMode } from '../leftSidebar.svelte';
 	import SlideUp from '#lib/components/SlideUp.svelte';
 	import { getViewState } from '#lib/viewState.svelte.ts';
@@ -37,19 +38,25 @@
 		themeId: string;
 	};
 
-	let jsonSource = $state(
+	const serializeDocument = () =>
 		JSON.stringify(
-			{
-				version: 1,
-				themeId: DEFAULT_THEME,
-				document: sampleDocument
-			},
+			{ version: 1, themeId: DEFAULT_THEME, document: editor.getJSON() } satisfies SavedSheet,
 			null,
 			2
-		)
-	);
+		);
+	const serializeFormulas = () => JSON.stringify($state.snapshot(sheet), null, 2);
 
-	let formulaSource = $state(JSON.stringify(initialFields, null, 2));
+	let jsonSource = $state(serializeDocument());
+	let formulaSource = $state(serializeFormulas());
+
+	// A restored or opened sheet replaces both sources, like a fresh start would.
+	$effect(() => {
+		if (!workspace.revision) return;
+		untrack(() => {
+			jsonSource = serializeDocument();
+			formulaSource = serializeFormulas();
+		});
+	});
 
 	type EditorProps = typeof editorProps;
 	const editorProps = $derived.by(() => {
@@ -87,17 +94,12 @@
 	}
 
 	function readDocumentFromPreview() {
-		const saved: SavedSheet = {
-			version: 1,
-			themeId: DEFAULT_THEME,
-			document: editor.getJSON()
-		};
-		jsonSource = JSON.stringify(saved, null, 2);
+		jsonSource = serializeDocument();
 		onMessage('Current sheet serialized below');
 	}
 
 	function readFormulasFromPreview() {
-		formulaSource = JSON.stringify(structuredClone($state.snapshot(sheet)), null, 2);
+		formulaSource = serializeFormulas();
 		onMessage('Current formulas serialized below');
 	}
 

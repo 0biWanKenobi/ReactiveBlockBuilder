@@ -17,6 +17,8 @@ export function createWorkspace(report: (message: string) => void) {
 	const library = new CustomBlockLibrary();
 	const repository = new CustomBlockRepository(new LocalStorageAdapter());
 	const themeStore = createThemeStyleStore(repository, report);
+	/** Bumped whenever the document and formulas are replaced wholesale (restore, open). */
+	let revision = $state(0);
 
 	async function reloadBlockStyles() {
 		const entries = await Promise.all(
@@ -64,6 +66,7 @@ export function createWorkspace(report: (message: string) => void) {
 			};
 			if (parsed.formulas) applyFormulas(parsed.formulas);
 			if (parsed.document) applyDocument(parsed.document);
+			if (parsed.formulas || parsed.document) revision++;
 		} catch (error) {
 			report(`Storage initialization failed: ${errorText(error)}`);
 		}
@@ -126,6 +129,7 @@ export function createWorkspace(report: (message: string) => void) {
 
 			applyFormulas(archive.formulas);
 			applyDocument(archive.document);
+			revision++;
 
 			report('Sheet opened');
 		} catch (error) {
@@ -134,6 +138,9 @@ export function createWorkspace(report: (message: string) => void) {
 	}
 
 	return {
+		get revision() {
+			return revision;
+		},
 		library,
 		repository,
 		themeStore,
