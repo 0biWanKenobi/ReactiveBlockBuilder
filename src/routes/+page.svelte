@@ -2,9 +2,6 @@
 	import { onMount } from 'svelte';
 	import '../styles/shared.css';
 	import CustomBlockEditorModal from '../lib/custom-blocks/CustomBlockEditorModal.svelte';
-	import { CustomBlockLibrary } from '../lib/custom-blocks/library.svelte';
-	import { CustomBlockRepository } from '../lib/custom-blocks/repository';
-	import { LocalStorageAdapter } from '../lib/storage/StorageAdapter';
 	import {
 		createDefinition,
 		makeInstance,
@@ -21,19 +18,16 @@
 	import RightSidebar from './components/rightSidebar.svelte';
 	import SidePane from './components/sidePane/sidePane.svelte';
 	import type { ThemeStylesheet } from '#lib/themes/styles';
-	import { createThemeStyleStore } from '#lib/themes/store';
 	import { ViewState, setViewState } from '#lib/viewState.svelte.ts';
 	import Header from './components/header.svelte';
 	import { editor } from '#lib/editor/editor.svelte';
+	import { createWorkspace, setWorkspace } from '#lib/workspace/workspace.svelte.ts';
 
 	let mode = $state<'design' | 'play'>('design');
 	setViewState(new ViewState());
 	let leftCollapsed = $state(false);
 	let rightCollapsed = $state(false);
 	let rightDismissed = $state(false);
-	const library = new CustomBlockLibrary();
-	const repository = new CustomBlockRepository(new LocalStorageAdapter());
-	let blockCSS = $state<Record<string, string>>({});
 	let editedBlock = $state<CustomBlockDefinition | null>(null);
 	let editedCSS = $state<string | null>(null);
 	let editedNeedsSync = $state(false);
@@ -47,7 +41,8 @@
 	let rememberChoice = $state(false);
 	let message = $state('');
 	let activeStylesheet = $state<ThemeStylesheet>('base');
-	const themeStyles = createThemeStyleStore(repository, (next) => (message = next));
+	const workspace = setWorkspace(createWorkspace((next) => (message = next)));
+	const { library, repository, themeStore: themeStyles } = workspace;
 
 	$effect(() => {
 		const mapConversion = ({ transaction }: { transaction: Transaction }) => {
@@ -62,32 +57,12 @@
 	});
 
 	onMount(() => {
-		void themeStyles.load();
-		void (async () => {
-			try {
-				library.replace(await repository.list());
-				await reloadBlockStyles();
-			} catch (error) {
-				message = `Storage initialization failed: ${error instanceof Error ? error.message : String(error)}`;
-			}
-		})();
+		void workspace.init();
 
 		return () => {
 			editor.destroy();
 		};
 	});
-
-	async function reloadBlockStyles() {
-		const styles: Record<string, string> = {};
-
-		const promises = library
-			.list()
-			.map((def) =>
-				repository.readBlockCSS(def.typeId).then((style) => (styles[def.typeId] = style))
-			);
-		await Promise.all(promises);
-		blockCSS = styles;
-	}
 
 	function startNewDefinition(pos: number) {
 		const node = editor.state.doc.nodeAt(pos);
@@ -186,12 +161,12 @@
 				synchronizeCustomNodes(editor, library);
 			}
 			// Keep the library's cascade order without rereading unchanged stylesheets.
-			blockCSS = Object.fromEntries(
+			library.css = Object.fromEntries(
 				library
 					.list()
 					.map(({ typeId }) => [
 						typeId,
-						typeId === definition.typeId ? blockStyle : blockCSS[typeId]
+						typeId === definition.typeId ? blockStyle : library.css[typeId]
 					])
 			);
 			if (definitionTrail.length) {
@@ -226,14 +201,7 @@
 </svelte:head>
 
 <div class="workspace" class:playing={mode === 'play'}>
-	<Header
-		bind:mode
-		themeStore={themeStyles}
-		blocks={{
-			css: blockCSS,
-			json: library
-		}}
-	/>
+	<Header bind:mode />
 
 	<div
 		class="editor-layout"
@@ -264,7 +232,7 @@
 				}}
 				onBlockDelete={async ({ success, message: msg }) => {
 					if (!success) message = msg;
-					else await reloadBlockStyles();
+					else await workspace.reloadBlockStyles();
 				}}
 			/>
 		</SidePane>
@@ -272,7 +240,6 @@
 		<MainPane
 			{mode}
 			{library}
-			{blockCSS}
 			{themeStyles}
 			bind:activeStylesheet
 			bind:message
@@ -300,7 +267,7 @@
 	{#key editedBlock.typeId}
 		<CustomBlockEditorModal
 			initial={editedBlock}
-			initialCSS={editedCSS ?? blockCSS[editedBlock.typeId] ?? ''}
+			initialCSS={editedCSS ?? library.css[editedBlock.typeId] ?? ''}
 			initialNeedsSync={editedNeedsSync}
 			{library}
 			onSave={saveDefinition}

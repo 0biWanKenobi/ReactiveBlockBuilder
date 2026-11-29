@@ -89,6 +89,15 @@ export function createThemeStyleStore(
 				state.update((value) => ({ ...value, saving: false }));
 			}
 		},
+		/** Persists and applies every stylesheet at once, e.g. when opening an archive. */
+		async replace(styles: ThemeStylesheets) {
+			await Promise.all(
+				themeStylesheetIds.map((section) =>
+					repository.writeThemeStylesheet(section, styles[section])
+				)
+			);
+			state.update((value) => ({ ...value, drafts: { ...styles }, saved: { ...styles } }));
+		},
 		discard(section: ThemeStylesheet) {
 			edit(section, get(state).saved[section]);
 			onMessage(`${label(section)} theme CSS discarded`);

@@ -3,32 +3,22 @@
 	import PopoverMenu from '#lib/components/popover/PopoverMenu.svelte';
 	import PopoverMenuItem from '#lib/components/popover/PopoverMenuItem.svelte';
 	import Switch from '#lib/components/Switch.svelte';
-	import { loadEditorState, saveEditorState, type Blocks } from '#lib/editor/editor.svelte';
-	import type { ThemeStyleStore } from '#lib/themes/store.ts';
 	import type { Tab } from '#lib/types/shared.ts';
 	import { getViewState } from '#lib/viewState.svelte.ts';
+	import { getWorkspace } from '#lib/workspace/workspace.svelte.ts';
 
 	export type EditorMode = 'design' | 'play';
 
-	type HeaderProps = {
-		mode: EditorMode;
-		themeStore: ThemeStyleStore;
-		blocks: Blocks;
-	};
-
-	let { mode = $bindable('design'), themeStore, blocks }: HeaderProps = $props();
+	let { mode = $bindable('design') }: { mode: EditorMode } = $props();
 
 	const viewState = getViewState();
-
-	async function save() {
-		await saveEditorState($themeStore.drafts, blocks);
-	}
-
-	let userLoadedSheet = $state<FileList>();
+	const workspace = getWorkspace();
 
 	async function open(picker: HTMLInputElement) {
-		if (!userLoadedSheet?.length) return;
-		await loadEditorState(userLoadedSheet[0]);
+		const file = picker.files?.[0];
+		if (!file) return;
+		await workspace.load(file);
+		// Let the same archive be picked again.
 		picker.value = '';
 	}
 
@@ -57,12 +47,11 @@
 			aria-label="Tabs"
 		/>
 		<div>
-			<Button title="Save" onclick={save}>💾</Button>
+			<Button title="Save" onclick={() => workspace.save()}>💾</Button>
 			<input
 				id="file-picker"
 				type="file"
 				accept=".zip"
-				bind:files={userLoadedSheet}
 				onchange={(e) => open(e.currentTarget)}
 				hidden
 			/>

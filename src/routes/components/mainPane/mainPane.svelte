@@ -14,7 +14,6 @@
 	let {
 		mode,
 		library,
-		blockCSS,
 		themeStyles,
 		activeStylesheet = $bindable('base'),
 		message = $bindable(''),
@@ -23,7 +22,6 @@
 	}: {
 		mode: EditorMode;
 		library: CustomBlockLibrary;
-		blockCSS: Record<string, string>;
 		themeStyles: ThemeStyleStore;
 		activeStylesheet: ThemeStylesheet;
 		message: string;
@@ -51,7 +49,7 @@
 
 	$effect(() => {
 		if (styleElement)
-			styleElement.textContent = $appliedThemeCSS + '\n' + Object.values(blockCSS).join('\n');
+			styleElement.textContent = $appliedThemeCSS + '\n' + Object.values(library.css).join('\n');
 	});
 
 	$effect(() => {

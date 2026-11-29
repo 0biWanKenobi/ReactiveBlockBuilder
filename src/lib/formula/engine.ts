@@ -35,10 +35,7 @@ function compile(source: string): CachedFormula {
 	return entry;
 }
 
-export function validateId(id: string): string | null {
-	return /^[A-Za-z_][A-Za-z0-9_]*$/.test(id)
-		? null : 'Use letters, digits, and underscores; start with a letter or underscore';
-}
+export { validateId } from './id';
 
 function synchronize(sheet: Sheet, id: string): FormulaContext {
 	let context = contexts.get(sheet);
