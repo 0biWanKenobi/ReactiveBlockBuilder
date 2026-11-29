@@ -13,6 +13,7 @@
 	import { getViewState } from '#lib/viewState.svelte.ts';
 	import type { ThemeStyleStore } from '#lib/themes/store';
 	import { editor, sheet } from '#lib/editor/editor.svelte';
+	import { getWorkspace } from '#lib/workspace/workspace.svelte.ts';
 
 	let {
 		mode,
@@ -28,6 +29,7 @@
 		onMessage: (message: string) => void;
 	} = $props();
 	const viewState = getViewState();
+	const workspace = getWorkspace();
 
 	type SavedSheet = {
 		version: 1;
@@ -60,7 +62,8 @@
 					value: jsonSource,
 					onchange: (v: string) => (jsonSource = v),
 					apply: applyDocumentToPreview,
-					read: readDocumentFromPreview
+					read: readDocumentFromPreview,
+					save: workspace.saveDocument
 				};
 			case 'Formulas':
 				return {
@@ -68,7 +71,8 @@
 					value: formulaSource,
 					onchange: (v: string) => (formulaSource = v),
 					apply: applyFormulasToPreview,
-					read: readFormulasFromPreview
+					read: readFormulasFromPreview,
+					save: workspace.saveFormulas
 				};
 		}
 	});
@@ -194,6 +198,14 @@
 			<div class="source-heading">
 				<strong>{editorProps.title}</strong>
 				<div class="source-actions">
+					<button
+						id="save-sheet-json"
+						title="Save preview to browser storage"
+						aria-label="Save {editorProps.title}"
+						onclick={editorProps.save}
+					>
+						💾
+					</button>
 					<button id="apply-sheet-json" onclick={editorProps.apply}>Apply to Preview</button>
 					<button id="sync-sheet-json" onclick={editorProps.read}>Sync from Preview</button>
 					<button

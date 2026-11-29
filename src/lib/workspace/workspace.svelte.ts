@@ -69,6 +69,26 @@ export function createWorkspace(report: (message: string) => void) {
 		}
 	}
 
+	/** Persists the live document, so it is restored on the next start. */
+	async function saveDocument() {
+		try {
+			await repository.writeDocument(JSON.stringify(editor.getJSON()));
+			report('Sheet definition saved');
+		} catch (error) {
+			report(`Save failed: ${errorText(error)}`);
+		}
+	}
+
+	/** Persists the live formula fields, so they are restored on the next start. */
+	async function saveFormulas() {
+		try {
+			await repository.writeFormulas(JSON.stringify($state.snapshot(sheet)));
+			report('Formulas saved');
+		} catch (error) {
+			report(`Save failed: ${errorText(error)}`);
+		}
+	}
+
 	async function save() {
 		const data = await writeArchive({
 			document: editor.getJSON(),
@@ -113,7 +133,17 @@ export function createWorkspace(report: (message: string) => void) {
 		}
 	}
 
-	return { library, repository, themeStore, init, reloadBlockStyles, save, load };
+	return {
+		library,
+		repository,
+		themeStore,
+		init,
+		reloadBlockStyles,
+		saveDocument,
+		saveFormulas,
+		save,
+		load
+	};
 }
 
 function download(data: Uint8Array, filename: string): void {
