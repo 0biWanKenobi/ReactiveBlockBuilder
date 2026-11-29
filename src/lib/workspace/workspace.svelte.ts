@@ -92,7 +92,23 @@ export function createWorkspace(report: (message: string) => void) {
 		}
 	}
 
+	/** Persists everything on screen: document, formulas and every theme draft. */
 	async function save() {
+		try {
+			// Custom blocks need nothing here: they are stored whenever a definition is saved.
+			await Promise.all([
+				repository.writeDocument(JSON.stringify(editor.getJSON())),
+				repository.writeFormulas(JSON.stringify($state.snapshot(sheet))),
+				themeStore.replace(get(themeStore).drafts)
+			]);
+			report('Workspace saved');
+		} catch (error) {
+			report(`Save failed: ${errorText(error)}`);
+		}
+	}
+
+	/** Downloads everything on screen as a zip, without touching storage. */
+	async function exportArchive() {
 		const data = await writeArchive({
 			document: editor.getJSON(),
 			formulas: $state.snapshot(sheet),
@@ -149,6 +165,7 @@ export function createWorkspace(report: (message: string) => void) {
 		saveDocument,
 		saveFormulas,
 		save,
+		exportArchive,
 		load
 	};
 }

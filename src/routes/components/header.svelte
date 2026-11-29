@@ -48,6 +48,7 @@
 		/>
 		<div>
 			<Button title="Save" onclick={() => workspace.save()}>💾</Button>
+			<Button title="Export" onclick={() => workspace.exportArchive()}>📤</Button>
 			<input
 				id="file-picker"
 				type="file"
