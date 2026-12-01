@@ -164,7 +164,7 @@ export function validateDefinition(definition: CustomBlockDefinition, library: B
 	const visiting = new Set<string>();
 	const validated = new Set<string>();
 	const visit = (node: JSONContent): void => {
-		if (!['container', 'textBlock', 'formula', 'image', 'text'].includes(node.type ?? ''))
+		if (!['container', 'textBlock', 'formula', 'image', 'checkmark', 'text'].includes(node.type ?? ''))
 			throw new Error('Unsupported node: ' + node.type);
 		if (node.attrs?.customNode !== undefined && typeof node.attrs.customNode !== 'boolean') {
 			throw new Error('customNode must be a boolean');

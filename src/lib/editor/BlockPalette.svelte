@@ -23,7 +23,8 @@
 		{ key: 'container', icon: '▦', title: 'Container' },
 		{ key: 'textBlock', icon: '¶', title: 'Text' },
 		{ key: 'formula', icon: 'ƒ', title: 'Formula' },
-		{ key: 'image', icon: '▧', title: 'Image' }
+		{ key: 'image', icon: '▧', title: 'Image' },
+		{ key: 'checkmark', icon: '☑', title: 'Checkmark' }
 	] as const;
 
 	function instance(block: CustomBlockDefinition): TypedNode {
@@ -37,8 +38,10 @@
 			class="tile"
 			{draggable}
 			ondragstart={(event) => onDragStart(event, structuredClone(insertionSamples[entry.key]))}
-			ondragend={onDragEnd}><span class="symbol">{entry.icon}</span>{entry.title}</button
+			ondragend={onDragEnd}
 		>
+			<span class="symbol">{entry.icon}</span>{entry.title}
+		</button>
 	{/each}
 </div>
 
@@ -60,16 +63,20 @@
 						class="edit"
 						aria-label={`Edit ${definition.name}`}
 						title={`Edit ${definition.name}`}
-						onclick={() => onEdit?.(definition)}>✎</button
+						onclick={() => onEdit?.(definition)}
 					>
+						✎
+					</button>
 				{/if}
 				{#if onDelete}
 					<button
 						class="delete danger-button"
 						aria-label={`Delete ${definition.name}`}
 						title={`Delete ${definition.name}`}
-						onclick={() => onDelete?.(definition)}>×</button
+						onclick={() => onDelete?.(definition)}
 					>
+						×
+					</button>
 				{/if}
 			</div>
 		{/each}

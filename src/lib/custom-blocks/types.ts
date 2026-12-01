@@ -19,5 +19,3 @@ export type TypedNode<T = string> = JSONContent & {
 export type PopulatedNode<T = string, N = JSONContent> = TypedNode<T> & {
 	content: [N, ...JSONContent[]];
 };
-
-export type PopulatedDocument = PopulatedNode<'doc'>;

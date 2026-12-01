@@ -171,6 +171,23 @@
 					oninput={(event) => editAttribute('alt', event.currentTarget.value)}
 				/>
 			</label>
+		{:else if selected.type === 'checkmark'}
+			<label class="property">
+				<span>Label</span>
+				<input
+					aria-label="Selected checkmark label"
+					value={String(selected.attrs.label ?? '')}
+					oninput={(event) => editAttribute('label', event.currentTarget.value)}
+				/>
+			</label>
+			<label class="property">
+				<span>Formula</span>
+				<input
+					aria-label="Selected checkmark formula"
+					value={String(selected.attrs.field ?? '')}
+					oninput={(event) => editAttribute('field', event.currentTarget.value)}
+				/>
+			</label>
 		{:else if selected.type === 'textBlock'}
 			<p class="muted">Edit the text directly on the canvas.</p>
 		{:else}

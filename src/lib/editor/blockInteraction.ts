@@ -5,7 +5,7 @@ import { selectedBlock } from './selection';
 import type { Listen } from '#lib/types/shared.ts';
 
 export const blockSelector = 'section[data-sheet-container], [data-sheet-text], [data-sheet-block]';
-export const blockTypes = new Set(['container', 'textBlock', 'formula', 'image']);
+export const blockTypes = new Set(['container', 'textBlock', 'formula', 'image', 'checkmark']);
 const dragModeKey = new PluginKey<boolean>('rbbBlockDragMode');
 type BlockHover = { gutter: number | null; context: number | null };
 const hoverKey = new PluginKey<BlockHover>('rbbHoveredBlock');

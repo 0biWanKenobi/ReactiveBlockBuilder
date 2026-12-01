@@ -63,15 +63,29 @@ export const stockBlockStyles = {
 .sheet-content .rbb-empty-image { display: inline-block; border: 1px dashed #bca88c; padding: 16px; color: #7c7165; font-size: .8rem; }
 .sheet-content .sheet-image img { max-width: 100%; border-radius: 8px; }
 `
+	},
+	checkmark: {
+		label: 'Checkmark',
+		css: `
+.custom-cb { appearance: none; width: 24px; height: 24px; border: 1px solid #bca88c; border-radius: 4px; background: #fdfaf5; margin: 0; box-sizing: border-box; padding: 3px }		
+.custom-cb:disabled { opacity: .5; cursor: not-allowed; }
+.custom-cb:checked { background-color: #bca88c; border-color: #bca88c; }
+.custom-cb:checked::before { content: ''; background-color: #fff; display: block; width: 100%; height: 100%; clip-path: polygon(14% 44%, 0% 65%, 50% 100%, 100% 20%, 80% 0%, 43% 62%); }
+.custom-cb:focus-visible { outline: 2px solid #987451; outline-offset: 2px; }
+.rbb-checkmark-label { display: flex; align-items: center; column-gap: 8px; }
+.rbb-checkmark-text { font-size: .85rem; color: #5e4e3f;}
+`
 	}
 } satisfies Record<StockBlockType, { label: string; css: string }>;
+
 
 export const defaultThemeStylesheets = {
 	base: defaultBaseCSS,
 	container: stockBlockStyles.container.css,
 	textBlock: stockBlockStyles.textBlock.css,
 	formula: stockBlockStyles.formula.css,
-	image: stockBlockStyles.image.css
+	image: stockBlockStyles.image.css,
+	checkmark: stockBlockStyles.checkmark.css
 };
 
 export type ThemeStylesheets = Record<ThemeStylesheet, string>;
@@ -79,5 +93,5 @@ export const themeStylesheetIds = Object.keys(defaultThemeStylesheets) as ThemeS
 
 /** Shared CSS follows block styles to allow theme-wide overrides. */
 export function composeThemeCSS(styles: ThemeStylesheets): string {
-	return [styles.container, styles.textBlock, styles.formula, styles.image, styles.base].join('\n');
+	return [styles.container, styles.textBlock, styles.formula, styles.image, styles.checkmark, styles.base].join('\n');
 }

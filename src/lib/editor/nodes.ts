@@ -11,9 +11,10 @@ import ImageBlock from '../blocks/ImageBlock.svelte';
 import { reactiveNodeAttrs } from './reactive.svelte';
 import type { Sheet } from '../formula/engine';
 import type { TypedNode } from '#lib/custom-blocks/types.ts';
+import CheckmarkBlock from '#lib/blocks/CheckmarkBlock.svelte';
 
-export type SheetNodeType = 'container' | 'textBlock' | 'formula' | 'image';
-export const allowedNodeTypes: SheetNodeType[] = ['container', 'textBlock', 'formula', 'image'];
+export type SheetNodeType = 'container' | 'textBlock' | 'formula' | 'image' | 'checkmark';
+export const allowedNodeTypes: SheetNodeType[] = ['container', 'textBlock', 'formula', 'image', 'checkmark'];
 
 const classes = (defaultClass: string) => ({
 	class: { default: defaultClass },
@@ -167,6 +168,52 @@ export function createSheetExtensions(fields: Sheet): Extensions {
 		}
 	});
 
+	const CheckmarkNode = Node.create({
+		name: 'checkmark',
+		group: 'block',
+		atom: true,
+		selectable: true,
+		addAttributes: () => ({
+			...classes('sheet-checkmark'),
+			field: { default: '' },
+			label: { default: '' }
+		}),
+		parseHTML: () => [{ tag: 'cs-checkmark' }],
+		renderHTML: ({ HTMLAttributes }) => ['cs-checkmark', HTMLAttributes],
+		addNodeView() {
+			return ({ node }) => {
+				const dom = document.createElement('div');
+				const attrs = reactiveNodeAttrs({
+					field: String(node.attrs.field ?? ''),
+					label: String(node.attrs.label ?? ''),
+					sheet: fields
+				});
+				const updateClasses = nodeViewClasses(dom);
+				updateClasses(node.attrs.class);
+				dom.dataset.sheetBlock = 'checkmark';
+				dom.contentEditable = 'false';
+				const component = mount(CheckmarkBlock, { target: dom, props: attrs });
+				return {
+					dom,
+					update(next) {
+						if (next.type.name !== 'checkmark') return false;
+						attrs.field = String(next.attrs.field ?? '');
+						attrs.label = String(next.attrs.label ?? '');
+						updateClasses(next.attrs.class);
+						return true;
+					},
+					stopEvent(event) {
+						if (event.type.startsWith('drag')) return false;
+						return !!(event.target as Element | null)?.closest?.('input');
+					},
+					destroy() {
+						void unmount(component);
+					}
+				};
+			};
+		}
+	});
+
 	return [
 		Document,
 		Text,
@@ -177,6 +224,7 @@ export function createSheetExtensions(fields: Sheet): Extensions {
 		ImageNode,
 		BlockInteraction,
 		BlockDragPreview,
+		CheckmarkNode,
 		BlockDragHandle
 	];
 }
@@ -199,5 +247,6 @@ export const insertionSamples: Record<SheetNodeType, TypedNode> = {
 		content: [{ type: 'text', text: 'Edit this text' }]
 	},
 	formula: { type: 'formula', attrs: { class: 'sheet-formula', field: 'STR_MOD' } },
-	image: { type: 'image', attrs: { class: 'sheet-image', src: '', alt: '' } }
+	image: { type: 'image', attrs: { class: 'sheet-image', src: '', alt: '' } },
+	checkmark: { type: 'checkmark', attrs: { class: 'sheet-checkmark', field: '', label: '' } }
 };
