@@ -1,14 +1,16 @@
 <script lang="ts">
-	import '../../styles/shared.css';
+	import '../../../styles/shared.css';
 	import { allowedNodeTypes, type SheetNodeType } from '#lib';
 	import { selectedBlock, updateBlockAttribute } from '#lib/editor/selection';
 	import type { EditorMode } from '../leftSidebar.svelte';
 	import type { StockBlockType } from '#lib/themes/styles';
-	import paletteIcon from '#lib/icons/palette.svg';
-	import trashIcon from '#lib/icons/trash.svg';
 	import { isBlockDragMode } from '#lib/editor/blockInteraction';
-	import Checkbox from '#lib/components/Checkbox.svelte';
 	import { editor, sheet } from '#lib/editor/editor.svelte';
+	import type { SelectedBlock } from './types';
+	import Header from './header.svelte';
+	import Formula from './formula.svelte';
+	import Image from './image.svelte';
+	import Checkmark from './checkmark.svelte';
 
 	let {
 		mode,
@@ -17,13 +19,6 @@
 		mode: EditorMode;
 		onEditThemeCSS: (type: StockBlockType) => void;
 	} = $props();
-
-	type SelectedBlock = {
-		type: SheetNodeType;
-		pos: number;
-		attrs: Record<string, unknown>;
-		customParent?: number;
-	};
 
 	let selected = $state<SelectedBlock | null>(null);
 
@@ -79,39 +74,12 @@
 <aside class="sidebar" inert={mode === 'play'}>
 	<div class="panel-heading">Properties</div>
 	{#if selected}
-		{@const selectedType = selected.type}
 		{@const deleteLabel =
 			selected.attrs.customNode && !isBlockDragMode(editor.state)
 				? 'Delete custom block'
 				: 'Delete selected block'}
-		<div class="selection-heading">
-			<strong>{selected.type}</strong>
-			<div class="selection-actions">
-				{#if !selected.attrs.customNode && selected.customParent === undefined}
-					<button
-						type="button"
-						aria-label="Edit Style"
-						title="Edit Style"
-						onclick={() => onEditThemeCSS(selectedType)}
-					>
-						<span class="action-icon" style:mask-image={`url("${paletteIcon}")`} aria-hidden="true"
-						></span>
-					</button>
-				{/if}
-				{#if selected.customParent === undefined}
-					<button
-						type="button"
-						class="danger-button"
-						aria-label={deleteLabel}
-						title={deleteLabel}
-						onclick={removeSelected}
-					>
-						<span class="action-icon" style:mask-image={`url("${trashIcon}")`} aria-hidden="true"
-						></span>
-					</button>
-				{/if}
-			</div>
-		</div>
+		<Header {selected} {deleteLabel} {onEditThemeCSS} {removeSelected} />
+
 		{#if !selected.attrs.customNode && selected.customParent === undefined}
 			<label class="property">
 				<span>CSS classes</span>
@@ -125,69 +93,19 @@
 		{#if selected.attrs.customNode}
 			<p class="muted">Select inner blocks to edit their values.</p>
 		{:else if selected.type === 'formula'}
-			<label class="property">
-				<span>Field ID</span>
-				<input
-					aria-label="Selected formula field"
-					value={String(selected.attrs.field ?? '')}
-					oninput={(event) => setBlockFormula(event.currentTarget.value)}
-				/>
-			</label>
-			<label class="property">
-				<span>Field Value</span>
-				<input
-					aria-label="Selected formula value"
-					bind:value={() => fieldValue ?? '', updateFieldValue}
-				/>
-			</label>
-			<label class="property">
-				<span>Label</span>
-				<input
-					aria-label="Selected formula label"
-					value={String(selected.attrs.label ?? '')}
-					oninput={(event) => editAttribute('label', event.currentTarget.value)}
-				/>
-			</label>
-			<Checkbox
-				label="Show Label"
-				bind:checked={
-					() => !!selected?.attrs.showLabel, (value) => editAttribute('showLabel', value)
-				}
+			<Formula
+				{fieldId}
+				onFieldChange={setBlockFormula}
+				{fieldValue}
+				onFieldValueChange={updateFieldValue}
+				label={String(selected.attrs.label ?? '')}
+				showLabel={!!selected.attrs.showLabel}
+				{editAttribute}
 			/>
 		{:else if selected.type === 'image'}
-			<label class="property">
-				<span>Image URL</span>
-				<input
-					aria-label="Selected image URL"
-					value={String(selected.attrs.src ?? '')}
-					oninput={(event) => editAttribute('src', event.currentTarget.value)}
-				/>
-			</label>
-			<label class="property">
-				<span>Alt text</span>
-				<input
-					aria-label="Selected image description"
-					value={String(selected.attrs.alt ?? '')}
-					oninput={(event) => editAttribute('alt', event.currentTarget.value)}
-				/>
-			</label>
+			<Image url={selected.attrs.src} imgAlt={selected.attrs.alt} {editAttribute} />
 		{:else if selected.type === 'checkmark'}
-			<label class="property">
-				<span>Label</span>
-				<input
-					aria-label="Selected checkmark label"
-					value={String(selected.attrs.label ?? '')}
-					oninput={(event) => editAttribute('label', event.currentTarget.value)}
-				/>
-			</label>
-			<label class="property">
-				<span>Formula</span>
-				<input
-					aria-label="Selected checkmark formula"
-					value={String(selected.attrs.field ?? '')}
-					oninput={(event) => editAttribute('field', event.currentTarget.value)}
-				/>
-			</label>
+			<Checkmark label={selected.attrs.label} field={selected.attrs.field} {editAttribute} />
 		{:else if selected.type === 'textBlock'}
 			<p class="muted">Edit the text directly on the canvas.</p>
 		{:else}
@@ -201,47 +119,7 @@
 </aside>
 
 <style>
-	.selection-heading {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 10px;
-		margin: 18px 0;
-	}
-	.selection-heading strong {
-		font-size: 0.85rem;
-	}
-	.selection-actions {
-		display: flex;
-		align-items: center;
-		gap: 4px;
-		flex-shrink: 0;
-	}
-	.selection-actions button {
-		display: grid;
-		place-items: center;
-		box-sizing: border-box;
-		width: 32px;
-		height: 32px;
-		padding: 0;
-		color: #936a3e;
-		font-size: 12px;
-		line-height: 1;
-	}
-	.selection-actions .danger-button {
-		border-color: #e5c8c0;
-		background: #fff5f3;
-		color: #a74335;
-	}
-	.action-icon {
-		width: 16px;
-		height: 16px;
-		background: currentColor;
-		mask-position: center;
-		mask-size: contain;
-		mask-repeat: no-repeat;
-	}
-	.property input {
+	.sidebar :global(.property input) {
 		font-size: 0.77rem;
 	}
 </style>
