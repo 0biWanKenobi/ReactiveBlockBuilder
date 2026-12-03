@@ -82,13 +82,4 @@
 			color: #a74335;
 		}
 	}
-
-	.action-icon {
-		width: 16px;
-		height: 16px;
-		background: currentColor;
-		mask-position: center;
-		mask-size: contain;
-		mask-repeat: no-repeat;
-	}
 </style>
