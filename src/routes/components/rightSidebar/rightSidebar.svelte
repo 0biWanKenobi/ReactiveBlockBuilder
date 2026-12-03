@@ -2,7 +2,7 @@
 	import '../../styles/shared.css';
 	import { allowedNodeTypes, type SheetNodeType } from '#lib';
 	import { selectedBlock, updateBlockAttribute } from '#lib/editor/selection';
-	import type { EditorMode } from './leftSidebar.svelte';
+	import type { EditorMode } from '../leftSidebar.svelte';
 	import type { StockBlockType } from '#lib/themes/styles';
 	import paletteIcon from '#lib/icons/palette.svg';
 	import trashIcon from '#lib/icons/trash.svg';

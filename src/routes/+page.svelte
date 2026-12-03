@@ -15,7 +15,7 @@
 	import type { Transaction } from '@tiptap/pm/state';
 	import LeftSidebar from './components/leftSidebar.svelte';
 	import MainPane from './components/mainPane/mainPane.svelte';
-	import RightSidebar from './components/rightSidebar.svelte';
+	import RightSidebar from './components/rightSidebar/rightSidebar.svelte';
 	import SidePane from './components/sidePane/sidePane.svelte';
 	import type { ThemeStylesheet } from '#lib/themes/styles';
 	import { ViewState, setViewState } from '#lib/viewState.svelte.ts';
