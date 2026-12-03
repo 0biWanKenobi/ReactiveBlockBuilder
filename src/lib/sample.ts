@@ -10,7 +10,7 @@ export const initialFields: Sheet = {
 	DEX_MOD: { id: 'DEX_MOD', formula: 'floor(({DEX} - 10) / 2)' },
 	ATTACK: { id: 'ATTACK', formula: '{STR_MOD} + {PROF}' },
 	DAMAGE: { id: 'DAMAGE', formula: 'kh(4d6, 3) + {STR_MOD}' },
-	BOOLEAN: { id: 'BOOLEAN', formula: '{STR} >= 16' }
+	THRESHOLD: { id: 'THRESHOLD', formula: '{STR} >= 16' }
 };
 
 const text = (value: string, classes = 'sheet-text'): JSONContent => ({

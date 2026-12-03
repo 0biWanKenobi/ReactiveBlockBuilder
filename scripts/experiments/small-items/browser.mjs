@@ -154,6 +154,10 @@ async function measureExport(variant, name, profile = false, probe = false) {
 		const retained = await metrics(cdp);
 		// Subsequent field edits must not change the already serialized export.
 		const field = Object.keys(fixture.sheet.fields)[0];
+		await page
+			.locator('#block-palette-pane')
+			.getByRole('button', { name: 'Formulas', exact: true })
+			.click();
 		await page.getByLabel('Formula for ' + field, { exact: true }).fill('2');
 		assert.equal(
 			await page

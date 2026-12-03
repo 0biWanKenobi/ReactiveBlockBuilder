@@ -4,6 +4,7 @@
 	import { insertionSamples } from './nodes';
 
 	let {
+		show = 'all',
 		customBlocks = [],
 		draggable = false,
 		onDragStart,
@@ -11,6 +12,8 @@
 		onEdit,
 		onDelete
 	}: {
+		/** Sections to render; `all` stacks custom blocks under a heading. */
+		show?: 'all' | 'stock' | 'custom';
 		customBlocks?: CustomBlockDefinition[];
 		draggable?: boolean;
 		onDragStart: (event: DragEvent, block: TypedNode) => void;
@@ -32,21 +35,23 @@
 	}
 </script>
 
-<div class="palette">
-	{#each stock as entry (entry.key)}
-		<button
-			class="tile"
-			{draggable}
-			ondragstart={(event) => onDragStart(event, structuredClone(insertionSamples[entry.key]))}
-			ondragend={onDragEnd}
-		>
-			<span class="symbol">{entry.icon}</span>{entry.title}
-		</button>
-	{/each}
-</div>
+{#if show !== 'custom'}
+	<div class="palette">
+		{#each stock as entry (entry.key)}
+			<button
+				class="tile"
+				{draggable}
+				ondragstart={(event) => onDragStart(event, structuredClone(insertionSamples[entry.key]))}
+				ondragend={onDragEnd}
+			>
+				<span class="symbol">{entry.icon}</span>{entry.title}
+			</button>
+		{/each}
+	</div>
+{/if}
 
-{#if customBlocks.length}
-	<div class="panel-heading heading">Custom blocks</div>
+{#if show !== 'stock' && customBlocks.length}
+	{#if show === 'all'}<div class="panel-heading heading">Custom blocks</div>{/if}
 	<div class="palette">
 		{#each customBlocks as definition (definition.typeId)}
 			<div class="custom-tile">

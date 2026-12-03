@@ -32,6 +32,10 @@ try {
 			}
 		}
 		const initialWidth = (await canvas.boundingBox()).width;
+		await page
+			.locator('#block-palette-pane')
+			.getByRole('button', { name: 'Formulas', exact: true })
+			.click();
 		await page.getByLabel('New field identifier').fill('UNSAVED_DRAFT');
 		await page.evaluate(() => {
 			window.originalEditor = document.querySelector('.sheet-content .tiptap');
