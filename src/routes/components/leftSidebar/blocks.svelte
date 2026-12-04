@@ -1,0 +1,178 @@
+<script lang="ts">
+	import helpIcon from '#lib/icons/help.svg';
+	import { popoverTrigger } from '#lib/attachments/popoverTrigger.ts';
+	import Dropdown from '#lib/components/Dropdown.svelte';
+	import PopoverMenu from '#lib/components/popover/PopoverMenu.svelte';
+	import type { SaveBehavior } from './leftSidebar.svelte';
+	import type { Snippet } from 'svelte';
+
+	type BlocksProps = {
+		stockOpen: boolean;
+		customOpen: boolean;
+		customBlockNr: number;
+		saveBehavior: SaveBehavior;
+		stockBlockPalette: Snippet;
+		customBlockPalette: Snippet;
+	};
+
+	let {
+		stockOpen = $bindable(),
+		customOpen = $bindable(),
+		customBlockNr,
+		saveBehavior = $bindable(),
+		stockBlockPalette,
+		customBlockPalette
+	}: BlocksProps = $props();
+
+	let headerBlocksTitle: HTMLElement;
+	let customBlocksTitle: HTMLElement;
+</script>
+
+<details bind:open={stockOpen}>
+	<summary class="panel-heading">
+		Stock
+		{@render HelpIcon('stock-help', headerBlocksTitle)}
+	</summary>
+	<div class="section-body">
+		{@render stockBlockPalette()}
+	</div>
+</details>
+<details bind:open={customOpen}>
+	<summary class="panel-heading">
+		Custom <span class="count">{customBlockNr}</span>
+		{@render HelpIcon('custom-help', customBlocksTitle)}
+	</summary>
+	<div class="section-body">
+		<div class="property">
+			<span>After saving a custom block</span>
+			<Dropdown
+				label="After saving a custom block"
+				bind:value={saveBehavior}
+				options={[
+					{ value: 'ask', label: 'Ask every time' },
+					{ value: 'replace', label: 'Replace original with custom block' },
+					{ value: 'keep', label: 'Keep original unchanged' }
+				]}
+				fullWidth
+			/>
+		</div>
+		{#if customBlockNr}
+			{@render customBlockPalette()}
+		{:else}
+			<p class="muted">Custom blocks you save will appear here.</p>
+		{/if}
+	</div>
+</details>
+
+<PopoverMenu bind:to={headerBlocksTitle} ariaLabel="Help" positionAnchor="--block-palette-help">
+	<p class="muted">
+		Drag blocks onto the sheet, inside containers or between blocks.<br />Use the canvas gutters for
+		top-level placement.
+	</p>
+</PopoverMenu>
+<PopoverMenu
+	bind:to={customBlocksTitle}
+	ariaLabel="Help"
+	positionAnchor="--customblock-palette-help"
+>
+	<p class="muted">
+		Right-click a container on the sheet and save it as a custom block to reuse it here.
+	</p>
+</PopoverMenu>
+
+{#snippet HelpIcon(className: string, trigger: HTMLElement)}
+	<div
+		class={['action-icon', className]}
+		tabindex="0"
+		style:mask-image={`url("${helpIcon}")`}
+		role="link"
+		aria-label="Help"
+		onclick={(event) => event.preventDefault()}
+		onkeydown={(event) => event.key === 'Enter' && event.preventDefault()}
+		{@attach popoverTrigger(() => trigger)}
+	></div>
+{/snippet}
+
+<style>
+	details {
+		border-bottom: 1px solid #e8e2db;
+		interpolate-size: allow-keywords;
+	}
+
+	summary {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 12px 0;
+		list-style: none;
+		cursor: pointer;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	summary::after {
+		content: '';
+		width: 6px;
+		height: 6px;
+		margin-left: auto;
+		border-right: 1.5px solid #8b8178;
+		border-bottom: 1.5px solid #8b8178;
+		transform: rotate(-45deg);
+		transition: transform 220ms ease;
+	}
+
+	details[open] > summary::after {
+		transform: rotate(45deg);
+	}
+
+	/* Animates to and from `auto` height; browsers without support snap open. */
+	details::details-content {
+		block-size: 0;
+		overflow-y: clip;
+		transition:
+			block-size 220ms ease,
+			content-visibility 220ms allow-discrete;
+	}
+
+	details[open]::details-content {
+		block-size: auto;
+	}
+
+	.section-body {
+		padding-bottom: 16px;
+
+		:global(.palette) {
+			margin-top: 0;
+		}
+	}
+
+	.count {
+		padding: 1px 6px;
+		border-radius: 999px;
+		background: #ece6de;
+		color: #6d6155;
+		font-size: 0.62rem;
+		letter-spacing: 0;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.action-icon {
+		display: inline-block;
+		cursor: pointer;
+		&.stock-help {
+			anchor-name: --block-palette-help;
+		}
+		&.custom-help {
+			anchor-name: --customblock-palette-help;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		details::details-content,
+		summary::after {
+			transition: none;
+		}
+	}
+</style>
