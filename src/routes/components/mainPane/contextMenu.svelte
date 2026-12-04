@@ -2,7 +2,7 @@
 	import { tick } from 'svelte';
 	import { blockBoundary, pointerBlock, setContextBlockHover } from '#lib/editor/blockInteraction';
 	import type { Editor } from '@tiptap/core';
-	import type { EditorMode } from '../leftSidebar.svelte';
+	import type { EditorMode } from '../leftSidebar/leftSidebar.svelte';
 	import PopoverMenu from '#lib/components/popover/PopoverMenu.svelte';
 	import PopoverMenuItem from '#lib/components/popover/PopoverMenuItem.svelte';
 

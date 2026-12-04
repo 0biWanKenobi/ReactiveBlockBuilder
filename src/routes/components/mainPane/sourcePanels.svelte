@@ -11,7 +11,7 @@
 	import { prepareDocument } from '#lib/custom-blocks/model';
 	import { DEFAULT_THEME } from '#lib/custom-blocks/repository';
 	import { allowedNodeTypes, validateId, type Sheet } from '#lib';
-	import type { EditorMode } from '../leftSidebar.svelte';
+	import type { EditorMode } from '../leftSidebar/leftSidebar.svelte';
 	import SlideUp from '#lib/components/SlideUp.svelte';
 	import { getViewState } from '#lib/viewState.svelte.ts';
 	import type { ThemeStyleStore } from '#lib/themes/store';

@@ -3,7 +3,7 @@
 	import '#lib/editor/blockInteraction.css';
 	import type { CustomBlockLibrary } from '#lib/custom-blocks/library.svelte';
 	import { setBlockDragMode } from '#lib/editor/blockInteraction';
-	import type { EditorMode } from '../leftSidebar.svelte';
+	import type { EditorMode } from '../leftSidebar/leftSidebar.svelte';
 	import SourcePanels from './sourcePanels.svelte';
 	import Switch from '#lib/components/Switch.svelte';
 	import type { ThemeStylesheet } from '#lib/themes/styles';
@@ -73,13 +73,13 @@
 	<div class="pane-title" inert={mode === 'play'}>
 		<div>
 			<strong>Sheet canvas</strong>
-			<span
-				>{mode === 'play'
+			<span>
+				{mode === 'play'
 					? 'Read-only layout · live formulas and rolls'
 					: designTool === 'drag'
 						? 'Drag blocks or their handles to move them · text editing is disabled'
-						: 'Edit content directly · block dragging disabled'}</span
-			>
+						: 'Edit content directly · block dragging disabled'}
+			</span>
 		</div>
 		{#if mode === 'design'}
 			<div class="canvas-actions">

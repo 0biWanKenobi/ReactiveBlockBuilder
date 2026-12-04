@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { EditorMode } from '../leftSidebar.svelte';
+	import type { EditorMode } from '../leftSidebar/leftSidebar.svelte';
 	import { clickOutside } from '#lib/directives/clickOutside';
 	import './style.css';
 

@@ -2,7 +2,7 @@
 	import '../../../styles/shared.css';
 	import { allowedNodeTypes, type SheetNodeType } from '#lib';
 	import { selectedBlock, updateBlockAttribute } from '#lib/editor/selection';
-	import type { EditorMode } from '../leftSidebar.svelte';
+	import type { EditorMode } from '../leftSidebar/leftSidebar.svelte';
 	import type { StockBlockType } from '#lib/themes/styles';
 	import { isBlockDragMode } from '#lib/editor/blockInteraction';
 	import { editor, sheet } from '#lib/editor/editor.svelte';

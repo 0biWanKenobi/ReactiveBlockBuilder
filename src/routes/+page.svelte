@@ -13,7 +13,7 @@
 	import { synchronizeCustomNodes } from '../lib/editor/customNodes';
 	import { type JSONContent } from '@tiptap/core';
 	import type { Transaction } from '@tiptap/pm/state';
-	import LeftSidebar from './components/leftSidebar.svelte';
+	import LeftSidebar from './components/leftSidebar/leftSidebar.svelte';
 	import MainPane from './components/mainPane/mainPane.svelte';
 	import RightSidebar from './components/rightSidebar/rightSidebar.svelte';
 	import SidePane from './components/sidePane/sidePane.svelte';
