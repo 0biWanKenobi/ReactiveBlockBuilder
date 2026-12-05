@@ -10,7 +10,7 @@
 			if (resolved.rollable) return false;
 			if (typeof resolved.value !== 'boolean') return false;
 			return resolved.value;
-		} catch (error) {
+		} catch {
 			return false;
 		}
 	});

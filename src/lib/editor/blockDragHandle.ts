@@ -232,9 +232,8 @@ function createHandles(view: EditorView) {
 			if (dragMode !== isBlockDragMode(previousState)) {
 				if (dragMode) {
 					toggleEventListeners('addEventListener');
-					gutterHover.toggleEventListeners('addEventListener')
-				}
-				else {
+					gutterHover.toggleEventListeners('addEventListener');
+				} else {
 					toggleEventListeners('removeEventListener');
 					gutterHover.toggleEventListeners('removeEventListener');
 				}

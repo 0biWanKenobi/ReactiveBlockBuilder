@@ -29,6 +29,7 @@ export function resetLeafDefaults(node: JSONContent): JSONContent {
 		if (current.type === 'textBlock') current.content = [{ type: 'text', text: '...' }];
 		else if (current.type === 'formula') current.attrs = { ...current.attrs, field: '' };
 		else if (current.type === 'image') current.attrs = { ...current.attrs, src: '', alt: '' };
+		else if (current.type === 'checkmark') current.attrs = { ...current.attrs, field: '' };
 		else current.content?.forEach(visit);
 	};
 	visit(copy);
@@ -110,6 +111,12 @@ export function prepareDocument<T extends JSONContent>(document: T, library: Blo
 				};
 			} else if (template.type === 'image') {
 				result.attrs = { ...result.attrs, src: previous.attrs?.src, alt: previous.attrs?.alt };
+			} else if (template.type === 'checkmark') {
+				result.attrs = {
+					...result.attrs,
+					field: previous.attrs?.field,
+					label: previous.attrs?.label
+				};
 			} else if (result.content) {
 				result.content = result.content.map(merge);
 			}

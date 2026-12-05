@@ -16,9 +16,9 @@ export function selectedBlock(editor: Pick<Editor, 'state'>): SelectedEditorBloc
 			? { pos: selection.from, block: selection.node }
 			: selection.$from.depth > 0
 				? {
-					pos: selection.$from.before(selection.$from.depth),
-					block: selection.$from.parent
-				}
+						pos: selection.$from.before(selection.$from.depth),
+						block: selection.$from.parent
+					}
 				: null;
 	if (!node) return null;
 	let customParent: number | undefined;
