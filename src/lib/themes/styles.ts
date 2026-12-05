@@ -1,4 +1,4 @@
-import type { SheetNodeType } from '../editor/nodes';
+import type { SheetNodeType } from '#lib/editor/nodeTypes.ts';
 
 export type StockBlockType = SheetNodeType;
 export type ThemeStylesheet = 'base' | StockBlockType;
@@ -78,20 +78,28 @@ export const stockBlockStyles = {
 	}
 } satisfies Record<StockBlockType, { label: string; css: string }>;
 
-
 export const defaultThemeStylesheets = {
 	base: defaultBaseCSS,
-	container: stockBlockStyles.container.css,
-	textBlock: stockBlockStyles.textBlock.css,
-	formula: stockBlockStyles.formula.css,
-	image: stockBlockStyles.image.css,
-	checkmark: stockBlockStyles.checkmark.css
-};
+	...(Object.keys(stockBlockStyles) as StockBlockType[]).reduce(
+		(acc, key) => {
+			acc[key] = stockBlockStyles[key].css;
+			return acc;
+		},
+		{} as Record<StockBlockType, string>
+	)
+} satisfies ThemeStylesheets;
 
 export type ThemeStylesheets = Record<ThemeStylesheet, string>;
 export const themeStylesheetIds = Object.keys(defaultThemeStylesheets) as ThemeStylesheet[];
 
 /** Shared CSS follows block styles to allow theme-wide overrides. */
 export function composeThemeCSS(styles: ThemeStylesheets): string {
-	return [styles.container, styles.textBlock, styles.formula, styles.image, styles.checkmark, styles.base].join('\n');
+	return [
+		styles.container,
+		styles.textBlock,
+		styles.formula,
+		styles.image,
+		styles.checkmark,
+		styles.base
+	].join('\n');
 }

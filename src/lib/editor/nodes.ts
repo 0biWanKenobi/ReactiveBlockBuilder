@@ -12,9 +12,7 @@ import { reactiveNodeAttrs } from './reactive.svelte';
 import type { Sheet } from '../formula/engine';
 import type { TypedNode } from '#lib/custom-blocks/types.ts';
 import CheckmarkBlock from '#lib/blocks/CheckmarkBlock.svelte';
-
-export type SheetNodeType = 'container' | 'textBlock' | 'formula' | 'image' | 'checkmark';
-export const allowedNodeTypes: SheetNodeType[] = ['container', 'textBlock', 'formula', 'image', 'checkmark'];
+import type { SheetNodeType } from './nodeTypes';
 
 const classes = (defaultClass: string) => ({
 	class: { default: defaultClass },

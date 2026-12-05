@@ -10,13 +10,14 @@
 	import { customNodeSync } from '#lib/editor/customNodes';
 	import { prepareDocument } from '#lib/custom-blocks/model';
 	import { DEFAULT_THEME } from '#lib/custom-blocks/repository';
-	import { allowedNodeTypes, validateId, type Sheet } from '#lib';
+	import { validateId, type Sheet } from '#lib';
 	import type { EditorMode } from '../leftSidebar/leftSidebar.svelte';
 	import SlideUp from '#lib/components/SlideUp.svelte';
 	import { getViewState } from '#lib/viewState.svelte.ts';
 	import type { ThemeStyleStore } from '#lib/themes/store';
 	import { editor, sheet } from '#lib/editor/editor.svelte';
 	import { getWorkspace, type DraftStatus } from '#lib/workspace/workspace.svelte.ts';
+	import { treeNodeTypes, type TreeNodeType } from '#lib/editor/nodeTypes.ts';
 
 	let {
 		mode,
@@ -189,7 +190,7 @@
 
 	function validateNode(node: JSONContent): void {
 		const type = node.type;
-		if (!type || !['doc', 'text', ...allowedNodeTypes].includes(type)) {
+		if (!type || (type != 'doc' && !treeNodeTypes.has(type as TreeNodeType))) {
 			throw new Error(`Unsupported node: ${type ?? '(missing)'}`);
 		}
 		if (type === 'text' && typeof node.text !== 'string') {

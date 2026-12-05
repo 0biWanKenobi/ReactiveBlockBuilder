@@ -3,9 +3,10 @@ import { NodeSelection, Plugin, PluginKey, type EditorState } from '@tiptap/pm/s
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import { selectedBlock } from './selection';
 import type { Listen } from '#lib/types/shared.ts';
+import { allowedNodeTypes as blockTypes, type SheetNodeType } from '#lib/editor/nodeTypes.ts';
 
 export const blockSelector = 'section[data-sheet-container], [data-sheet-text], [data-sheet-block]';
-export const blockTypes = new Set(['container', 'textBlock', 'formula', 'image', 'checkmark']);
+
 const dragModeKey = new PluginKey<boolean>('rbbBlockDragMode');
 type BlockHover = { gutter: number | null; context: number | null };
 const hoverKey = new PluginKey<BlockHover>('rbbHoveredBlock');
@@ -108,7 +109,7 @@ export function blockBoundary(
 	try {
 		const from = view.posAtDOM(parent, index);
 		const node = view.state.doc.nodeAt(from);
-		if (!node || !blockTypes.has(node.type.name)) return null;
+		if (!node || !blockTypes.has(node.type.name as SheetNodeType)) return null;
 		return { from, to: from + node.nodeSize };
 	} catch {
 		return null;
@@ -179,7 +180,7 @@ export const BlockInteraction = Extension.create({
 						const selected =
 							state.selection instanceof NodeSelection ? null : selectedBlock({ state });
 						const selectedNode = selected && state.doc.nodeAt(selected.pos);
-						if (selected && selectedNode && blockTypes.has(selected.type)) {
+						if (selected && selectedNode && blockTypes.has(selected.type as SheetNodeType)) {
 							decorations.push(
 								Decoration.node(selected.pos, selected.pos + selectedNode.nodeSize, {
 									'data-rbb-selected': ''
@@ -192,7 +193,12 @@ export const BlockInteraction = Extension.create({
 							['data-rbb-context-hovered', hover?.context]
 						] as const) {
 							const node = pos === null || pos === undefined ? null : state.doc.nodeAt(pos);
-							if (node && pos !== null && pos !== undefined && blockTypes.has(node.type.name)) {
+							if (
+								node &&
+								pos !== null &&
+								pos !== undefined &&
+								blockTypes.has(node.type.name as SheetNodeType)
+							) {
 								decorations.push(Decoration.node(pos, pos + node.nodeSize, { [attribute]: '' }));
 							}
 						}
@@ -230,7 +236,7 @@ export const BlockInteraction = Extension.create({
 						if (decoratedDocument === state.doc) return dragDecorations;
 						const decorations: Decoration[] = [];
 						state.doc.descendants((node, pos) => {
-							if (!blockTypes.has(node.type.name)) return;
+							if (!blockTypes.has(node.type.name as SheetNodeType)) return;
 							decorations.push(Decoration.node(pos, pos + node.nodeSize, { draggable: 'true' }));
 							// A custom block's descendants are never individual drag targets.
 							if (node.attrs.customNode) return false;

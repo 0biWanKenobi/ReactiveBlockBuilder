@@ -5,11 +5,11 @@ import { dropPoint } from '@tiptap/pm/transform';
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import {
 	blockSelector,
-	blockTypes,
 	blockBoundary,
 	isBlockDragMode,
 	outermostCustomBlock
 } from './blockInteraction';
+import { allowedNodeTypes as blockTypes, type SheetNodeType } from '#lib/editor/nodeTypes.ts';
 import type { TypedNode } from '#lib/custom-blocks/types.ts';
 
 /**
@@ -162,7 +162,7 @@ function calculatePreview(view: EditorView, event: DragEvent): DragPreview | nul
 		(!palette && (!source || !dragging))
 	)
 		return null;
-	if (source && !blockTypes.has(source.node.type.name)) return null;
+	if (source && !blockTypes.has(source.node.type.name as SheetNodeType)) return null;
 	const slice = palette ? new Slice(Fragment.from(palette), 0, 0) : dragging?.slice;
 	if (!slice || slice.openStart !== 0 || slice.openEnd !== 0) return null;
 
@@ -257,7 +257,7 @@ function dropBlock(view: EditorView, event: DragEvent, slice: Slice, moved: bool
 		return false;
 
 	const node = palette ?? slice.content.firstChild;
-	if (!node || !blockTypes.has(node.type.name)) return false;
+	if (!node || !blockTypes.has(node.type.name as SheetNodeType)) return false;
 
 	// Use the placeholder's exact boundary, including after removing a source.
 	const transaction = view.state.tr;

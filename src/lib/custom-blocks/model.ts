@@ -1,5 +1,6 @@
 import type { JSONContent } from '@tiptap/core';
 import type { BlockLibrary, CustomBlockDefinition, PopulatedNode } from './types';
+import { treeNodeTypes, type TreeNodeType } from '#lib/editor/nodeTypes.ts';
 
 const id = () => crypto.randomUUID();
 const isCustomNode = (node: JSONContent): boolean => node.attrs?.customNode === true;
@@ -164,7 +165,7 @@ export function validateDefinition(definition: CustomBlockDefinition, library: B
 	const visiting = new Set<string>();
 	const validated = new Set<string>();
 	const visit = (node: JSONContent): void => {
-		if (!['container', 'textBlock', 'formula', 'image', 'checkmark', 'text'].includes(node.type ?? ''))
+		if (!node.type || !treeNodeTypes.has(node.type as TreeNodeType))
 			throw new Error('Unsupported node: ' + node.type);
 		if (node.attrs?.customNode !== undefined && typeof node.attrs.customNode !== 'boolean') {
 			throw new Error('customNode must be a boolean');

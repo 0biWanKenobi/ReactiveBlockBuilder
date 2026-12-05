@@ -37,7 +37,7 @@
 		const synchronizeSelection = () => {
 			const found = selectedBlock(editor);
 			selected =
-				found && allowedNodeTypes.includes(found.type as SheetNodeType)
+				found && allowedNodeTypes.has(found.type as SheetNodeType)
 					? { ...found, type: found.type as SheetNodeType }
 					: null;
 		};
