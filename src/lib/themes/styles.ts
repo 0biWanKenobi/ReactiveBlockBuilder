@@ -75,6 +75,15 @@ export const stockBlockStyles = {
 .rbb-checkmark-label { display: flex; align-items: center; column-gap: 8px; }
 .rbb-checkmark-text { font-size: .85rem; color: #5e4e3f;}
 `
+	},
+	element: {
+		label: 'Element',
+		css: `
+.sheet-content .rbb-element-block { display: block; border: 1px solid #cab89d; border-radius: 12px; background: #fffaf1; padding: 12px; cursor: pointer; }
+.sheet-content .rbb-element-block:focus-visible { outline: 2px solid #987451; outline-offset: 2px; }
+.sheet-content .rbb-element-body > [data-sheet-content] { display: flex; flex-direction: column; gap: 8px; cursor: auto; }
+.sheet-content .rbb-element-placeholder { border: 1px dashed #bca88c; border-radius: 8px; padding: 16px; color: #7c7165; font-size: .8rem; font-style: italic; text-align: center; }
+`
 	}
 } satisfies Record<StockBlockType, { label: string; css: string }>;
 
@@ -94,12 +103,6 @@ export const themeStylesheetIds = Object.keys(defaultThemeStylesheets) as ThemeS
 
 /** Shared CSS follows block styles to allow theme-wide overrides. */
 export function composeThemeCSS(styles: ThemeStylesheets): string {
-	return [
-		styles.container,
-		styles.textBlock,
-		styles.formula,
-		styles.image,
-		styles.checkmark,
-		styles.base
-	].join('\n');
+	const blocks = Object.keys(stockBlockStyles) as StockBlockType[];
+	return [...blocks.map((type) => styles[type]), styles.base].join('\n');
 }

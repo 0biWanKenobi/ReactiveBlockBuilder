@@ -6,6 +6,7 @@ import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import {
 	blockSelector,
 	blockBoundary,
+	blockContent,
 	isBlockDragMode,
 	outermostCustomBlock
 } from './blockInteraction';
@@ -123,12 +124,15 @@ function targetPosition(view: EditorView, event: DragEvent): number | null {
 		: null;
 	if (block && !view.dom.contains(block)) block = null;
 
+	// Over a block's own surface (not one of its children): drop among its children.
+	// Custom blocks are indivisible, and a node view's chrome counts as its surface.
 	const container =
 		rawTarget === view.dom
 			? view.dom
-			: block?.matches('[data-sheet-block="container"]:not([data-custom-block-type])') &&
-				  rawTarget === block
-				? block
+			: block instanceof HTMLElement &&
+				  !block.matches('[data-custom-block-type]') &&
+				  rawTarget?.closest(blockSelector) === block
+				? blockContent(view, block)
 				: null;
 	if (container) {
 		// Resolve gaps and outer gutters against direct children, including at

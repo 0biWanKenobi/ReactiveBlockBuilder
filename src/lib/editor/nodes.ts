@@ -5,13 +5,14 @@ import { BlockDragHandle } from './blockDragHandle';
 import { CustomNodeProtection } from './customNodes';
 import Document from '@tiptap/extension-document';
 import Text from '@tiptap/extension-text';
-import { mount, unmount } from 'svelte';
+import { flushSync, mount, unmount } from 'svelte';
 import FormulaBlock from '../blocks/FormulaBlock.svelte';
 import ImageBlock from '../blocks/ImageBlock.svelte';
 import { reactiveNodeAttrs } from './reactive.svelte';
 import type { Sheet } from '../formula/engine';
 import type { TypedNode } from '#lib/custom-blocks/types.ts';
 import CheckmarkBlock from '#lib/blocks/CheckmarkBlock.svelte';
+import ElementBlock from '#lib/blocks/ElementBlock.svelte';
 import type { SheetNodeType } from './nodeTypes';
 
 const classes = (defaultClass: string) => ({
@@ -58,9 +59,67 @@ export function createSheetExtensions(fields: Sheet): Extensions {
 		parseHTML: () => [{ tag: 'section[data-sheet-block="container"]' }],
 		renderHTML: ({ HTMLAttributes }) => [
 			'section',
-			mergeAttributes({ 'data-sheet-block': 'container' }, HTMLAttributes),
+			mergeAttributes(
+				{ 'data-sheet-block': 'container', 'data-sheet-content': '' },
+				HTMLAttributes
+			),
 			0
 		]
+	});
+
+	const ElementNode = Node.create({
+		name: 'element',
+		group: 'block',
+		content: 'block*', // may be empty: ElementBlock shows a drop placeholder
+		defining: true,
+		addAttributes: () => ({
+			...classes('sheet-element'),
+			properties: { default: [] }
+		}),
+		parseHTML: () => [{ tag: 'cs-element' }],
+		renderHTML: ({ HTMLAttributes }) => ['cs-element', HTMLAttributes, 0], // 0 = content hole
+		addNodeView() {
+			return ({ node }) => {
+				const dom = document.createElement('div');
+				const contentDOM = document.createElement('div');
+				contentDOM.dataset.sheetContent = '';
+
+				const attrs = reactiveNodeAttrs({
+					properties: node.attrs.properties ?? [],
+					contentDOM
+				});
+				const updateClasses = nodeViewClasses(dom);
+				updateClasses(node.attrs.class);
+				dom.dataset.sheetBlock = 'element';
+
+				const component = mount(ElementBlock, { target: dom, props: attrs });
+				flushSync(); // place contentDOM before ProseMirror measures or targets it
+
+				return {
+					dom,
+					contentDOM,
+					update(next) {
+						if (next.type.name !== 'element') return false;
+						attrs.properties = next.attrs.properties ?? [];
+						updateClasses(next.attrs.class);
+						return true; // don't touch the children; ProseMirror diffs them itself
+					},
+					// Svelte re-renders the surrounding markup; tell ProseMirror to ignore those changes
+					ignoreMutation(m) {
+						if (m.type === 'selection') return false;
+						return !contentDOM.contains(m.target);
+					},
+					// Only real controls in the chrome; clicks and drags must reach the editor.
+					stopEvent(event) {
+						const t = event.target as Element | null;
+						return !contentDOM.contains(t) && !!t?.closest?.('input, button, select, textarea');
+					},
+					destroy() {
+						void unmount(component);
+					}
+				};
+			};
+		}
 	});
 
 	const TextBlock = Node.create({
@@ -216,6 +275,7 @@ export function createSheetExtensions(fields: Sheet): Extensions {
 		Document,
 		Text,
 		Container,
+		ElementNode,
 		CustomNodeProtection,
 		TextBlock,
 		Formula,
@@ -238,6 +298,10 @@ export const insertionSamples: Record<SheetNodeType, TypedNode> = {
 				content: [{ type: 'text', text: 'New container' }]
 			}
 		]
+	},
+	element: {
+		type: 'element',
+		attrs: { class: 'sheet-element', properties: [] }
 	},
 	textBlock: {
 		type: 'textBlock',

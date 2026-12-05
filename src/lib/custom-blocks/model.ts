@@ -48,12 +48,12 @@ export function makeInstance(definition: CustomBlockDefinition): PopulatedNode<'
 	return root;
 }
 
-/** Index one definition scope, stopping at nested instances. */
+/** Index one definition scope, through any block-holding node, stopping at nested instances. */
 function slots(root: JSONContent): Map<string, JSONContent> {
 	const result = new Map<string, JSONContent>();
 	const visit = (node: JSONContent) => {
 		if (node.attrs?.nodeId) result.set(String(node.attrs.nodeId), node);
-		if (node.type === 'container' && !isCustomNode(node)) node.content?.forEach(visit);
+		if (!isCustomNode(node)) node.content?.forEach(visit);
 	};
 	root.content?.forEach(visit);
 	return result;

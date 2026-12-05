@@ -117,6 +117,19 @@ export function blockBoundary(
 	}
 }
 
+/**
+ * The element holding a block's child blocks ([data-sheet-content]), or null when its
+ * type holds none (text, atoms). A container is its own holder; a node view's
+ * contentDOM precedes its children in document order, so it is the first match.
+ */
+export function blockContent(view: EditorView, block: HTMLElement): HTMLElement | null {
+	const type = view.state.schema.nodes[block.dataset.sheetBlock ?? ''];
+	if (!type || type.isTextblock || type.isAtom) return null;
+	return block.matches('[data-sheet-content]')
+		? block
+		: block.querySelector<HTMLElement>('[data-sheet-content]');
+}
+
 /** A custom block is indivisible in the sheet's drag mode. */
 export function outermostCustomBlock(view: EditorView, target: Element): Element | null {
 	let outermost: Element | null = null;
@@ -146,11 +159,8 @@ export function pointerBlock(view: EditorView, target: EventTarget | null): HTML
 function selectPointerBlock(view: EditorView, target: EventTarget | null): boolean {
 	const block = pointerBlock(view, target);
 	if (!block) return false;
-	if (!isBlockDragMode(view.state)) {
-		// Edit leaves text and atoms to ProseMirror; only block-holding surfaces need help.
-		const type = view.state.schema.nodes[block.dataset.sheetBlock ?? ''];
-		if (!type || type.isTextblock || type.isAtom) return false;
-	}
+	// Edit leaves text and atoms to ProseMirror; only block-holding surfaces need help.
+	if (!isBlockDragMode(view.state) && !blockContent(view, block)) return false;
 	const boundary = blockBoundary(view, block);
 	if (!boundary) return false;
 	const selection = NodeSelection.create(view.state.doc, boundary.from);

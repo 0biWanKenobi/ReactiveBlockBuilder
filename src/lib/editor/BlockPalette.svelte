@@ -27,7 +27,8 @@
 		{ key: 'textBlock', icon: '¶', title: 'Text' },
 		{ key: 'formula', icon: 'ƒ', title: 'Formula' },
 		{ key: 'image', icon: '▧', title: 'Image' },
-		{ key: 'checkmark', icon: '☑', title: 'Checkmark' }
+		{ key: 'checkmark', icon: '☑', title: 'Checkmark' },
+		{ key: 'element', icon: '⬢', title: 'Element' }
 	] as const;
 
 	function instance(block: CustomBlockDefinition): TypedNode {

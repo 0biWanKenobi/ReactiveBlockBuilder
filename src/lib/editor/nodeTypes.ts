@@ -1,6 +1,8 @@
-export type SheetNodeType = 'container' | 'textBlock' | 'formula' | 'image' | 'checkmark';
+export type SheetNodeType =
+	'container' | 'element' | 'textBlock' | 'formula' | 'image' | 'checkmark';
 export const allowedNodeTypes: Set<SheetNodeType> = new Set([
 	'container',
+	'element',
 	'textBlock',
 	'formula',
 	'image',

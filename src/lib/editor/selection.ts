@@ -42,7 +42,7 @@ export function updateBlockAttribute(
 	editor: Editor,
 	pos: number,
 	attribute: string,
-	value: string | boolean
+	value: unknown
 ): void {
 	const node = editor.state.doc.nodeAt(pos);
 	if (!node) return;

@@ -11,6 +11,8 @@
 	import Formula from './formula.svelte';
 	import Image from './image.svelte';
 	import Checkmark from './checkmark.svelte';
+	import type { Property } from '#lib/blocks/ElementBlock.svelte';
+	import Element from './element.svelte';
 
 	let {
 		mode,
@@ -49,7 +51,7 @@
 		};
 	});
 
-	function editAttribute(attribute: string, value: string | boolean) {
+	function editAttribute(attribute: string, value: unknown) {
 		if (!selected) return;
 		const node = editor.state.doc.nodeAt(selected.pos);
 		if (!node || node.type.name !== selected.type) return;
@@ -68,6 +70,11 @@
 		if (!node) return;
 		editor.commands.deleteRange({ from: position, to: position + node.nodeSize });
 		selected = null;
+	}
+
+	function propertyAdded(property: Property) {
+		if (!selected) return;
+		editAttribute('properties', [...((selected.attrs.properties as Property[]) ?? []), property]);
 	}
 </script>
 
@@ -108,6 +115,11 @@
 			<Checkmark label={selected.attrs.label} field={selected.attrs.field} {editAttribute} />
 		{:else if selected.type === 'textBlock'}
 			<p class="muted">Edit the text directly on the canvas.</p>
+		{:else if selected.type === 'element'}
+			<Element
+				properties={selected.attrs.properties as Property[]}
+				onPropertyAdded={propertyAdded}
+			/>
 		{:else}
 			<p class="muted">
 				The container can hold other blocks. Select its inner blocks or edit its CSS layout rules.
