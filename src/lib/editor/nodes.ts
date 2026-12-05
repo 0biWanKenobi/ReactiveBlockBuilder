@@ -55,10 +55,10 @@ export function createSheetExtensions(fields: Sheet): Extensions {
 			typeId: { default: '' },
 			instanceId: { default: '' }
 		}),
-		parseHTML: () => [{ tag: 'section[data-sheet-container]' }],
+		parseHTML: () => [{ tag: 'section[data-sheet-block="container"]' }],
 		renderHTML: ({ HTMLAttributes }) => [
 			'section',
-			mergeAttributes({ 'data-sheet-container': '' }, HTMLAttributes),
+			mergeAttributes({ 'data-sheet-block': 'container' }, HTMLAttributes),
 			0
 		]
 	});
@@ -69,10 +69,10 @@ export function createSheetExtensions(fields: Sheet): Extensions {
 		content: 'text*',
 		defining: true,
 		addAttributes: () => classes('sheet-text'),
-		parseHTML: () => [{ tag: 'span[data-sheet-text]' }],
+		parseHTML: () => [{ tag: 'span[data-sheet-block="textBlock"]' }],
 		renderHTML: ({ HTMLAttributes }) => [
 			'span',
-			mergeAttributes({ 'data-sheet-text': '' }, HTMLAttributes),
+			mergeAttributes({ 'data-sheet-block': 'textBlock' }, HTMLAttributes),
 			0
 		]
 	});

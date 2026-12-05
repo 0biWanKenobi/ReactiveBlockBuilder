@@ -5,7 +5,8 @@ import { selectedBlock } from './selection';
 import type { Listen } from '#lib/types/shared.ts';
 import { allowedNodeTypes as blockTypes, type SheetNodeType } from '#lib/editor/nodeTypes.ts';
 
-export const blockSelector = 'section[data-sheet-container], [data-sheet-text], [data-sheet-block]';
+/** Every sheet block's DOM carries its node type name here. */
+export const blockSelector = '[data-sheet-block]';
 
 const dragModeKey = new PluginKey<boolean>('rbbBlockDragMode');
 type BlockHover = { gutter: number | null; context: number | null };
@@ -145,8 +146,11 @@ export function pointerBlock(view: EditorView, target: EventTarget | null): HTML
 function selectPointerBlock(view: EditorView, target: EventTarget | null): boolean {
 	const block = pointerBlock(view, target);
 	if (!block) return false;
-	// Edit keeps native text/formula/image behavior and selects container surfaces only.
-	if (!isBlockDragMode(view.state) && !block.matches('section[data-sheet-container]')) return false;
+	if (!isBlockDragMode(view.state)) {
+		// Edit leaves text and atoms to ProseMirror; only block-holding surfaces need help.
+		const type = view.state.schema.nodes[block.dataset.sheetBlock ?? ''];
+		if (!type || type.isTextblock || type.isAtom) return false;
+	}
 	const boundary = blockBoundary(view, block);
 	if (!boundary) return false;
 	const selection = NodeSelection.create(view.state.doc, boundary.from);

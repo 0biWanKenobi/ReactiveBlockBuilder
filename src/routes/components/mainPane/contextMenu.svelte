@@ -41,7 +41,7 @@
 			return;
 		}
 		event.preventDefault();
-		const container = target.closest('section[data-sheet-container]');
+		const container = target.closest('[data-sheet-block="container"]');
 		const containerBoundary =
 			container && !container.closest('[data-custom-block-type]')
 				? blockBoundary(editor.view, container)

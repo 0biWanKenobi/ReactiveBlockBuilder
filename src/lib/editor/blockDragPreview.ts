@@ -126,7 +126,7 @@ function targetPosition(view: EditorView, event: DragEvent): number | null {
 	const container =
 		rawTarget === view.dom
 			? view.dom
-			: block?.matches('section[data-sheet-container]:not([data-custom-block-type])') &&
+			: block?.matches('[data-sheet-block="container"]:not([data-custom-block-type])') &&
 				  rawTarget === block
 				? block
 				: null;

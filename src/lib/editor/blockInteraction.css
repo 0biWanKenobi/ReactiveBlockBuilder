@@ -46,16 +46,12 @@
 	/* A gutter grip can temporarily highlight a different ancestor. */
 	&:not(:has([data-rbb-hovered])) {
 		/* Edit targets the deepest hovered block. Drag treats custom nodes atomically. */
-		&[data-rbb-drag-mode='false']
-			:is(section[data-sheet-container], [data-sheet-text], [data-sheet-block]):hover:not(
-				:has(:is(section[data-sheet-container], [data-sheet-text], [data-sheet-block]):hover)
-			),
+		&[data-rbb-drag-mode='false'] [data-sheet-block]:hover:not(:has([data-sheet-block]:hover)),
 		&[data-rbb-drag-mode='true'] [data-custom-node='true']:hover:not([data-custom-node='true'] *),
 		&[data-rbb-drag-mode='true']
-			:is(section[data-sheet-container], [data-sheet-text], [data-sheet-block]):hover:not(
-				[data-custom-node='true'],
-				[data-custom-node='true'] *
-			):not(:has(:is(section[data-sheet-container], [data-sheet-text], [data-sheet-block]):hover)) {
+			[data-sheet-block]:hover:not([data-custom-node='true'], [data-custom-node='true'] *):not(
+				:has([data-sheet-block]:hover)
+			) {
 			outline: 2px dashed #b48348;
 			outline-offset: 2px;
 		}
