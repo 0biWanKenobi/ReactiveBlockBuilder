@@ -232,7 +232,9 @@ function decorations(preview: DragPreview, viewState: EditorView['state']): Deco
 				element.className = 'rbb-drop-placeholder';
 				element.dataset.dropPosition = String(preview.pos);
 				element.style.height = `${preview.height}px`;
-				element.style.width = `min(100%, ${preview.width}px)`;
+				// Grid column: up to N px wide, but no min-content floor, so shrink-to-fit
+				// parents size to min(N, available) instead of collapsing or overflowing.
+				element.style.gridTemplateColumns = `minmax(0, ${preview.width}px)`;
 				element.setAttribute('aria-hidden', 'true');
 				return element;
 			},

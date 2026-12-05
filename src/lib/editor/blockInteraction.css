@@ -72,14 +72,14 @@
 
 .sheet-content .rbb-drop-placeholder {
 	box-sizing: border-box;
-	display: block;
+	display: grid;
+	width: fit-content;
 	min-width: 0;
 	max-width: 100%;
 	border: 2px dashed #b9874c;
 	background: repeating-linear-gradient(-45deg, #e9d7b94d 0 9px, #dcb98b33 9px 18px);
 	border-radius: 9px;
 	pointer-events: none;
-	align-self: stretch;
 }
 
 .sheet-content .rbb-drag-origin {
