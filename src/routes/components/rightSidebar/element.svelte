@@ -9,7 +9,7 @@
 	let { properties, onPropertyAdded }: ElementProps = $props();
 
 	const formulas = $derived(properties.filter((p) => p.type === 'formula'));
-	const addedFormulaLabel = $state('');
+	let addedFormulaLabel = $state('');
 
 	function addFormula() {
 		if (addedFormulaLabel.trim() === '') return;
@@ -22,14 +22,14 @@
 These are the elements that will be displayed in a popup when selecting the element in "Play" mode.
 <div>Formulas</div>
 
-{#each formulas as formula (formula.label)}
+{#each formulas as formula, id (id)}
 	<div class="property">
 		<span>{formula.label}</span>
 		<span>{formula.value}</span>
 	</div>
 {/each}
 
-<input type="text" placeholder="NAME" value={addedFormulaLabel} />
+<input type="text" placeholder="NAME" bind:value={addedFormulaLabel} />
 <button class="primary" type="submit" onclick={addFormula}>+ Add Formula</button>
 
 <div>Notes</div>
