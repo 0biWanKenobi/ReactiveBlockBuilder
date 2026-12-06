@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Dialog from './Dialog.svelte';
+	import ConfirmationDialog from './ConfirmationDialog.svelte';
 
 	let {
 		labels,
@@ -30,7 +30,7 @@
 	]);
 </script>
 
-<Dialog
+<ConfirmationDialog
 	bind:open={() => true, (open) => !open && onClose()}
 	title="Save unapplied JSON?"
 	message={`${panels} edits that are not applied to the preview. ` +

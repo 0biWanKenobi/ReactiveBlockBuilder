@@ -275,7 +275,7 @@
 	{/key}
 {/if}
 {#if conversionPrompt}
-	{#await import('#lib/components/Dialog.svelte') then { default: Dialog }}
+	{#await import('#lib/components/ConfirmationDialog.svelte') then { default: Dialog }}
 		<Dialog
 			open
 			title="Custom block saved"

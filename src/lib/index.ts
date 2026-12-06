@@ -1,7 +1,7 @@
 export { createSheetExtensions, insertionSamples } from './editor/nodes';
 export { allowedNodeTypes, type SheetNodeType } from './editor/nodeTypes';
-export { default as Dialog } from './components/Dialog.svelte';
-export type { DialogButton } from './components/Dialog.svelte';
+export { default as ConfirmationDialog } from './components/ConfirmationDialog.svelte';
+export type { DialogButton } from './components/ConfirmationDialog.svelte';
 
 export { resolve, executeRoll, validateId } from './formula/engine';
 export type { Sheet, Resolution, RollOutcome } from './formula/engine';

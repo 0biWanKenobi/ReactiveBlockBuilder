@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Dialog from '#lib/components/Dialog.svelte';
+	import BaseConfirmationDialog from '#lib/components/ConfirmationDialog.svelte';
 
 	export type DialogMode = 'replaceJSON' | 'replacePreview' | 'discardChanges';
 
@@ -63,4 +63,9 @@
 	});
 </script>
 
-<Dialog bind:open title={options.title} message={options.message} buttons={options.buttons} />
+<BaseConfirmationDialog
+	bind:open
+	title={options.title}
+	message={options.message}
+	buttons={options.buttons}
+/>

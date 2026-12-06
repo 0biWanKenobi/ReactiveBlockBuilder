@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Dialog } from '#lib';
+	import { ConfirmationDialog } from '#lib';
 	import { executeRoll, resolve, type Sheet, type RollOutcome } from '../formula/engine';
 	type Attrs = { field: string; label: string; showLabel: boolean };
 
@@ -67,7 +67,7 @@
 </span>
 
 {#if rollable}
-	<Dialog
+	<ConfirmationDialog
 		bind:open={rollDialogOpen}
 		title={'Click to Roll ' + (attrs.showLabel ? attrs.label : attrs.field)}
 		buttons={[{ text: '🎲', action: roll, keepOpen: true }, { text: 'Cancel' }]}
@@ -75,5 +75,5 @@
 		{#if lastRoll}
 			{@render rollResult(lastRoll)}
 		{/if}
-	</Dialog>
+	</ConfirmationDialog>
 {/if}
