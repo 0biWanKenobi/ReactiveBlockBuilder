@@ -8,7 +8,7 @@
 	import type { ThemeStylesheet } from '#lib/themes/styles';
 	import ContextMenu from './contextMenu.svelte';
 	import type { ThemeStyleStore } from '#lib/themes/store';
-	import { editor } from '#lib/editor/editor.svelte';
+	import { getEditor } from '#lib/editor/editor.svelte';
 	import { getViewState } from '#lib/viewState.svelte.ts';
 
 	let {
@@ -34,6 +34,7 @@
 	let styleElement = $state.raw<HTMLStyleElement | null>(null);
 	const appliedThemeCSS = $derived(themeStyles.appliedCSS);
 	const mode = $derived(getViewState().mode);
+	const editor = getEditor();
 
 	onMount(() => {
 		const element = themeStyles.mountStyleElement();

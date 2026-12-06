@@ -4,7 +4,7 @@
 	import { selectedBlock, updateBlockAttribute } from '#lib/editor/selection';
 	import type { StockBlockType } from '#lib/themes/styles';
 	import { isBlockDragMode } from '#lib/editor/blockInteraction';
-	import { editor, sheet } from '#lib/editor/editor.svelte';
+	import { getEditor, sheet } from '#lib/editor/editor.svelte';
 	import type { SelectedBlock } from './types';
 	import Header from './header.svelte';
 	import Formula from './formula.svelte';
@@ -29,6 +29,7 @@
 	});
 
 	const mode = $derived(getViewState().mode);
+	const editor = getEditor();
 
 	function updateFieldValue(v: string) {
 		if (!fieldId) return;

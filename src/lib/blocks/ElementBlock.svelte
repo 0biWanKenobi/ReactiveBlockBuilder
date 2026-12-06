@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Button from '#lib/components/Button.svelte';
 	import type { SheetNodeType } from '#lib/editor/nodeTypes.ts';
+	import type { ViewState } from '#lib/viewState.svelte.ts';
 
 	export type Property = {
 		label: string;
@@ -11,9 +12,14 @@
 	type ElementBlockProps = {
 		properties: Property[];
 		contentDOM: HTMLElement;
+		viewState: ViewState;
 	};
 
-	let { properties, contentDOM }: ElementBlockProps = $props();
+	let { properties, contentDOM, viewState }: ElementBlockProps = $props();
+
+	$effect(() => {
+		console.log('view mode is ', viewState.mode);
+	});
 
 	/** ProseMirror owns contentDOM's children; Svelte only places the element once. */
 	function slot(host: HTMLElement) {

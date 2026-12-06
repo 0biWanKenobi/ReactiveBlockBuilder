@@ -16,6 +16,7 @@
 	import type { DialogMode } from './modal-editor/ConfirmDialog.svelte';
 	import ConfirmDialog from './modal-editor/ConfirmDialog.svelte';
 	import { sheet } from '#lib/editor/editor.svelte';
+	import { getViewState } from '#lib/viewState.svelte.ts';
 
 	let {
 		initial,
@@ -46,6 +47,7 @@
 	let name = $state(initial.name);
 	// svelte-ignore state_referenced_locally
 	let rootClass = $state(initial.rootClass);
+	const viewState = getViewState();
 	const starterCSS = $derived(
 		initialCSS ||
 			`/*
@@ -86,7 +88,7 @@
 	// svelte-ignore state_referenced_locally
 	const editor = new Editor({
 		element: null,
-		extensions: createSheetExtensions(sheet),
+		extensions: createSheetExtensions(sheet, viewState),
 		content: {
 			type: 'doc',
 			content: [prepareDocument($state.snapshot(initial.structure), library)]
@@ -273,13 +275,13 @@
 		</header>
 		<div class="properties">
 			<label>Name <input aria-label="Custom block name" bind:value={name} /></label>
-			<label
-				>Root CSS class <input
+			<label>
+				Root CSS class <input
 					aria-label="Root CSS class"
 					bind:value={rootClass}
 					placeholder="Optional class"
-				/></label
-			>
+				/>
+			</label>
 		</div>
 
 		<div class="contents">

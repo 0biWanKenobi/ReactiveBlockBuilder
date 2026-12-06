@@ -20,7 +20,7 @@
 	import type { ThemeStylesheet } from '#lib/themes/styles';
 	import { ViewState, setViewState } from '#lib/viewState.svelte.ts';
 	import Header from './components/header.svelte';
-	import { editor } from '#lib/editor/editor.svelte';
+	import { initEditor } from '#lib/editor/editor.svelte';
 	import { createWorkspace, setWorkspace } from '#lib/workspace/workspace.svelte.ts';
 
 	const viewState = new ViewState();
@@ -41,7 +41,8 @@
 	let rememberChoice = $state(false);
 	let message = $state('');
 	let activeStylesheet = $state<ThemeStylesheet>('base');
-	const workspace = setWorkspace(createWorkspace((next) => (message = next)));
+	const editor = initEditor(viewState);
+	const workspace = setWorkspace(createWorkspace(editor, (next) => (message = next)));
 	const { library, repository, themeStore: themeStyles } = workspace;
 
 	$effect(() => {

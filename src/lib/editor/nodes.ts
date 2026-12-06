@@ -14,6 +14,7 @@ import type { TypedNode } from '#lib/custom-blocks/types.ts';
 import CheckmarkBlock from '#lib/blocks/CheckmarkBlock.svelte';
 import ElementBlock from '#lib/blocks/ElementBlock.svelte';
 import type { SheetNodeType } from './nodeTypes';
+import { type ViewState } from '#lib/viewState.svelte.ts';
 
 const classes = (defaultClass: string) => ({
 	class: { default: defaultClass },
@@ -45,7 +46,7 @@ function nodeViewClasses(dom: HTMLElement): (value: unknown) => void {
  * Creates the intentionally small sheet schema. The custom atom nodes mount Svelte 5
  * components directly, avoiding both runtime compilation and a third-party bridge.
  */
-export function createSheetExtensions(fields: Sheet): Extensions {
+export function createSheetExtensions(fields: Sheet, viewState: ViewState): Extensions {
 	const Container = Node.create({
 		name: 'container',
 		group: 'block',
@@ -86,7 +87,8 @@ export function createSheetExtensions(fields: Sheet): Extensions {
 
 				const attrs = reactiveNodeAttrs({
 					properties: node.attrs.properties ?? [],
-					contentDOM
+					contentDOM,
+					viewState
 				});
 				const updateClasses = nodeViewClasses(dom);
 				updateClasses(node.attrs.class);

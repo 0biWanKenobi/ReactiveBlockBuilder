@@ -4,10 +4,10 @@ import { CustomBlockLibrary } from '../custom-blocks/library.svelte';
 import { prepareDocument } from '../custom-blocks/model';
 import { CustomBlockRepository } from '../custom-blocks/repository';
 import { customNodeSync } from '../editor/customNodes';
-import { editor, sheet } from '../editor/editor.svelte';
+import { sheet } from '../editor/editor.svelte';
 import { LocalStorageAdapter } from '../storage/StorageAdapter';
 import { createThemeStyleStore } from '../themes/store';
-import type { JSONContent } from '@tiptap/core';
+import type { Editor, JSONContent } from '@tiptap/core';
 import type { Sheet } from '../formula/engine';
 import { parseDocument, parseFormulas, readArchive, writeArchive } from './archive';
 
@@ -24,7 +24,7 @@ export type DraftProvider = {
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-export function createWorkspace(report: (message: string) => void) {
+export function createWorkspace(editor: Editor, report: (message: string) => void) {
 	const library = new CustomBlockLibrary();
 	const repository = new CustomBlockRepository(new LocalStorageAdapter());
 	const themeStore = createThemeStyleStore(repository, report);
