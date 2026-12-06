@@ -79,9 +79,10 @@ export const stockBlockStyles = {
 	element: {
 		label: 'Element',
 		css: `
-.sheet-content .rbb-element-block { display: block; border: 1px solid #cab89d; border-radius: 12px; background: #fffaf1; padding: 12px; cursor: pointer; }
+.sheet-content .rbb-element-block { display: block; border: 1px solid #cab89d; border-radius: 12px; background: #fffaf1; padding: 12px; }
+.sheet-content .rbb-element-block[role="button"] { cursor: pointer; }
 .sheet-content .rbb-element-block:focus-visible { outline: 2px solid #987451; outline-offset: 2px; }
-.sheet-content .rbb-element-body > [data-sheet-content] { display: flex; flex-direction: column; gap: 8px; cursor: auto; }
+.sheet-content .rbb-element-body > [data-sheet-content] { display: flex; flex-direction: column; gap: 8px; }
 .sheet-content .rbb-element-placeholder { border: 1px dashed #bca88c; border-radius: 8px; padding: 16px; color: #7c7165; font-size: .8rem; font-style: italic; text-align: center; }
 `
 	}

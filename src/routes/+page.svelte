@@ -22,6 +22,9 @@
 	import Header from './components/header.svelte';
 	import { initEditor } from '#lib/editor/editor.svelte';
 	import { createWorkspace, setWorkspace } from '#lib/workspace/workspace.svelte.ts';
+	import { dialogState } from '#lib/blocks/ElementBlock.Dialog.svelte.ts';
+	import Dialog from '#lib/components/Dialog.svelte';
+	import Button from '#lib/components/Button.svelte';
 
 	const viewState = new ViewState();
 	setViewState(viewState);
@@ -247,6 +250,18 @@
 				rightDismissed = false;
 			}}
 		/>
+
+		{#if dialogState.open}
+			<Dialog bind:open={dialogState.open}>
+				{#snippet header()}
+					<h2>{dialogState.title}</h2>
+				{/snippet}
+				{@render dialogState.body?.()}
+				{#snippet actions()}
+					<Button onclick={() => (dialogState.open = false)}>Close</Button>
+				{/snippet}
+			</Dialog>
+		{/if}
 
 		<SidePane
 			id="inspector-pane"

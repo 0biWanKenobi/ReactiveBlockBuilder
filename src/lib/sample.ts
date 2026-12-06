@@ -53,7 +53,7 @@ export const sampleDocument: JSONContent = {
 			container('stat-card', [text('ATTACK', 'stat-label'), formula('ATTACK', 'stat-number')]),
 			container('stat-card', [text('DAMAGE', 'stat-label'), formula('DAMAGE', 'stat-number')])
 		]),
-		container('cls', [checkbox('stat-chebox', 'Is it over', 'THRESHOLD')]),
+		container('cls', [checkbox('stat-checkbox', 'Is it over', 'THRESHOLD')]),
 		container('sheet-footer', [
 			text(
 				'Try editing STR from the formula panel: modifiers and attacks update automatically.',
