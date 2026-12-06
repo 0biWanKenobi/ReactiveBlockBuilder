@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ConfirmationDialog } from '#lib';
+	import ConfirmationDialog from '#lib/components/ConfirmationDialog.svelte';
 	import { executeRoll, resolve, type Sheet, type RollOutcome } from '../formula/engine';
 	type Attrs = { field: string; label: string; showLabel: boolean };
 
