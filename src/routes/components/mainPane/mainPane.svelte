@@ -3,16 +3,15 @@
 	import '#lib/editor/blockInteraction.css';
 	import type { CustomBlockLibrary } from '#lib/custom-blocks/library.svelte';
 	import { setBlockDragMode } from '#lib/editor/blockInteraction';
-	import type { EditorMode } from '../leftSidebar/leftSidebar.svelte';
 	import SourcePanels from './sourcePanels.svelte';
 	import Switch from '#lib/components/Switch.svelte';
 	import type { ThemeStylesheet } from '#lib/themes/styles';
 	import ContextMenu from './contextMenu.svelte';
 	import type { ThemeStyleStore } from '#lib/themes/store';
 	import { editor } from '#lib/editor/editor.svelte';
+	import { getViewState } from '#lib/viewState.svelte.ts';
 
 	let {
-		mode,
 		library,
 		themeStyles,
 		activeStylesheet = $bindable('base'),
@@ -20,7 +19,6 @@
 		onSaveAsCustomBlock,
 		onViewProperties
 	}: {
-		mode: EditorMode;
 		library: CustomBlockLibrary;
 		themeStyles: ThemeStyleStore;
 		activeStylesheet: ThemeStylesheet;
@@ -35,6 +33,7 @@
 	let contextMenu: ReturnType<typeof ContextMenu>;
 	let styleElement = $state.raw<HTMLStyleElement | null>(null);
 	const appliedThemeCSS = $derived(themeStyles.appliedCSS);
+	const mode = $derived(getViewState().mode);
 
 	onMount(() => {
 		const element = themeStyles.mountStyleElement();
@@ -101,7 +100,6 @@
 	{#if message}<div class="status" role="status" inert={mode === 'play'}>{message}</div>{/if}
 
 	<SourcePanels
-		{mode}
 		{library}
 		{themeStyles}
 		bind:activeStylesheet
@@ -109,13 +107,7 @@
 	/>
 </main>
 
-<ContextMenu
-	bind:this={contextMenu}
-	{editor}
-	editorMode={mode}
-	{onViewProperties}
-	{onSaveAsCustomBlock}
-/>
+<ContextMenu bind:this={contextMenu} {editor} {onViewProperties} {onSaveAsCustomBlock} />
 
 <style>
 	.sheet-content :global(.tiptap [data-rbb-context-hovered]) {

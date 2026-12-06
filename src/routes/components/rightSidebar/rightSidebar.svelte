@@ -2,7 +2,6 @@
 	import '../../../styles/shared.css';
 	import { allowedNodeTypes, type SheetNodeType } from '#lib';
 	import { selectedBlock, updateBlockAttribute } from '#lib/editor/selection';
-	import type { EditorMode } from '../leftSidebar/leftSidebar.svelte';
 	import type { StockBlockType } from '#lib/themes/styles';
 	import { isBlockDragMode } from '#lib/editor/blockInteraction';
 	import { editor, sheet } from '#lib/editor/editor.svelte';
@@ -13,12 +12,11 @@
 	import Checkmark from './checkmark.svelte';
 	import type { Property } from '#lib/blocks/ElementBlock.svelte';
 	import Element from './element.svelte';
+	import { getViewState } from '#lib/viewState.svelte.ts';
 
 	let {
-		mode,
 		onEditThemeCSS
 	}: {
-		mode: EditorMode;
 		onEditThemeCSS: (type: StockBlockType) => void;
 	} = $props();
 
@@ -29,6 +27,8 @@
 		if (!fieldId) return null;
 		return sheet[fieldId].formula;
 	});
+
+	const mode = $derived(getViewState().mode);
 
 	function updateFieldValue(v: string) {
 		if (!fieldId) return;

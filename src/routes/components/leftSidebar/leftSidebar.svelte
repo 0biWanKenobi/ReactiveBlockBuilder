@@ -12,12 +12,11 @@
 	import Switch from '#lib/components/Switch.svelte';
 	import Formulas from './formulas.svelte';
 	import Blocks from './blocks.svelte';
+	import { getViewState } from '#lib/viewState.svelte.ts';
 
-	export type EditorMode = 'design' | 'play';
 	export type SaveBehavior = 'ask' | 'replace' | 'keep';
 
 	let {
-		mode,
 		saveBehavior = $bindable('ask'),
 		library,
 		repository,
@@ -25,7 +24,6 @@
 		onBlockEdit,
 		onBlockDelete
 	}: {
-		mode: EditorMode;
 		saveBehavior: SaveBehavior;
 		library: CustomBlockLibrary;
 		repository: CustomBlockRepository;
@@ -37,6 +35,7 @@
 	let newField = $state('');
 	let newExpression = $state('1');
 	let fieldError = $state('');
+	const mode = $derived(getViewState().mode);
 
 	type SidebarTab = 'blocks' | 'formulas';
 	type SidebarUI = { tab: SidebarTab; stockOpen: boolean; customOpen: boolean };

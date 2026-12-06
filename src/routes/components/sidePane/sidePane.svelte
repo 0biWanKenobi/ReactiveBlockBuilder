@@ -1,14 +1,13 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { EditorMode } from '../leftSidebar/leftSidebar.svelte';
 	import { clickOutside } from '#lib/directives/clickOutside';
 	import './style.css';
+	import { getViewState } from '#lib/viewState.svelte.ts';
 
 	let {
 		id,
 		label,
 		side,
-		mode,
 		collapsed = $bindable(false),
 		outsideDismissed = $bindable(false),
 		children
@@ -16,11 +15,12 @@
 		id: string;
 		label: string;
 		side: 'left' | 'right';
-		mode: EditorMode;
 		collapsed?: boolean;
 		outsideDismissed?: boolean;
 		children: Snippet;
 	} = $props();
+
+	const mode = $derived(getViewState().mode);
 </script>
 
 <div

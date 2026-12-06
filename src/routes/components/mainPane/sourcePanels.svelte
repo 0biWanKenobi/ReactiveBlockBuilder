@@ -11,7 +11,6 @@
 	import { prepareDocument } from '#lib/custom-blocks/model';
 	import { DEFAULT_THEME } from '#lib/custom-blocks/repository';
 	import { validateId, type Sheet } from '#lib';
-	import type { EditorMode } from '../leftSidebar/leftSidebar.svelte';
 	import SlideUp from '#lib/components/SlideUp.svelte';
 	import { getViewState } from '#lib/viewState.svelte.ts';
 	import type { ThemeStyleStore } from '#lib/themes/store';
@@ -20,13 +19,11 @@
 	import { treeNodeTypes, type TreeNodeType } from '#lib/editor/nodeTypes.ts';
 
 	let {
-		mode,
 		library,
 		themeStyles,
 		activeStylesheet = $bindable('base'),
 		onMessage
 	}: {
-		mode: EditorMode;
 		library: CustomBlockLibrary;
 		themeStyles: ThemeStyleStore;
 		activeStylesheet: ThemeStylesheet;
@@ -34,6 +31,7 @@
 	} = $props();
 	const viewState = getViewState();
 	const workspace = getWorkspace();
+	const mode = $derived(viewState.mode);
 
 	type SavedSheet = {
 		version: 1;

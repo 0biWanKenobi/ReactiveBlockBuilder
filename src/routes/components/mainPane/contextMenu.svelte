@@ -2,18 +2,17 @@
 	import { tick } from 'svelte';
 	import { blockBoundary, pointerBlock, setContextBlockHover } from '#lib/editor/blockInteraction';
 	import type { Editor } from '@tiptap/core';
-	import type { EditorMode } from '../leftSidebar/leftSidebar.svelte';
 	import PopoverMenu from '#lib/components/popover/PopoverMenu.svelte';
 	import PopoverMenuItem from '#lib/components/popover/PopoverMenuItem.svelte';
+	import { getViewState } from '#lib/viewState.svelte.ts';
 
 	type ContextMenuProps = {
 		editor: Editor;
-		editorMode: EditorMode;
 		onViewProperties: () => void;
 		onSaveAsCustomBlock: (blockId: number) => void;
 	};
 
-	let { editor, editorMode, onViewProperties, onSaveAsCustomBlock }: ContextMenuProps = $props();
+	let { editor, onViewProperties, onSaveAsCustomBlock }: ContextMenuProps = $props();
 
 	function clearSaveTarget() {
 		setContextBlockHover(editor.view, null);
@@ -30,6 +29,7 @@
 	let contextPopover: HTMLDivElement;
 	let contextContainer = $state<number | null>(null);
 	let contextCoords = $state({ x: 0, y: 0 });
+	const editorMode = $derived(getViewState().mode);
 
 	export function open(event: MouseEvent) {
 		if (editorMode !== 'design') return;

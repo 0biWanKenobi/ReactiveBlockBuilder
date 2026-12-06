@@ -23,8 +23,8 @@
 	import { editor } from '#lib/editor/editor.svelte';
 	import { createWorkspace, setWorkspace } from '#lib/workspace/workspace.svelte.ts';
 
-	let mode = $state<'design' | 'play'>('design');
-	setViewState(new ViewState());
+	const viewState = new ViewState();
+	setViewState(viewState);
 	let leftCollapsed = $state(false);
 	let rightCollapsed = $state(false);
 	let rightDismissed = $state(false);
@@ -200,8 +200,8 @@
 	<meta name="description" content="Character sheet WYSIWYG editor" />
 </svelte:head>
 
-<div class="workspace" class:playing={mode === 'play'}>
-	<Header bind:mode />
+<div class="workspace" class:playing={viewState.mode === 'play'}>
+	<Header bind:mode={viewState.mode} />
 
 	<div
 		class="editor-layout"
@@ -212,11 +212,9 @@
 			id="block-palette-pane"
 			label="block palette"
 			side="left"
-			{mode}
 			bind:collapsed={leftCollapsed}
 		>
 			<LeftSidebar
-				{mode}
 				bind:saveBehavior
 				{library}
 				{repository}
@@ -238,7 +236,6 @@
 		</SidePane>
 
 		<MainPane
-			{mode}
 			{library}
 			{themeStyles}
 			bind:activeStylesheet
@@ -254,11 +251,10 @@
 			id="inspector-pane"
 			label="inspector"
 			side="right"
-			{mode}
 			bind:collapsed={rightCollapsed}
 			bind:outsideDismissed={rightDismissed}
 		>
-			<RightSidebar {mode} onEditThemeCSS={(type) => (activeStylesheet = type)} />
+			<RightSidebar onEditThemeCSS={(type) => (activeStylesheet = type)} />
 		</SidePane>
 	</div>
 </div>
