@@ -7,9 +7,10 @@ import type { ViewState } from '#lib/viewState.svelte.ts';
 
 const sheet = $state<Sheet>(structuredClone(initialFields));
 
+const [getEditor, setSheetEditor] = createContext<Editor>();
 /** Creates the editor for one sheet view; its owner destroys it on unmount. */
-function createSheetEditor(viewState: ViewState) {
-	return new Editor({
+const initEditor = (viewState: ViewState) => setSheetEditor(
+	new Editor({
 		editable: true,
 		extensions: createSheetExtensions(sheet, viewState),
 		content: sampleDocument,
@@ -17,10 +18,7 @@ function createSheetEditor(viewState: ViewState) {
 		editorProps: {
 			attributes: { class: 'sheet-document', 'aria-label': 'Character sheet block editor' }
 		}
-	});
-}
-
-const [getEditor, setSheetEditor] = createContext<Editor>();
-const initEditor = (viewState: ViewState) => setSheetEditor(createSheetEditor(viewState));
+	})
+);
 
 export { getEditor, initEditor, sheet };
