@@ -24,7 +24,6 @@
 	import { createWorkspace, setWorkspace } from '#lib/workspace/workspace.svelte.ts';
 	import { dialogState } from '#lib/blocks/ElementBlock/ElementBlock.Dialog.svelte.ts';
 	import Dialog from '#lib/components/Dialog.svelte';
-	import Button from '#lib/components/Button.svelte';
 
 	const viewState = new ViewState();
 	setViewState(viewState);
@@ -252,13 +251,19 @@
 		/>
 
 		{#if dialogState.open}
-			<Dialog bind:open={dialogState.open}>
+			<Dialog bind:open={dialogState.open} variant="sheet">
 				{#snippet header()}
 					<h2>{dialogState.title}</h2>
 				{/snippet}
 				{@render dialogState.body?.()}
 				{#snippet actions()}
-					<Button onclick={() => (dialogState.open = false)}>Close</Button>
+					<button
+						type="button"
+						class="rbb-dialog-button"
+						onclick={() => (dialogState.open = false)}
+					>
+						Close
+					</button>
 				{/snippet}
 			</Dialog>
 		{/if}

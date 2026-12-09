@@ -69,6 +69,7 @@
 {#if rollable}
 	<ConfirmationDialog
 		bind:open={rollDialogOpen}
+		variant="sheet"
 		title={'Click to Roll ' + (attrs.showLabel ? attrs.label : attrs.field)}
 		buttons={[{ text: '🎲', action: roll, keepOpen: true }, { text: 'Cancel' }]}
 	>

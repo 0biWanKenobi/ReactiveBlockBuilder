@@ -3,7 +3,7 @@ import type { CustomBlockRepository } from '../custom-blocks/repository';
 import {
 	composeThemeCSS,
 	defaultThemeStylesheets,
-	stockBlockStyles,
+	themeSections,
 	themeStylesheetIds,
 	type ThemeStylesheet,
 	type ThemeStylesheets
@@ -27,8 +27,7 @@ export function createThemeStyleStore(
 		loading: true,
 		saving: false
 	});
-	const label = (section: ThemeStylesheet) =>
-		section === 'base' ? 'Shared' : stockBlockStyles[section].label;
+	const label = (section: ThemeStylesheet) => themeSections[section].label;
 	const edit = (section: ThemeStylesheet, css: string) => {
 		state.update((value) => ({ ...value, drafts: { ...value.drafts, [section]: css } }));
 	};

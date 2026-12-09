@@ -2,7 +2,7 @@
 	import CodeEditor from '#lib/editor/CodeEditor.svelte';
 	import Dropdown from '#lib/components/Dropdown.svelte';
 	import type { ThemeStyleStore } from '#lib/themes/store';
-	import { stockBlockStyles, themeStylesheetIds, type ThemeStylesheet } from '#lib/themes/styles';
+	import { themeStylesheetIds, themeSections, type ThemeStylesheet } from '#lib/themes/styles';
 
 	let {
 		themeStyles: theme,
@@ -12,15 +12,13 @@
 		activeStylesheet: ThemeStylesheet;
 	} = $props();
 
-	let label = $derived(
-		activeStylesheet === 'base' ? 'Shared' : stockBlockStyles[activeStylesheet].label
-	);
+	let label = $derived(themeSections[activeStylesheet].label);
 	let dirty = $derived($theme.drafts[activeStylesheet] !== $theme.saved[activeStylesheet]);
 	let stylesheetOptions = $derived(
 		themeStylesheetIds.map((section) => ({
 			value: section,
 			label:
-				(section === 'base' ? 'Shared' : stockBlockStyles[section].label) +
+				themeSections[section].label +
 				($theme.drafts[section] !== $theme.saved[section] ? ' *' : '')
 		}))
 	);
@@ -77,7 +75,9 @@
 	<p>
 		{activeStylesheet === 'base'
 			? 'Shared sheet appearance and theme-wide overrides.'
-			: `Applies to all ${label.toLowerCase()} blocks in this theme. Shared CSS can override these styles.`}
+			: activeStylesheet === 'dialog'
+				? 'Applies to dialogs opened from sheet blocks. Shared CSS can override these styles.'
+				: `Applies to all ${label.toLowerCase()} blocks in this theme. Shared CSS can override these styles.`}
 	</p>
 </div>
 {#key activeStylesheet}

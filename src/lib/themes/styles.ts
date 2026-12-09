@@ -1,12 +1,12 @@
 import type { SheetNodeType } from '#lib/editor/nodeTypes.ts';
 
 export type StockBlockType = SheetNodeType;
-export type ThemeStylesheet = 'base' | StockBlockType;
+export type ThemeStylesheet = 'base' | 'dialog' | StockBlockType;
 
 /** Full editable defaults, shared by the canvas and definition preview. */
-export const defaultBaseCSS = `
-/* Shared sheet appearance in the canvas and definition preview. */
-.sheet-content {
+const defaultBaseCSS = `
+/* Shared sheet appearance in the canvas, definition preview and sheet dialogs. */
+.sheet-content, .rbb-dialog {
   /* Theme tokens: block stylesheets read these, so override them here. */
   --sheet-bg: #fdfaf4;
   --sheet-surface: #fffaf1;
@@ -23,11 +23,11 @@ export const defaultBaseCSS = `
   --sheet-radius-md: 8px;
   --sheet-radius-sm: 4px;
   background: var(--sheet-bg);
-  border-radius: inherit;
   color: var(--sheet-text);
   font-family: Inter, system-ui, -apple-system, sans-serif;
 }
-.sheet-content, .sheet-content * { box-sizing: border-box; }
+.sheet-content { border-radius: inherit; }
+.sheet-content, .sheet-content *, .rbb-dialog, .rbb-dialog * { box-sizing: border-box; }
 /* Keep the sheet gutters inside the document so they receive drag events. */
 .sheet-content .sheet-document { padding: 28px; }
 @media (max-width: 620px) {
@@ -35,7 +35,26 @@ export const defaultBaseCSS = `
 }
 `;
 
-export const stockBlockStyles = {
+/** Dialogs opened from sheet blocks (Element details, Formula rolls). */
+const defaultDialogCSS = `
+.rbb-dialog { width: min(480px, calc(100vw - 32px)); border: 1px solid var(--sheet-border); border-radius: var(--sheet-radius-lg); box-shadow: 0 24px 80px rgb(0 0 0 / .25); }
+.rbb-dialog::backdrop { background: rgb(0 0 0 / .35); }
+.rbb-dialog-header { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--sheet-border-divider); }
+.rbb-dialog-header h2 { margin: 0; font-size: 1.05rem; line-height: 1.35; overflow-wrap: anywhere; }
+.rbb-dialog-icon { display: none; }
+.rbb-dialog-body { padding: 24px 20px; }
+.rbb-dialog-message { margin: 0; color: var(--sheet-text-muted); font-size: .85rem; line-height: 1.6; white-space: pre-line; }
+.rbb-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--sheet-border-divider); background: var(--sheet-surface); }
+.rbb-dialog-button { border: 1px solid var(--sheet-border-control); border-radius: var(--sheet-radius-md); background: var(--sheet-bg); color: var(--sheet-text-control); padding: 8px 12px; font: inherit; font-size: .8rem; cursor: pointer; }
+.rbb-dialog-button:hover { filter: brightness(.97); }
+.rbb-dialog-button:focus-visible { outline: 2px solid var(--sheet-focus); outline-offset: 2px; }
+.rbb-dialog-button.primary { border-color: var(--sheet-accent-soft); background: var(--sheet-accent-soft); color: var(--sheet-surface); }
+.rbb-dialog-button.danger { border-color: var(--sheet-error); color: var(--sheet-error); }
+`;
+
+/** Every theme stylesheet; key order is the editor dropdown order. */
+export const themeSections = {
+	base: { label: 'Shared', css: defaultBaseCSS },
 	container: {
 		label: 'Container',
 		css: `
@@ -104,27 +123,20 @@ export const stockBlockStyles = {
 .sheet-content .rbb-element-block:focus-visible { outline: 2px solid var(--sheet-focus); outline-offset: 2px; }
 .sheet-content .rbb-element-body > [data-sheet-content] { display: flex; flex-direction: column; gap: 8px; }
 .sheet-content .rbb-element-placeholder { border: 1px dashed var(--sheet-accent-soft); border-radius: var(--sheet-radius-md); padding: 16px; color: var(--sheet-text-muted); font-size: .8rem; font-style: italic; text-align: center; }
-.rbb-dialog h2 { margin: 0}
 `
-	}
-} satisfies Record<StockBlockType, { label: string; css: string }>;
-
-export const defaultThemeStylesheets = {
-	base: defaultBaseCSS,
-	...(Object.keys(stockBlockStyles) as StockBlockType[]).reduce(
-		(acc, key) => {
-			acc[key] = stockBlockStyles[key].css;
-			return acc;
-		},
-		{} as Record<StockBlockType, string>
-	)
-} satisfies ThemeStylesheets;
+	},
+	dialog: { label: 'Dialogs', css: defaultDialogCSS }
+} satisfies Record<ThemeStylesheet, { label: string; css: string }>;
 
 export type ThemeStylesheets = Record<ThemeStylesheet, string>;
-export const themeStylesheetIds = Object.keys(defaultThemeStylesheets) as ThemeStylesheet[];
+export const themeStylesheetIds = Object.keys(themeSections) as ThemeStylesheet[];
 
-/** Shared CSS follows block styles to allow theme-wide overrides. */
+export const defaultThemeStylesheets = Object.fromEntries(
+	themeStylesheetIds.map((section) => [section, themeSections[section].css])
+) as ThemeStylesheets;
+
+/** Shared CSS comes last to allow theme-wide overrides. */
 export function composeThemeCSS(styles: ThemeStylesheets): string {
-	const blocks = Object.keys(stockBlockStyles) as StockBlockType[];
-	return [...blocks.map((type) => styles[type]), styles.base].join('\n');
+	const sections = themeStylesheetIds.filter((section) => section !== 'base');
+	return [...sections.map((section) => styles[section]), styles.base].join('\n');
 }
