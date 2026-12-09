@@ -1,8 +1,12 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
+	/** `ui` carries the workspace look; `sheet` exposes `rbb-dialog*` hooks styled by the theme. */
+	export type DialogVariant = 'ui' | 'sheet';
+
 	type DialogProps = {
 		open?: boolean;
+		variant?: DialogVariant;
 		labelledBy?: string;
 		describedBy?: string;
 		header?: Snippet;
@@ -12,6 +16,7 @@
 
 	let {
 		open = $bindable(false),
+		variant = 'ui',
 		labelledBy,
 		describedBy,
 		header,
@@ -20,6 +25,8 @@
 	}: DialogProps = $props();
 
 	let dialog = $state<HTMLDialogElement>();
+
+	const prefix = $derived(variant === 'sheet' ? 'rbb' : 'ui');
 
 	$effect(() => {
 		if (!dialog) return;
@@ -35,7 +42,7 @@
 
 <dialog
 	bind:this={dialog}
-	class="rbb-dialog"
+	class={['dialog', `${prefix}-dialog`]}
 	aria-labelledby={labelledBy}
 	aria-describedby={describedBy}
 	onclose={() => (open = false)}
@@ -46,26 +53,39 @@
 		}
 	}}
 >
-	<div class="dialog-header">
+	<div class="{prefix}-dialog-header">
 		{@render header?.()}
 	</div>
-	<div class="dialog-body">
+	<div class="{prefix}-dialog-body">
 		{@render children?.()}
 	</div>
 	{#if actions}
-		<div class="dialog-actions">{@render actions()}</div>
+		<div class="{prefix}-dialog-actions">{@render actions()}</div>
 	{/if}
 </dialog>
 
 <style>
-	.rbb-dialog {
+	/* Structure shared by both variants; appearance belongs to the variant. */
+	.dialog {
 		box-sizing: border-box;
-		width: min(480px, calc(100vw - 32px));
 		max-height: calc(100dvh - 32px);
 		margin: auto;
 		padding: 0;
 		overflow: auto;
 		overscroll-behavior: contain;
+	}
+	.dialog::backdrop {
+		overscroll-behavior: contain;
+	}
+	:global(html:has(dialog.dialog[open])) {
+		scrollbar-gutter: stable;
+	}
+	:global(body:has(dialog.dialog[open])) {
+		overflow: hidden;
+	}
+
+	.ui-dialog {
+		width: min(480px, calc(100vw - 32px));
 		border: 1px solid var(--ui-border-control);
 		border-radius: var(--ui-radius-xl);
 		background: var(--ui-bg-panel);
@@ -79,22 +99,15 @@
 			0 24px 80px color-mix(in srgb, var(--ui-shadow) 25%, transparent),
 			0 4px 16px color-mix(in srgb, var(--ui-shadow) 10%, transparent);
 	}
-	.rbb-dialog[open] {
+	.ui-dialog[open] {
 		animation: appear 160ms ease-out;
 	}
-	.rbb-dialog::backdrop {
+	.ui-dialog::backdrop {
 		background: var(--ui-backdrop);
 		backdrop-filter: blur(3px);
-		overscroll-behavior: contain;
-	}
-	:global(html:has(dialog.rbb-dialog[open])) {
-		scrollbar-gutter: stable;
-	}
-	:global(body:has(dialog.rbb-dialog[open])) {
-		overflow: hidden;
 	}
 
-	.dialog-header {
+	.ui-dialog-header {
 		display: flex;
 		padding: 16px 24px;
 		align-items: center;
@@ -102,11 +115,11 @@
 		border-bottom: 1px solid var(--ui-border);
 	}
 
-	.dialog-body {
+	.ui-dialog-body {
 		padding: 32px 24px;
 	}
 
-	.dialog-actions {
+	.ui-dialog-actions {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: flex-end;
@@ -127,16 +140,16 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.rbb-dialog[open] {
+		.ui-dialog[open] {
 			animation: none;
 		}
 	}
 	@media (max-width: 480px) {
-		.dialog-header {
+		.ui-dialog-header {
 			gap: 12px;
 			padding: 22px 20px;
 		}
-		.dialog-actions {
+		.ui-dialog-actions {
 			padding: 16px 20px;
 		}
 	}

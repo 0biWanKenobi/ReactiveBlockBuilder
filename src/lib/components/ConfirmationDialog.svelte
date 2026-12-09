@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import Dialog from './Dialog.svelte';
+	import Dialog, { type DialogVariant } from './Dialog.svelte';
 
 	export type DialogButton = {
 		text: string;
@@ -14,14 +14,23 @@
 		open?: boolean;
 		title: string;
 		buttons?: readonly DialogButton[];
+		variant?: DialogVariant;
 	};
 
 	type DialogProps = BaseDialogProps &
 		({ message: string; children?: never } | { message?: never; children: Snippet });
 
-	let { open = $bindable(false), title, message, children, buttons = [] }: DialogProps = $props();
+	let {
+		open = $bindable(false),
+		title,
+		message,
+		children,
+		buttons = [],
+		variant = 'ui'
+	}: DialogProps = $props();
 
 	const id = $props.id();
+	const prefix = $derived(variant === 'sheet' ? 'rbb' : 'ui');
 
 	function choose(button: DialogButton) {
 		if (!button.keepOpen) open = false;
@@ -31,13 +40,14 @@
 
 <Dialog
 	bind:open
+	{variant}
 	actions={buttons.length ? buttonRow : undefined}
 	labelledBy={`${id}-title`}
 	describedBy={message ? `${id}-message` : undefined}
 >
 	{#snippet header()}
-		<div class="dialog-icon" aria-hidden="true">?</div>
-		<div class="dialog-title">
+		<div class="{prefix}-dialog-icon" aria-hidden="true">?</div>
+		<div class="{prefix}-dialog-title">
 			<h2 id={`${id}-title`}>{title}</h2>
 		</div>
 	{/snippet}
@@ -45,7 +55,7 @@
 	{#if children}
 		{@render children()}
 	{:else}
-		<p id={`${id}-message`}>{message}</p>
+		<p class="{prefix}-dialog-message" id={`${id}-message`}>{message}</p>
 	{/if}
 </Dialog>
 
@@ -53,6 +63,7 @@
 	{#each buttons as button, index (index)}
 		<button
 			type="button"
+			class="{prefix}-dialog-button"
 			class:primary={button.primary}
 			class:danger={button.danger}
 			onclick={() => choose(button)}
@@ -63,7 +74,7 @@
 {/snippet}
 
 <style>
-	.dialog-title {
+	.ui-dialog-title {
 		min-width: 0;
 		overflow-wrap: anywhere;
 		h2 {
@@ -74,7 +85,7 @@
 		}
 	}
 
-	.dialog-icon {
+	.ui-dialog-icon {
 		display: grid;
 		flex: 0 0 40px;
 		place-items: center;
@@ -87,7 +98,7 @@
 		font-weight: 750;
 	}
 
-	p {
+	.ui-dialog-message {
 		margin: 0;
 		color: var(--ui-text-muted);
 		font-size: 0.85rem;
@@ -95,7 +106,7 @@
 		white-space: pre-line;
 	}
 
-	button {
+	.ui-dialog-button {
 		border: 1px solid var(--ui-border-control);
 		border-radius: var(--ui-radius-m);
 		background: var(--ui-bg-panel);
@@ -107,25 +118,25 @@
 		cursor: pointer;
 		user-select: none;
 	}
-	button:hover {
+	.ui-dialog-button:hover {
 		filter: brightness(0.97);
 	}
-	button:focus-visible {
+	.ui-dialog-button:focus-visible {
 		outline: 2px solid var(--ui-focus);
 		outline-offset: 3px;
 	}
-	button.primary {
+	.ui-dialog-button.primary {
 		border-color: var(--ui-accent);
 		background: var(--ui-accent);
 		color: var(--ui-text);
 		font-weight: 750;
 	}
-	button.danger {
+	.ui-dialog-button.danger {
 		border-color: var(--ui-danger-border);
 		background: var(--ui-danger-bg);
 		color: var(--ui-danger);
 	}
-	button.primary.danger {
+	.ui-dialog-button.primary.danger {
 		border-color: var(--ui-danger);
 		background: var(--ui-danger);
 		color: var(--ui-bg-panel);
