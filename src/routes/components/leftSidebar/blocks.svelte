@@ -24,7 +24,9 @@
 		customBlockPalette
 	}: BlocksProps = $props();
 
+	// svelte-ignore non_reactive_update
 	let headerBlocksTitle: HTMLElement;
+	// svelte-ignore non_reactive_update
 	let customBlocksTitle: HTMLElement;
 </script>
 
