@@ -38,35 +38,39 @@
 		/>
 	</div>
 	<div class="theme-actions">
-		<span
-			>{$theme.loading
-				? 'Loading…'
-				: dirty
-					? 'Live preview · unsaved'
-					: 'Live preview · saved'}</span
-		>
+		<span>
+			{$theme.loading ? 'Loading…' : dirty ? 'Live preview · unsaved' : 'Live preview · saved'}
+		</span>
 		<button
 			class="primary"
 			disabled={btnDisabled}
 			onclick={() => theme.save(activeStylesheet)}
-			title="Save">💾</button
+			title="Save"
 		>
+			💾
+		</button>
 		<button
 			disabled={btnDisabled}
 			onclick={() => theme.discard(activeStylesheet)}
-			title="Discard Changes">↩️</button
+			title="Discard Changes"
 		>
+			↩️
+		</button>
 		<button
 			disabled={btnDisabled}
 			onclick={() => theme.reset(activeStylesheet)}
-			title="Reset to Default">🔄</button
+			title="Reset to Default"
 		>
+			🔄
+		</button>
 		<button
 			title="Format CSS"
 			aria-label="Format CSS"
 			disabled={btnDisabled}
-			onclick={() => theme.format(activeStylesheet)}>🪄</button
+			onclick={() => theme.format(activeStylesheet)}
 		>
+			🪄
+		</button>
 	</div>
 </div>
 <div class="theme-target">
