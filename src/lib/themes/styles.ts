@@ -104,6 +104,7 @@ export const stockBlockStyles = {
 .sheet-content .rbb-element-block:focus-visible { outline: 2px solid var(--sheet-focus); outline-offset: 2px; }
 .sheet-content .rbb-element-body > [data-sheet-content] { display: flex; flex-direction: column; gap: 8px; }
 .sheet-content .rbb-element-placeholder { border: 1px dashed var(--sheet-accent-soft); border-radius: var(--sheet-radius-md); padding: 16px; color: var(--sheet-text-muted); font-size: .8rem; font-style: italic; text-align: center; }
+.rbb-dialog h2 { margin: 0}
 `
 	}
 } satisfies Record<StockBlockType, { label: string; css: string }>;

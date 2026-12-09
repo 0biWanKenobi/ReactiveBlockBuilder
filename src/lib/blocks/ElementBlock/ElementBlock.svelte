@@ -36,7 +36,7 @@
 		e.stopPropagation();
 
 		dialogState.body = dialogContents;
-		dialogState.title = 'Properties';
+		dialogState.title = 'Details';
 		dialogState.open = true;
 	};
 </script>

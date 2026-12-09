@@ -15,6 +15,7 @@
 		if (addedFormulaLabel.trim() === '') return;
 		const newFormula = { label: addedFormulaLabel, value: '', type: 'formula' as const };
 		onPropertyAdded(newFormula);
+		addedFormulaLabel = '';
 	}
 </script>
 
