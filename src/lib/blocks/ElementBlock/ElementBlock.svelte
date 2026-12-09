@@ -3,6 +3,7 @@
 	import type { SheetNodeType } from '#lib/editor/nodeTypes.ts';
 	import type { ViewState } from '#lib/viewState.svelte.ts';
 	import { dialogState } from './ElementBlock.Dialog.svelte';
+	import ElementDialog from './ElementDialog.svelte';
 
 	export type Property = {
 		label: string;
@@ -60,11 +61,7 @@
 {/snippet}
 
 {#snippet dialogContents()}
-	<ul>
-		{#each properties as property, id (id)}
-			<li>{property.label}</li>
-		{/each}
-	</ul>
+	<ElementDialog {properties} />
 {/snippet}
 
 <style>
