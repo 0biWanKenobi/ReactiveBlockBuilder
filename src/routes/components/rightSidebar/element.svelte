@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Property } from '#lib/blocks/ElementBlock.svelte';
+	import type { Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
 
 	type ElementProps = {
 		properties: Property[];

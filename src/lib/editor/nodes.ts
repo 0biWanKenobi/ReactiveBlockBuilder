@@ -12,7 +12,7 @@ import { reactiveNodeAttrs } from './reactive.svelte';
 import type { Sheet } from '../formula/engine';
 import type { TypedNode } from '#lib/custom-blocks/types.ts';
 import CheckmarkBlock from '#lib/blocks/CheckmarkBlock.svelte';
-import ElementBlock from '#lib/blocks/ElementBlock.svelte';
+import ElementBlock from '#lib/blocks/ElementBlock/ElementBlock.svelte';
 import type { SheetNodeType } from './nodeTypes';
 import { type ViewState } from '#lib/viewState.svelte.ts';
 

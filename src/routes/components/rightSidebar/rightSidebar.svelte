@@ -10,7 +10,7 @@
 	import Formula from './formula.svelte';
 	import Image from './image.svelte';
 	import Checkmark from './checkmark.svelte';
-	import type { Property } from '#lib/blocks/ElementBlock.svelte';
+	import type { Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
 	import Element from './element.svelte';
 	import { getViewState } from '#lib/viewState.svelte.ts';
 
