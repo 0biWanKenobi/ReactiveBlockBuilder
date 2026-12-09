@@ -1,6 +1,41 @@
+/* Editor UI tokens (not the sheet theme). Roles mirror Obsidian's theme
+   variables so they can later be mapped onto the active Obsidian theme. */
+:root {
+	--ui-bg: #f1efea;
+	--ui-bg-panel: #fdfbf9;
+	--ui-bg-sunken: #eae4db;
+	--ui-bg-hover: #eee1cc;
+	--ui-backdrop: #1d202990;
+	--ui-shadow: #332c24;
+
+	--ui-text: #312d2a;
+	--ui-text-muted: #5e4e3f;
+	--ui-text-faint: #756b61;
+	--ui-text-accent: #7d5a34;
+
+	--ui-accent: #ddbd8c;
+	--ui-focus: #987451;
+	--ui-highlight: #b48348;
+	--ui-border: #dedad4;
+	--ui-border-control: #d4c7b7;
+
+	--ui-danger: #a74335;
+	--ui-danger-bg: #fff5f3;
+	--ui-danger-border: #e5c8c0;
+
+	--ui-header-bg: #23282c;
+	--ui-header-text: #faf8f5;
+	--ui-header-text-muted: #bdbfc0;
+
+	--ui-radius-s: 4px;
+	--ui-radius-m: 8px;
+	--ui-radius-l: 12px;
+	--ui-radius-xl: 16px;
+}
+
 /* Shared heading typography. */
 .panel-heading {
-	color: #4c4034;
+	color: var(--ui-text);
 	text-transform: uppercase;
 	letter-spacing: 0.09em;
 	font-weight: 800;
@@ -9,10 +44,10 @@
 
 /* Editor buttons; sheet buttons are styled by the theme. */
 button:where(:not(.sheet-content *), .rbb-block-drag-handle) {
-	border: 1px solid #d4c7b7;
-	border-radius: 7px;
-	background: #fdfaf5;
-	color: #5e4e3f;
+	border: 1px solid var(--ui-border-control);
+	border-radius: var(--ui-radius-m);
+	background: var(--ui-bg-panel);
+	color: var(--ui-text-muted);
 	padding: 8px 11px;
 	font: inherit;
 	font-size: 0.76rem;
@@ -24,7 +59,7 @@ button:where(:not(.sheet-content *), .rbb-block-drag-handle):enabled:hover {
 }
 
 button:where(:not(.sheet-content *), .rbb-block-drag-handle):focus-visible {
-	outline: 2px solid #987451;
+	outline: 2px solid var(--ui-focus);
 	outline-offset: 2px;
 }
 
@@ -34,25 +69,25 @@ button:where(:not(.sheet-content *), .rbb-block-drag-handle):disabled {
 }
 
 button.primary:where(:not(.sheet-content *), .rbb-block-drag-handle) {
-	background: #ddbd8c;
-	color: #242526;
+	background: var(--ui-accent);
+	color: var(--ui-text);
 	font-weight: 800;
 }
 
 .danger-button {
-	border-color: #e5c8c0;
-	background: #fff5f3;
-	color: #a74335;
+	border-color: var(--ui-danger-border);
+	background: var(--ui-danger-bg);
+	color: var(--ui-danger);
 }
 
 /* Shared appearance; components keep their sizing and font overrides. */
 input {
-	border: 1px solid #d8d2c9;
-	background: #fff;
-	border-radius: 6px;
+	border: 1px solid var(--ui-border-control);
+	background: var(--ui-bg-panel);
+	border-radius: var(--ui-radius-m);
 	padding: 8px;
-	color: #292723;
-	outline-color: #987451;
+	color: var(--ui-text);
+	outline-color: var(--ui-focus);
 }
 
 .confirmation input,

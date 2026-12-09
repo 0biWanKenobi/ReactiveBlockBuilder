@@ -66,7 +66,7 @@
 		gap: 4px;
 
 		span {
-			color: #746353;
+			color: var(--ui-text-muted);
 			font:
 				700 0.67rem ui-monospace,
 				monospace;
@@ -78,12 +78,12 @@
 		gap: 8px;
 		margin: 0 -16px;
 		padding: 14px 16px 18px;
-		border-top: 1px solid #e8e2db;
+		border-top: 1px solid var(--ui-border);
 	}
 
 	.error {
 		margin: 0;
-		color: #b34536;
+		color: var(--ui-danger);
 		font-size: 0.73rem;
 	}
 

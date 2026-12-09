@@ -19,7 +19,7 @@
 		width: 100%;
 		padding: 9px 10px;
 		border: 0;
-		border-radius: 4px;
+		border-radius: var(--ui-radius-s);
 		background: transparent;
 		text-align: left;
 		white-space: nowrap;
@@ -27,7 +27,7 @@
 	button.selected,
 	button:hover,
 	button:focus-visible {
-		background: #eee1cc;
+		background: var(--ui-bg-hover);
 		outline: none;
 	}
 </style>

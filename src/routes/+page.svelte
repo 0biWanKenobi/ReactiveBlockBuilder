@@ -313,8 +313,8 @@
 	}
 	:global(body) {
 		margin: 0;
-		background: #f2f1ee;
-		color: #312d2a;
+		background: var(--ui-bg);
+		color: var(--ui-text);
 		font-family:
 			Inter,
 			system-ui,

@@ -95,7 +95,7 @@
 
 <style>
 	details {
-		border-bottom: 1px solid #e8e2db;
+		border-bottom: 1px solid var(--ui-border);
 		interpolate-size: allow-keywords;
 	}
 
@@ -117,8 +117,8 @@
 		width: 6px;
 		height: 6px;
 		margin-left: auto;
-		border-right: 1.5px solid #8b8178;
-		border-bottom: 1.5px solid #8b8178;
+		border-right: 1.5px solid var(--ui-text-faint);
+		border-bottom: 1.5px solid var(--ui-text-faint);
 		transform: rotate(-45deg);
 		transition: transform 220ms ease;
 	}
@@ -151,8 +151,8 @@
 	.count {
 		padding: 1px 6px;
 		border-radius: 999px;
-		background: #ece6de;
-		color: #6d6155;
+		background: var(--ui-bg-sunken);
+		color: var(--ui-text-muted);
 		font-size: 0.62rem;
 		letter-spacing: 0;
 		font-variant-numeric: tabular-nums;

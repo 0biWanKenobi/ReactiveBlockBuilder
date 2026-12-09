@@ -34,8 +34,8 @@
 		display: flex;
 		gap: 4px;
 		padding: 3px;
-		border-radius: 9px;
-		background: #eae4db;
+		border-radius: var(--ui-radius-m);
+		background: var(--ui-bg-sunken);
 	}
 
 	.switch > button {
@@ -44,8 +44,8 @@
 	}
 
 	.switch > button.active {
-		background: #ddbd8c;
-		color: #242526;
+		background: var(--ui-accent);
+		color: var(--ui-text);
 		font-weight: 800;
 	}
 </style>

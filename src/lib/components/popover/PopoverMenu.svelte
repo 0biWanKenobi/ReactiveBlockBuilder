@@ -45,16 +45,16 @@
 		width: 210px;
 		max-width: calc(100dvw - 16px);
 		padding: 4px;
-		background: #fffdf8;
-		border: 1px solid #d8c9b6;
-		border-radius: 8px;
-		box-shadow: 0 8px 24px #332c2426;
-		color: #4c4034;
+		background: var(--ui-bg-panel);
+		border: 1px solid var(--ui-border-control);
+		border-radius: var(--ui-radius-m);
+		box-shadow: 0 8px 24px color-mix(in srgb, var(--ui-shadow) 15%, transparent);
+		color: var(--ui-text-muted);
 	}
 
 	.popover :global(hr) {
 		margin: 4px;
 		border: 0;
-		border-top: 1px solid #e8e2db;
+		border-top: 1px solid var(--ui-border);
 	}
 </style>

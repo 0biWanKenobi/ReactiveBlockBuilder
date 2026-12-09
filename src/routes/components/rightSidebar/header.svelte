@@ -71,15 +71,15 @@
 			width: 32px;
 			height: 32px;
 			padding: 0;
-			color: #936a3e;
+			color: var(--ui-text-accent);
 			font-size: 12px;
 			line-height: 1;
 		}
 
 		.danger-button {
-			border-color: #e5c8c0;
-			background: #fff5f3;
-			color: #a74335;
+			border-color: var(--ui-danger-border);
+			background: var(--ui-danger-bg);
+			color: var(--ui-danger);
 		}
 	}
 </style>

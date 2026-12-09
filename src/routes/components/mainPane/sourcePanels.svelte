@@ -338,8 +338,8 @@
 		flex: 1;
 		min-height: 0;
 		min-width: 0;
-		background: #fff;
-		border: 1px solid #e4ded5;
+		background: var(--ui-bg-panel);
+		border: 1px solid var(--ui-border);
 		overflow: hidden;
 	}
 	.source-heading {
@@ -348,7 +348,7 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 11px 13px;
-		border-bottom: 1px solid #eee9e2;
+		border-bottom: 1px solid var(--ui-border);
 		font-size: 0.76rem;
 	}
 	.source-actions {

@@ -32,7 +32,7 @@
 	width: 20px;
 	height: 24px;
 	padding: 0;
-	box-shadow: 0 1px 4px #332c2414;
+	box-shadow: 0 1px 4px color-mix(in srgb, var(--ui-shadow) 8%, transparent);
 	cursor: grab;
 	user-select: none;
 }
@@ -52,13 +52,13 @@
 			[data-sheet-block]:hover:not([data-custom-node='true'], [data-custom-node='true'] *):not(
 				:has([data-sheet-block]:hover)
 			) {
-			outline: 2px dashed #b48348;
+			outline: 2px dashed var(--ui-highlight);
 			outline-offset: 2px;
 		}
 	}
 
 	&[data-rbb-drag-mode='true'] [data-rbb-hovered] {
-		outline: 2px dashed #b48348;
+		outline: 2px dashed var(--ui-highlight);
 		outline-offset: 2px;
 	}
 }
@@ -66,7 +66,7 @@
 /* Selection follows editor state and takes precedence over pointer hover. */
 .sheet-content .tiptap [data-rbb-selected],
 .sheet-content .tiptap .ProseMirror-selectednode {
-	outline: 2px solid #c68b3c !important;
+	outline: 2px solid var(--ui-highlight) !important;
 	outline-offset: 3px;
 }
 
@@ -76,9 +76,13 @@
 	width: fit-content;
 	min-width: 0;
 	max-width: 100%;
-	border: 2px dashed #b9874c;
-	background: repeating-linear-gradient(-45deg, #e9d7b94d 0 9px, #dcb98b33 9px 18px);
-	border-radius: 9px;
+	border: 2px dashed var(--ui-highlight);
+	background: repeating-linear-gradient(
+		-45deg,
+		color-mix(in srgb, var(--ui-highlight) 18%, transparent) 0 9px,
+		color-mix(in srgb, var(--ui-highlight) 28%, transparent) 9px 18px
+	);
+	border-radius: var(--ui-radius-m);
 	pointer-events: none;
 }
 

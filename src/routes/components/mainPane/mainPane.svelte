@@ -112,7 +112,7 @@
 
 <style>
 	.sheet-content :global(.tiptap [data-rbb-context-hovered]) {
-		outline: 2px dashed #b48348 !important;
+		outline: 2px dashed var(--ui-highlight) !important;
 		outline-offset: 2px;
 	}
 	.main-pane {
@@ -153,7 +153,7 @@
 	}
 	.pane-title span {
 		display: block;
-		color: #8e867d;
+		color: var(--ui-text-faint);
 		font-size: 0.76rem;
 		margin-top: 4px;
 	}
@@ -166,9 +166,9 @@
 	}
 	.sheet-frame {
 		width: 100%;
-		border: 1px solid #ded3c5;
-		border-radius: 14px;
-		box-shadow: 0 10px 30px #332c2410;
+		border: 1px solid var(--ui-border-control);
+		border-radius: var(--ui-radius-l);
+		box-shadow: 0 10px 30px color-mix(in srgb, var(--ui-shadow) 6%, transparent);
 		transition: max-width 460ms cubic-bezier(0.2, 0.7, 0.2, 1);
 	}
 	.sheet-content {
@@ -181,7 +181,7 @@
 	/* Keep structural boundaries visible, without :hover styling ancestors.
      The pointer overlay alone marks the single active hover target. */
 	.sheet-content :global(.tiptap section) {
-		outline: 1px dotted #d9c9b1;
+		outline: 1px dotted var(--ui-border-control);
 		outline-offset: 2px;
 	}
 	.playing .sheet-content {
@@ -191,7 +191,7 @@
 	}
 	.status {
 		font-size: 0.73rem;
-		color: #816544;
+		color: var(--ui-text-accent);
 		margin: 12px 0;
 		min-height: 18px;
 		max-height: 80px;

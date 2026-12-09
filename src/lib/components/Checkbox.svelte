@@ -15,7 +15,7 @@
 		gap: 12px;
 		margin: 0 0 14px;
 		min-height: 26px;
-		color: #6d6155;
+		color: var(--ui-text-muted);
 		font-size: 0.75rem;
 		font-weight: 700;
 		cursor: pointer;
@@ -32,10 +32,10 @@
 		height: 18px;
 		margin: 0;
 		padding: 0;
-		border: 1px solid #c4ad91;
-		border-radius: 4px;
-		background: #fdfaf5;
-		color: #4c4034;
+		border: 1px solid var(--ui-focus);
+		border-radius: var(--ui-radius-s);
+		background: var(--ui-bg-panel);
+		color: var(--ui-text-muted);
 		cursor: pointer;
 	}
 
@@ -50,8 +50,8 @@
 	}
 
 	input:checked {
-		border-color: #987451;
-		background: #ddbd8c;
+		border-color: var(--ui-focus);
+		background: var(--ui-accent);
 	}
 
 	input:checked::before {
@@ -59,11 +59,11 @@
 	}
 
 	input:hover {
-		border-color: #987451;
+		border-color: var(--ui-focus);
 	}
 
 	input:focus-visible {
-		outline: 2px solid #987451;
+		outline: 2px solid var(--ui-focus);
 		outline-offset: 2px;
 	}
 </style>

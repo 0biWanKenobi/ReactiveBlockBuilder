@@ -115,7 +115,7 @@
 	.symbol {
 		font-family: Georgia, serif;
 		font-size: 1.5rem;
-		color: #936a3e;
+		color: var(--ui-text-accent);
 	}
 	.custom-tile {
 		position: relative;

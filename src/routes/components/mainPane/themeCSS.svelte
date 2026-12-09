@@ -105,7 +105,7 @@
 		justify-content: space-between;
 		gap: 8px;
 		padding: 11px 13px;
-		border-bottom: 1px solid #eee9e2;
+		border-bottom: 1px solid var(--ui-border);
 		font-size: 0.76rem;
 	}
 	.theme-actions {
@@ -125,11 +125,11 @@
 	}
 	.theme-actions span,
 	.theme-target p {
-		color: #8a806f;
+		color: var(--ui-text-faint);
 	}
 	.theme-target {
 		padding: 8px 13px;
-		border-bottom: 1px solid #eee9e2;
+		border-bottom: 1px solid var(--ui-border);
 		font-size: 0.76rem;
 	}
 	.theme-target p {
@@ -152,7 +152,7 @@
 		align-items: center;
 		justify-content: center;
 		gap: 10px;
-		background: #ffffffd9;
+		background: color-mix(in srgb, var(--ui-bg-panel) 85%, transparent);
 		font-size: 0.85rem;
 	}
 </style>

@@ -360,7 +360,7 @@
 		z-index: 100;
 		display: grid;
 		place-items: center;
-		background: #1d2029b8;
+		background: var(--ui-backdrop);
 		padding: 20px;
 	}
 	.modal {
@@ -368,11 +368,11 @@
 		flex-direction: column;
 		width: min(1400px, 98vw);
 		height: min(860px, 94vh);
-		background: #fbfaf8;
-		border-radius: 16px;
+		background: var(--ui-bg-panel);
+		border-radius: var(--ui-radius-xl);
 		overflow: hidden;
-		box-shadow: 0 24px 85px #0007;
-		color: #312d2a;
+		box-shadow: 0 24px 85px color-mix(in srgb, var(--ui-shadow) 45%, transparent);
+		color: var(--ui-text);
 	}
 
 	.contents {
@@ -389,7 +389,7 @@
 		grid-row: 2;
 		grid-column: 1;
 		padding: 12px;
-		border-right: 1px solid #dedad4;
+		border-right: 1px solid var(--ui-border);
 		overflow: auto;
 	}
 
@@ -406,10 +406,10 @@
 		padding: 18px;
 		min-width: 0;
 		overflow: auto;
-		background: #f3efe8;
+		background: var(--ui-bg);
 		:global(.preview) {
 			min-height: 300px;
-			border-radius: 10px;
+			border-radius: var(--ui-radius-m);
 			:global(.tiptap) {
 				outline: none;
 				min-height: 260px;
@@ -439,7 +439,7 @@
 		align-items: center;
 		gap: 5px;
 		padding: 8px;
-		border-bottom: 1px solid #dedad4;
+		border-bottom: 1px solid var(--ui-border);
 
 		& strong {
 			margin-right: auto;
@@ -453,7 +453,7 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 15px 22px;
-		border-bottom: 1px solid #dedad4;
+		border-bottom: 1px solid var(--ui-border);
 	}
 	header {
 		div {
@@ -462,7 +462,7 @@
 			gap: 2px;
 		}
 		span {
-			color: #8c8177;
+			color: var(--ui-text-faint);
 			font: 0.73rem monospace;
 		}
 	}
@@ -474,14 +474,14 @@
 	footer {
 		justify-content: flex-end;
 		gap: 10px;
-		border-top: 1px solid #dedad4;
+		border-top: 1px solid var(--ui-border);
 		border-bottom: 0;
 	}
 	.properties {
 		display: flex;
 		gap: 15px;
 		padding: 12px 22px;
-		border-bottom: 1px solid #dedad4;
+		border-bottom: 1px solid var(--ui-border);
 	}
 	label {
 		display: grid;
@@ -501,7 +501,7 @@
 	}
 
 	.error {
-		color: #a32a25;
+		color: var(--ui-danger);
 		padding: 8px 22px;
 	}
 	@media (max-width: 900px) {

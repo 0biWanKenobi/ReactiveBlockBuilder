@@ -90,7 +90,7 @@
 
 	.hint {
 		font-size: 0.74rem;
-		color: #796d61;
+		color: var(--ui-text-muted);
 	}
 
 	label {

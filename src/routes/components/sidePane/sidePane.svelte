@@ -100,8 +100,8 @@
 		min-height: 0;
 		/* The collapsed tab extends into the canvas without reserving a column. */
 		overflow: visible;
-		background: #fbfaf8;
-		border-right: 1px solid #dedad4;
+		background: var(--ui-bg-panel);
+		border-right: 1px solid var(--ui-border);
 		transition:
 			opacity 240ms ease,
 			border-color 460ms ease,
@@ -109,7 +109,7 @@
 	}
 	.right {
 		border-right: 0;
-		border-left: 1px solid #dedad4;
+		border-left: 1px solid var(--ui-border);
 	}
 	.pane-toolbar {
 		position: relative;
@@ -119,7 +119,7 @@
 		align-self: start;
 		height: 44px;
 		padding: 5px;
-		background: #fbfaf8;
+		background: var(--ui-bg-panel);
 	}
 	.pane-tab-shape {
 		display: none;
@@ -129,11 +129,11 @@
 		height: var(--pane-tab-height);
 		overflow: visible;
 		pointer-events: none;
-		filter: drop-shadow(0 2px 3px #312d2a08);
+		filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--ui-shadow) 3%, transparent));
 	}
 	.pane-tab-shape path {
-		fill: #fbfaf8;
-		stroke: #dedad4;
+		fill: var(--ui-bg-panel);
+		stroke: var(--ui-border);
 		stroke-width: 1;
 		stroke-linejoin: round;
 	}
@@ -215,11 +215,11 @@
 			height: min(60dvh, 520px);
 			max-height: none;
 			overflow: hidden;
-			border-radius: 14px 14px 0 0;
-			background: #fbfaf8;
+			border-radius: var(--ui-radius-l) var(--ui-radius-l) 0 0;
+			background: var(--ui-bg-panel);
 			border-left: 0;
-			border-top: 1px solid #dedad4;
-			box-shadow: 0 -8px 32px #332c2426;
+			border-top: 1px solid var(--ui-border);
+			box-shadow: 0 -8px 32px color-mix(in srgb, var(--ui-shadow) 15%, transparent);
 			transform: translateY(0);
 			opacity: 1;
 			visibility: visible;
@@ -244,7 +244,7 @@
 			width: auto;
 			height: 44px;
 			padding: 5px;
-			background: #fbfaf8;
+			background: var(--ui-bg-panel);
 			pointer-events: auto;
 		}
 		.right .pane-tab-shape {

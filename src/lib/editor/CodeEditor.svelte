@@ -29,7 +29,7 @@
 			EditorView.theme({
 				'&': {
 					fontSize: '12px',
-					backgroundColor: '#ffffff'
+					backgroundColor: 'var(--ui-bg-panel)'
 				},
 				'.cm-scroller': { overflow: 'auto' },
 				'.cm-content': {
@@ -38,9 +38,9 @@
 					lineHeight: '1.55'
 				},
 				'.cm-gutters': {
-					backgroundColor: '#fbfaf8',
-					borderRight: '1px solid #eee9e2',
-					color: '#ac9e90'
+					backgroundColor: 'var(--ui-bg-panel)',
+					borderRight: '1px solid var(--ui-border)',
+					color: 'var(--ui-text-faint)'
 				},
 				'&.cm-focused': { outline: 'none' }
 			}),

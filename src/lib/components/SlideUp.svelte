@@ -34,11 +34,11 @@
 		width: 100%;
 		max-height: none;
 		overflow: hidden;
-		border-radius: 14px 14px 0 0;
-		background: #fbfaf8;
+		border-radius: var(--ui-radius-l) var(--ui-radius-l) 0 0;
+		background: var(--ui-bg-panel);
 		border-left: 0;
-		border-top: 1px solid #dedad4;
-		box-shadow: 0 -8px 32px #332c2426;
+		border-top: 1px solid var(--ui-border);
+		box-shadow: 0 -8px 32px color-mix(in srgb, var(--ui-shadow) 15%, transparent);
 		transform: translateY(0);
 		opacity: 1;
 		visibility: visible;

@@ -66,24 +66,24 @@
 		padding: 0;
 		overflow: auto;
 		overscroll-behavior: contain;
-		border: 1px solid #d8cbbc;
-		border-radius: 16px;
-		background: #fdfaf5;
-		color: #312d2a;
+		border: 1px solid var(--ui-border-control);
+		border-radius: var(--ui-radius-xl);
+		background: var(--ui-bg-panel);
+		color: var(--ui-text);
 		font-family:
 			Inter,
 			system-ui,
 			-apple-system,
 			sans-serif;
 		box-shadow:
-			0 24px 80px #211a2440,
-			0 4px 16px #211a241a;
+			0 24px 80px color-mix(in srgb, var(--ui-shadow) 25%, transparent),
+			0 4px 16px color-mix(in srgb, var(--ui-shadow) 10%, transparent);
 	}
 	.rbb-dialog[open] {
 		animation: appear 160ms ease-out;
 	}
 	.rbb-dialog::backdrop {
-		background: #1d202970;
+		background: var(--ui-backdrop);
 		backdrop-filter: blur(3px);
 		overscroll-behavior: contain;
 	}
@@ -99,7 +99,7 @@
 		padding: 16px 24px;
 		align-items: center;
 		gap: 16px;
-		border-bottom: 1px solid #e9dfd2;
+		border-bottom: 1px solid var(--ui-border);
 	}
 
 	.dialog-body {
@@ -112,8 +112,8 @@
 		justify-content: flex-end;
 		gap: 10px;
 		padding: 16px 24px;
-		border-top: 1px solid #e9dfd2;
-		background: #f6f0e6;
+		border-top: 1px solid var(--ui-border);
+		background: var(--ui-bg);
 	}
 
 	@keyframes appear {

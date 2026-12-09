@@ -130,12 +130,12 @@
 		gap: 20px;
 		align-items: center;
 		padding: 24px 30px;
-		background: #23282c;
-		color: #faf8f5;
+		background: var(--ui-header-bg);
+		color: var(--ui-header-text);
 		p {
 			margin: 0;
 			font-size: 0.87rem;
-			color: #bdbfc0;
+			color: var(--ui-header-text-muted);
 		}
 	}
 
@@ -153,10 +153,10 @@
 	}
 
 	.topbar :global(#file-open-btn) {
-		border: 1px solid #d4c7b7;
-		border-radius: 7px;
-		background: #fdfaf5;
-		color: #5e4e3f;
+		border: 1px solid var(--ui-border-control);
+		border-radius: var(--ui-radius-m);
+		background: var(--ui-bg-panel);
+		color: var(--ui-text-muted);
 		padding: 8px 11px;
 		font: inherit;
 		font-size: 0.76rem;

@@ -79,27 +79,27 @@
 		flex: 0 0 40px;
 		place-items: center;
 		height: 40px;
-		border: 1px solid #e4d1b2;
-		border-radius: 12px;
-		background: #f3e6cf;
-		color: #876535;
+		border: 1px solid var(--ui-border-control);
+		border-radius: var(--ui-radius-l);
+		background: var(--ui-bg-hover);
+		color: var(--ui-text-accent);
 		font-size: 1.3rem;
 		font-weight: 750;
 	}
 
 	p {
 		margin: 0;
-		color: #74685c;
+		color: var(--ui-text-muted);
 		font-size: 0.85rem;
 		line-height: 1.65;
 		white-space: pre-line;
 	}
 
 	button {
-		border: 1px solid #d4c7b7;
-		border-radius: 8px;
-		background: #fdfaf5;
-		color: #5e4e3f;
+		border: 1px solid var(--ui-border-control);
+		border-radius: var(--ui-radius-m);
+		background: var(--ui-bg-panel);
+		color: var(--ui-text-muted);
 		padding: 10px 14px;
 		font: inherit;
 		font-size: 0.8rem;
@@ -111,23 +111,23 @@
 		filter: brightness(0.97);
 	}
 	button:focus-visible {
-		outline: 2px solid #987451;
+		outline: 2px solid var(--ui-focus);
 		outline-offset: 3px;
 	}
 	button.primary {
-		border-color: #c9a66f;
-		background: #ddbd8c;
-		color: #342b20;
+		border-color: var(--ui-accent);
+		background: var(--ui-accent);
+		color: var(--ui-text);
 		font-weight: 750;
 	}
 	button.danger {
-		border-color: #e5c8c0;
-		background: #fff5f3;
-		color: #a74335;
+		border-color: var(--ui-danger-border);
+		background: var(--ui-danger-bg);
+		color: var(--ui-danger);
 	}
 	button.primary.danger {
-		border-color: #a84335;
-		background: #b94c3d;
-		color: #fffaf5;
+		border-color: var(--ui-danger);
+		background: var(--ui-danger);
+		color: var(--ui-bg-panel);
 	}
 </style>
