@@ -9,7 +9,7 @@
 </script>
 
 <label class="pill">
-	<input type="checkbox" bind:checked={selected} onchange={() => onchange?.(selected)} />
+	<input type="radio" checked={selected} onchange={() => onchange?.(selected)} />
 	{label}
 </label>
 
@@ -21,6 +21,7 @@
 		background-color: var(--ui-accent);
 		color: var(--ui-text-accent);
 		cursor: pointer;
+		user-select: none;
 
 		&:has(:checked) {
 			color: var(--ui-text);
