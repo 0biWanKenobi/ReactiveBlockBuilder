@@ -53,24 +53,39 @@
 		}
 	}}
 >
-	<div class="{prefix}-dialog-header">
+	<div class={['dialog-header', `${prefix}-dialog-header`]}>
 		{@render header?.()}
 	</div>
-	<div class="{prefix}-dialog-body">
+	<div class={['dialog-body', `${prefix}-dialog-body`]}>
 		{@render children?.()}
 	</div>
 	{#if actions}
-		<div class="{prefix}-dialog-actions">{@render actions()}</div>
+		<div class={['dialog-actions', `${prefix}-dialog-actions`]}>{@render actions()}</div>
 	{/if}
 </dialog>
 
 <style>
 	/* Structure shared by both variants; appearance belongs to the variant. */
+	/* Header and actions never scroll away: only the body may scroll, and only as
+	   a last resort when its content cannot fit the viewport. */
 	.dialog {
 		box-sizing: border-box;
 		max-height: calc(100dvh - 32px);
 		margin: auto;
 		padding: 0;
+		overflow: hidden;
+	}
+	.dialog[open] {
+		display: flex;
+		flex-direction: column;
+	}
+	.dialog-header,
+	.dialog-actions {
+		flex: none;
+	}
+	.dialog-body {
+		flex: 1 1 auto;
+		min-height: 0;
 		overflow: auto;
 		overscroll-behavior: contain;
 	}
@@ -78,8 +93,8 @@
 		overscroll-behavior: contain;
 	}
 
-	/* Scrollbars of the dialog and everything inside it: thin, rounded, no arrow buttons.
-	   The thumb is tinted from the surrounding text colour, so both variants stay on palette.
+	/* Scrollbars inside the dialog: thin, rounded, no arrow buttons. The thumb is
+	   tinted from the surrounding text colour, so both variants stay on palette.
 	   Track margins keep the bar clear of rounded corners, which would otherwise cut it. */
 	.dialog::-webkit-scrollbar,
 	.dialog :global(*)::-webkit-scrollbar {
@@ -90,9 +105,6 @@
 	.dialog :global(*)::-webkit-scrollbar-track {
 		margin-block: 8px;
 		background: transparent;
-	}
-	.dialog::-webkit-scrollbar-track {
-		margin-block: 16px; /* clears the dialog's largest corner radius */
 	}
 	.dialog::-webkit-scrollbar-thumb,
 	.dialog :global(*)::-webkit-scrollbar-thumb {

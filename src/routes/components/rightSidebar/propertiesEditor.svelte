@@ -1,6 +1,9 @@
 <script lang="ts">
+	import { prefersReducedMotion } from 'svelte/motion';
+	import { slide } from 'svelte/transition';
 	import type { Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
 	import SearchField from '#lib/blocks/ElementBlock/SearchField.svelte';
+	import AddToggle from '#lib/components/AddToggle.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import Dialog from '#lib/components/Dialog.svelte';
 	import { removeRow } from '#lib/components/transitions';
@@ -16,6 +19,8 @@
 
 	const id = $props.id();
 	let query = $state('');
+	/** The add form stays hidden until the + button asks for it. */
+	let formOpen = $state(false);
 	let label = $state('');
 	let field = $state('');
 	/** Only the row being deleted plays the removal outro, not rows hidden by search. */
@@ -25,13 +30,19 @@
 		properties.filter((p) => p.label.toLowerCase().startsWith(query.trim().toLowerCase()))
 	);
 	const duplicate = $derived(properties.some((p) => p.label === label.trim()));
+	const duration = $derived(prefersReducedMotion.current ? 0 : 200);
+
+	function closeForm() {
+		formOpen = false;
+		label = '';
+		field = '';
+	}
 
 	function add(event: SubmitEvent) {
 		event.preventDefault();
 		if (!label.trim() || !field.trim() || duplicate) return;
 		onadd({ label: label.trim(), field: field.trim() });
-		label = '';
-		field = '';
+		closeForm();
 	}
 
 	function remove(name: string) {
@@ -50,7 +61,15 @@
 	{/snippet}
 
 	<div class="editor">
-		<SearchField label="Search property" bind:value={query} />
+		<div class="toolbar">
+			<div class="search"><SearchField label="Search property" bind:value={query} /></div>
+			<AddToggle
+				open={formOpen}
+				noun="property"
+				controls={`${id}-form`}
+				ontoggle={() => (formOpen ? closeForm() : (formOpen = true))}
+			/>
+		</div>
 		<ul class="rows">
 			{#each visible as property (property.label)}
 				<li class="row" out:removeRow={{ removed: removedLabel === property.label }}>
@@ -71,22 +90,31 @@
 				</li>
 			{/each}
 		</ul>
-		<form class="add" onsubmit={add}>
-			<label>
-				Name
-				<input placeholder="e.g. Stealth" bind:value={label} />
-			</label>
-			<label>
-				Field
-				<input placeholder="e.g. DEX_MOD" bind:value={field} />
-			</label>
-			<button class="primary" type="submit" disabled={!label.trim() || !field.trim() || duplicate}>
-				+ Add property
-			</button>
-			{#if duplicate}
-				<p class="hint" role="status">A property named “{label.trim()}” already exists.</p>
-			{/if}
-		</form>
+		{#if formOpen}
+			<form id={`${id}-form`} class="add" onsubmit={add} transition:slide={{ duration }}>
+				<label>
+					Name
+					<input placeholder="e.g. Stealth" bind:value={label} />
+				</label>
+				<label>
+					Field
+					<input placeholder="e.g. DEX_MOD" bind:value={field} />
+				</label>
+				{#if duplicate}
+					<p class="hint" role="status">A property named “{label.trim()}” already exists.</p>
+				{/if}
+				<div class="form-actions">
+					<button type="button" onclick={closeForm}>Cancel</button>
+					<button
+						class="primary"
+						type="submit"
+						disabled={!label.trim() || !field.trim() || duplicate}
+					>
+						Add property
+					</button>
+				</div>
+			</form>
+		{/if}
 	</div>
 </Dialog>
 
@@ -103,12 +131,21 @@
 		font-size: 0.75rem;
 		color: var(--ui-text-faint);
 	}
-	/* Fixed height in dvh: the list scrolls, the add form stays in view. */
+	/* Sized to what the header and actions leave free (~240px of dialog chrome),
+	   so the modal never scrolls: the list shrinks while the form is open. */
 	.editor {
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
-		height: min(60dvh, 34rem);
+		height: min(34rem, calc(100dvh - 240px));
+	}
+	.toolbar {
+		display: flex;
+		gap: 8px;
+	}
+	.search {
+		flex: 1;
+		min-width: 0;
 	}
 	.rows {
 		flex: 1;
@@ -155,12 +192,17 @@
 		color: var(--ui-text-faint);
 	}
 	.add {
+		flex: none;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		align-items: end;
 		gap: 10px;
-		padding-top: 12px;
-		border-top: 1px solid var(--ui-border);
+		/* An inset panel, set apart from the list rather than just divided from it. */
+		margin-top: 4px;
+		padding: 14px;
+		border: 1px solid var(--ui-border);
+		border-radius: var(--ui-radius-l);
+		background: var(--ui-bg);
 	}
 	.add label {
 		display: flex;
@@ -174,9 +216,14 @@
 		min-width: 0;
 		font-weight: 400;
 	}
-	.add button,
+	.form-actions,
 	.hint {
 		grid-column: 1 / -1;
+	}
+	.form-actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: 10px;
 	}
 	.hint {
 		margin: 0;

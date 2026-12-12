@@ -1,6 +1,9 @@
 <script lang="ts">
+	import { prefersReducedMotion } from 'svelte/motion';
+	import { slide } from 'svelte/transition';
 	import type { Note } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
 	import SearchField from '#lib/blocks/ElementBlock/SearchField.svelte';
+	import AddToggle from '#lib/components/AddToggle.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import Dialog from '#lib/components/Dialog.svelte';
 	import { removeRow } from '#lib/components/transitions';
@@ -15,6 +18,8 @@
 
 	const id = $props.id();
 	let query = $state('');
+	/** The form stays hidden until the + button or an edit asks for it. */
+	let formOpen = $state(false);
 	/** Title of the note loaded in the form, or null when adding a new one. */
 	let editing = $state<string | null>(null);
 	let title = $state('');
@@ -30,8 +35,11 @@
 	const duplicate = $derived(
 		title.trim() !== editing && notes.some((n) => n.title === title.trim())
 	);
+	const duration = $derived(prefersReducedMotion.current ? 0 : 200);
 
-	function resetForm() {
+	function closeForm() {
+		formOpen = false;
+		maximized = false;
 		editing = null;
 		title = '';
 		content = '';
@@ -41,6 +49,7 @@
 		editing = note.title;
 		title = note.title;
 		content = note.content;
+		formOpen = true;
 	}
 
 	function save(event: SubmitEvent) {
@@ -50,12 +59,12 @@
 		onchange(
 			editing === null ? [...notes, note] : notes.map((n) => (n.title === editing ? note : n))
 		);
-		resetForm();
+		closeForm();
 	}
 
 	function remove(noteTitle: string) {
 		removedTitle = noteTitle;
-		if (editing === noteTitle) resetForm();
+		if (editing === noteTitle) closeForm();
 		onchange(notes.filter((n) => n.title !== noteTitle));
 	}
 </script>
@@ -68,7 +77,15 @@
 
 	<div class={['editor', { maximized }]}>
 		<div class="list-area" inert={maximized}>
-			<SearchField label="Search note" bind:value={query} />
+			<div class="toolbar">
+				<div class="search"><SearchField label="Search note" bind:value={query} /></div>
+				<AddToggle
+					open={formOpen}
+					noun="note"
+					controls={`${id}-form`}
+					ontoggle={() => (formOpen ? closeForm() : (formOpen = true))}
+				/>
+			</div>
 			<ul class="rows">
 				{#each visible as note (note.title)}
 					<li
@@ -111,56 +128,59 @@
 			</ul>
 		</div>
 
-		<form class="form" onsubmit={save}>
-			<label class="field">
-				Title
-				<input placeholder="e.g. Rivals" bind:value={title} />
-			</label>
-			<div class="field grow">
-				<label for={`${id}-content`}>Contents</label>
-				<div class="content">
-					<textarea id={`${id}-content`} rows="4" placeholder="Write the note…" bind:value={content}
-					></textarea>
-					<button
-						type="button"
-						class="maximize"
-						aria-pressed={maximized}
-						aria-label={maximized ? 'Restore note list' : 'Maximize editor'}
-						title={maximized ? 'Restore note list' : 'Maximize editor'}
-						onclick={() => (maximized = !maximized)}
-					>
-						<svg
-							aria-hidden="true"
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
+		{#if formOpen}
+			<form id={`${id}-form`} class="form" onsubmit={save} transition:slide={{ duration }}>
+				<label class="field">
+					Title
+					<input placeholder="e.g. Rivals" bind:value={title} />
+				</label>
+				<div class="field grow">
+					<label for={`${id}-content`}>Contents</label>
+					<div class="content">
+						<textarea
+							id={`${id}-content`}
+							rows="4"
+							placeholder="Write the note…"
+							bind:value={content}></textarea>
+						<button
+							type="button"
+							class="maximize"
+							aria-pressed={maximized}
+							aria-label={maximized ? 'Restore note list' : 'Maximize editor'}
+							title={maximized ? 'Restore note list' : 'Maximize editor'}
+							onclick={() => (maximized = !maximized)}
 						>
-							{#if maximized}
-								<path d="M10 4v6H4M14 20v-6h6M10 10L4 4M14 14l6 6" />
-							{:else}
-								<path d="M14 4h6v6M10 20H4v-6M20 4l-6 6M4 20l6-6" />
-							{/if}
-						</svg>
+							<svg
+								aria-hidden="true"
+								width="16"
+								height="16"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							>
+								{#if maximized}
+									<path d="M10 4v6H4M14 20v-6h6M10 10L4 4M14 14l6 6" />
+								{:else}
+									<path d="M14 4h6v6M10 20H4v-6M20 4l-6 6M4 20l6-6" />
+								{/if}
+							</svg>
+						</button>
+					</div>
+				</div>
+				{#if duplicate}
+					<p class="hint" role="status">A note titled “{title.trim()}” already exists.</p>
+				{/if}
+				<div class="form-actions">
+					<button type="button" onclick={closeForm}>Cancel</button>
+					<button class="primary" type="submit" disabled={!title.trim() || duplicate}>
+						{editing === null ? 'Add note' : 'Save note'}
 					</button>
 				</div>
-			</div>
-			{#if duplicate}
-				<p class="hint" role="status">A note titled “{title.trim()}” already exists.</p>
-			{/if}
-			<div class="form-actions">
-				{#if editing !== null}
-					<button type="button" onclick={resetForm}>Cancel</button>
-				{/if}
-				<button class="primary" type="submit" disabled={!title.trim() || duplicate}>
-					{editing === null ? '+ Add note' : 'Save note'}
-				</button>
-			</div>
-		</form>
+			</form>
+		{/if}
 	</div>
 </Dialog>
 
@@ -177,11 +197,12 @@
 		font-size: 0.75rem;
 		color: var(--ui-text-faint);
 	}
-	/* Fixed height in dvh: the list scrolls and the form stays in view. */
+	/* Sized to what the header and actions leave free (~240px of dialog chrome),
+	   so the modal never scrolls: the list shrinks while the form is open. */
 	.editor {
 		display: flex;
 		flex-direction: column;
-		height: min(70dvh, 38rem);
+		height: min(38rem, calc(100dvh - 240px));
 	}
 	/* Maximize animates flex-grow only: the list shrinks to nothing while the form grows. */
 	.list-area {
@@ -190,17 +211,22 @@
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
-		padding-bottom: 12px;
 		overflow: hidden;
 		transition:
 			flex-grow 300ms ease,
-			padding 300ms ease,
 			opacity 200ms ease;
 	}
 	.maximized .list-area {
 		flex-grow: 0;
-		padding-bottom: 0;
 		opacity: 0;
+	}
+	.toolbar {
+		display: flex;
+		gap: 8px;
+	}
+	.search {
+		flex: 1;
+		min-width: 0;
 	}
 	.form {
 		flex: 0 1 auto;
@@ -208,12 +234,17 @@
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
-		padding-top: 12px;
-		border-top: 1px solid var(--ui-border);
+		/* An inset panel, set apart from the list rather than just divided from it. */
+		margin-top: 16px;
+		padding: 14px;
+		border: 1px solid var(--ui-border);
+		border-radius: var(--ui-radius-l);
+		background: var(--ui-bg);
 		transition: flex-grow 300ms ease;
 	}
 	.maximized .form {
 		flex-grow: 1;
+		margin-top: 0;
 	}
 	.rows {
 		flex: 1;
@@ -292,6 +323,12 @@
 	.field input {
 		font-weight: 400;
 	}
+	/* The contents box is the part that gives way when space is short. */
+	.grow,
+	.content {
+		flex: 1 1 auto;
+		min-height: 0;
+	}
 	.content {
 		position: relative;
 		display: flex;
@@ -301,7 +338,7 @@
 		flex: 1;
 		box-sizing: border-box;
 		width: 100%;
-		min-height: 0;
+		min-height: 4.5rem;
 		padding: 8px 40px 8px 8px;
 		border: 1px solid var(--ui-border-control);
 		border-radius: var(--ui-radius-m);
@@ -311,16 +348,8 @@
 		font-weight: 400;
 		font-size: 0.8rem;
 		line-height: 1.5;
-		resize: vertical;
-		outline-color: var(--ui-focus);
-	}
-	.maximized .grow,
-	.maximized .content {
-		flex: 1;
-		min-height: 0;
-	}
-	.maximized textarea {
 		resize: none;
+		outline-color: var(--ui-focus);
 	}
 	.maximize {
 		position: absolute;

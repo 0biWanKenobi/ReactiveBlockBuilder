@@ -88,7 +88,11 @@
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
-		height: min(60dvh, 32rem);
+		height: min(
+			32rem,
+			60dvh,
+			calc(100dvh - 210px)
+		); /* never more than the header and actions leave */
 	}
 	.tabs {
 		display: flex;
