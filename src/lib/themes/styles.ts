@@ -136,6 +136,18 @@ export const themeSections = {
 .rbb-dialog .rbb-element-property-value { font-size: .82rem; color: var(--sheet-text-control); }
 .rbb-dialog .rbb-element-property-formula { font-size: .76rem; color: var(--sheet-text-control); }
 .rbb-dialog .rbb-element-property-error { font-size: .75rem; color: var(--sheet-error); }
+.rbb-dialog .rbb-element-property.rolled { background: transparent; box-shadow: none; }
+.rbb-dialog .rbb-element-property.rolled::before { border-radius: var(--sheet-radius-md); background: var(--sheet-surface-sunken); transition: box-shadow .16s ease; }
+.rbb-dialog .rbb-element-property.rolled:hover::before { box-shadow: 0 4px 14px rgb(0 0 0 / .14); }
+.rbb-dialog .rbb-element-roll { border: 0; border-radius: 6px; background: var(--sheet-accent); color: var(--sheet-accent-strong); cursor: pointer; }
+.rbb-dialog .rbb-element-roll:hover { filter: brightness(.96); }
+.rbb-dialog .rbb-element-roll:focus-visible, .rbb-dialog .rbb-element-rolls-clear:focus-visible { outline: 2px solid var(--sheet-focus); outline-offset: 2px; }
+.rbb-dialog .rbb-element-rolls { border-radius: 6px; background: var(--sheet-accent-strong); color: var(--sheet-surface); box-shadow: 0 4px 14px rgb(0 0 0 / .14); }
+.rbb-dialog .rbb-element-roll-row + .rbb-element-roll-row { border-top: 1px solid rgb(255 255 255 / .18); }
+.rbb-dialog .rbb-element-roll-total { font-weight: 800; font-size: 1.05rem; }
+.rbb-dialog .rbb-element-roll-detail { font-size: .75rem; color: var(--sheet-surface-sunken); }
+.rbb-dialog .rbb-element-rolls-clear { border: 0; border-radius: 6px; background: var(--sheet-surface); color: var(--sheet-accent-strong); cursor: pointer; }
+.rbb-dialog .rbb-element-rolls-clear:hover { background: var(--sheet-surface-sunken); color: var(--sheet-text); }
 .rbb-dialog .rbb-element-empty { font-size: .82rem; font-style: italic; color: var(--sheet-text-muted); }
 `
 	},
