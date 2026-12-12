@@ -10,7 +10,7 @@
 	import Formula from './formula.svelte';
 	import Image from './image.svelte';
 	import Checkmark from './checkmark.svelte';
-	import type { Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
+	import type { Note, Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
 	import Element from './element.svelte';
 	import { getViewState } from '#lib/viewState.svelte.ts';
 
@@ -130,6 +130,8 @@
 				properties={selected.attrs.properties as Property[]}
 				onPropertyAdded={propertyAdded}
 				onPropertyRemoved={propertyRemoved}
+				notes={(selected.attrs.notes as Note[]) ?? []}
+				onNotesChange={(notes) => editAttribute('notes', notes)}
 			/>
 		{:else}
 			<p class="muted">
