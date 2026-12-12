@@ -5,6 +5,8 @@
 	import { fly, slide, type TransitionConfig } from 'svelte/transition';
 	import { executeRoll, resolve, type RollOutcome, type Sheet } from '#lib/formula/engine.ts';
 	import type { Property } from './ElementBlock.svelte';
+	import CloseIcon from '#lib/icons/close.svelte';
+	import DiceIcon from '#lib/icons/dice.svelte';
 
 	type ElementPropertyProps = {
 		property: Property;
@@ -96,18 +98,7 @@
 				title="Collapse formula"
 				onclick={() => (expanded = false)}
 			>
-				<svg
-					aria-hidden="true"
-					width="14"
-					height="14"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2.2"
-					stroke-linecap="round"
-				>
-					<path d="M6 6l12 12M18 6L6 18" />
-				</svg>
+				<CloseIcon />
 			</button>
 		{:else if long}
 			<button
@@ -130,20 +121,7 @@
 			title={rolled ? 'Roll again' : 'Roll'}
 			onclick={roll}
 		>
-			<svg
-				aria-hidden="true"
-				width="18"
-				height="18"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="1.8"
-				stroke-linejoin="round"
-			>
-				<path d="M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z" />
-				<path d="M12 2.5L7.5 15h9z" />
-				<path d="M3.5 7.4l4 7.6M20.5 7.4l-4 7.6M7.5 15L12 21.5l4.5-6.5" />
-			</svg>
+			<DiceIcon />
 		</button>
 		{#if rolled}
 			<div
@@ -166,18 +144,7 @@
 					title="Clear rolls"
 					onclick={() => (rolls = [])}
 				>
-					<svg
-						aria-hidden="true"
-						width="14"
-						height="14"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2.6"
-						stroke-linecap="round"
-					>
-						<path d="M6 6l12 12M18 6L6 18" />
-					</svg>
+					<CloseIcon />
 				</button>
 			</div>
 		{/if}
@@ -200,6 +167,16 @@
 		min-height: 40px;
 		padding: 4px 4px 4px 12px;
 		box-sizing: border-box;
+
+		:global(.rbb-element-close-icon) {
+			display: block;
+			width: 14px;
+			height: 14px;
+			background-color: currentColor;
+			mask-repeat: no-repeat;
+			mask-position: center;
+			mask-size: contain;
+		}
 	}
 	.rbb-element-property:not(:has(.rbb-element-roll)) {
 		padding-right: 12px;
@@ -265,6 +242,8 @@
 		height: 28px;
 		padding: 0;
 	}
+	/* The SVG is imported as a URL and drawn as a mask, so it takes currentColor. */
+
 	.rbb-element-roll {
 		flex: none;
 		display: grid;
