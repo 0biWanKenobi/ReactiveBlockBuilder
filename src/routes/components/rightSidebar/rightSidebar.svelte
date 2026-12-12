@@ -77,6 +77,15 @@
 		if (!selected) return;
 		editAttribute('properties', [...((selected.attrs.properties as Property[]) ?? []), property]);
 	}
+
+	function propertyRemoved(label: string) {
+		if (!selected) return;
+		const properties = (selected.attrs.properties as Property[]) ?? [];
+		editAttribute(
+			'properties',
+			properties.filter((p) => p.label !== label)
+		);
+	}
 </script>
 
 <aside class="sidebar" inert={mode === 'play'}>
@@ -120,6 +129,7 @@
 			<Element
 				properties={selected.attrs.properties as Property[]}
 				onPropertyAdded={propertyAdded}
+				onPropertyRemoved={propertyRemoved}
 			/>
 		{:else}
 			<p class="muted">
