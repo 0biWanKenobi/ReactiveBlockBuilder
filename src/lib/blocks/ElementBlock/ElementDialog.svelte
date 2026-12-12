@@ -1,12 +1,24 @@
 <script lang="ts">
 	import Pill from '#lib/components/Pill.svelte';
+	import { resolve, type Sheet } from '#lib/formula/engine.ts';
 	import type { Property } from './ElementBlock.svelte';
 
 	type ElementDialogProps = {
 		properties: Property[];
+		sheet: Sheet;
 	};
 
-	let { properties }: ElementDialogProps = $props();
+	let { properties, sheet }: ElementDialogProps = $props();
+
+	/** Rollable fields show their expression; the rest show their value. */
+	function describe(field: string): string {
+		try {
+			const resolved = resolve(sheet, field);
+			return resolved.rollable ? resolved.expression : String(resolved.value ?? '—');
+		} catch (error) {
+			return error instanceof Error ? error.message : String(error);
+		}
+	}
 
 	let selectedTab = $state<'properties' | 'notes'>('properties');
 </script>
@@ -36,8 +48,8 @@
 			inert={selectedTab !== 'properties'}
 		>
 			<ul>
-				{#each properties as property, id (id)}
-					<li>{property.label}</li>
+				{#each properties as property (property.label)}
+					<li>{property.label} {describe(property.field)}</li>
 				{/each}
 			</ul>
 		</div>

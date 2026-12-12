@@ -8,29 +8,33 @@
 
 	let { properties, onPropertyAdded }: ElementProps = $props();
 
-	const formulas = $derived(properties.filter((p) => p.type === 'formula'));
-	let addedFormulaLabel = $state('');
+	let label = $state('');
+	let field = $state('');
 
-	function addFormula() {
-		if (addedFormulaLabel.trim() === '') return;
-		const newFormula = { label: addedFormulaLabel, value: '', type: 'formula' as const };
-		onPropertyAdded(newFormula);
-		addedFormulaLabel = '';
+	function addProperty(event: SubmitEvent) {
+		event.preventDefault();
+		if (label.trim() === '' || field.trim() === '') return;
+		// Labels identify properties in the dialog, so they must be unique.
+		if (properties.some((p) => p.label === label.trim())) return;
+		onPropertyAdded({ label: label.trim(), field: field.trim() });
+		label = '';
+		field = '';
 	}
 </script>
 
 <div class="panel-heading">Play mode configuration</div>
 These are the elements that will be displayed in a popup when selecting the element in "Play" mode.
-<div>Formulas</div>
+<div>Properties</div>
 
-{#each formulas as formula, id (id)}
+{#each properties as property (property.label)}
 	<div class="property">
-		<span>{formula.label}</span>
-		<span>{formula.value}</span>
+		<span>{property.label}</span>
+		<span>{property.field}</span>
 	</div>
 {/each}
 
-<input type="text" placeholder="NAME" bind:value={addedFormulaLabel} />
-<button class="primary" type="submit" onclick={addFormula}>+ Add Formula</button>
-
-<div>Notes</div>
+<form onsubmit={addProperty}>
+	<input type="text" placeholder="NAME" aria-label="Property name" bind:value={label} />
+	<input type="text" placeholder="FIELD" aria-label="Sheet field" bind:value={field} />
+	<button class="primary" type="submit">+ Add Property</button>
+</form>

@@ -1,23 +1,24 @@
 <script lang="ts">
 	import Button from '#lib/components/Button.svelte';
-	import type { SheetNodeType } from '#lib/editor/nodeTypes.ts';
+	import type { Sheet } from '#lib/formula/engine.ts';
 	import type { ViewState } from '#lib/viewState.svelte.ts';
 	import { dialogState } from './ElementBlock.Dialog.svelte';
 	import ElementDialog from './ElementDialog.svelte';
 
+	/** A named reference to a sheet field; the field decides its value and rollability. */
 	export type Property = {
 		label: string;
-		value: string | number | boolean;
-		type: SheetNodeType;
+		field: string;
 	};
 
 	type ElementBlockProps = {
 		properties: Property[];
+		sheet: Sheet;
 		contentDOM: HTMLElement;
 		viewState: ViewState;
 	};
 
-	let { properties, contentDOM, viewState }: ElementBlockProps = $props();
+	let { properties, sheet, contentDOM, viewState }: ElementBlockProps = $props();
 
 	const isPlayMode = $derived(viewState.mode == 'play');
 
@@ -61,7 +62,7 @@
 {/snippet}
 
 {#snippet dialogContents()}
-	<ElementDialog {properties} />
+	<ElementDialog {properties} {sheet} />
 {/snippet}
 
 <style>

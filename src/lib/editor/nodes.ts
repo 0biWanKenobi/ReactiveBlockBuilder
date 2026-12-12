@@ -87,6 +87,7 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 
 				const attrs = reactiveNodeAttrs({
 					properties: node.attrs.properties ?? [],
+					sheet: fields,
 					contentDOM,
 					viewState
 				});
