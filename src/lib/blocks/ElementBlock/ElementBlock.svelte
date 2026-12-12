@@ -11,14 +11,21 @@
 		field: string;
 	};
 
+	/** Free text shown in the Notes tab; titles identify notes, so they are unique. */
+	export type Note = {
+		title: string;
+		content: string;
+	};
+
 	type ElementBlockProps = {
 		properties: Property[];
+		notes: Note[];
 		sheet: Sheet;
 		contentDOM: HTMLElement;
 		viewState: ViewState;
 	};
 
-	let { properties, sheet, contentDOM, viewState }: ElementBlockProps = $props();
+	let { properties, notes, sheet, contentDOM, viewState }: ElementBlockProps = $props();
 
 	const isPlayMode = $derived(viewState.mode == 'play');
 
@@ -62,7 +69,7 @@
 {/snippet}
 
 {#snippet dialogContents()}
-	<ElementDialog {properties} {sheet} />
+	<ElementDialog {properties} {notes} {sheet} />
 {/snippet}
 
 <style>

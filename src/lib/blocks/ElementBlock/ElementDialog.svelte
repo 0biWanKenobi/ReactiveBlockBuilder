@@ -1,25 +1,30 @@
 <script lang="ts">
 	import Pill from '#lib/components/Pill.svelte';
 	import type { Sheet } from '#lib/formula/engine.ts';
-	import type { Property } from './ElementBlock.svelte';
+	import type { Note, Property } from './ElementBlock.svelte';
+	import ElementNote from './ElementNote.svelte';
 	import ElementProperty from './ElementProperty.svelte';
 	import SearchField from './SearchField.svelte';
 
 	type ElementDialogProps = {
 		properties: Property[];
+		notes: Note[];
 		sheet: Sheet;
 	};
 
-	let { properties, sheet }: ElementDialogProps = $props();
+	let { properties, notes, sheet }: ElementDialogProps = $props();
 
 	let selectedTab = $state<'properties' | 'notes'>('properties');
 	let propertyQuery = $state('');
+	let noteQuery = $state('');
+	/** Shared <details name>: the browser keeps at most one note open. */
+	const noteGroup = $props.id();
 
-	/** Prefix match keeps the list predictable while typing a property name. */
-	const visibleProperties = $derived.by(() => {
-		const prefix = propertyQuery.trim().toLowerCase();
-		return properties.filter((p) => p.label.toLowerCase().startsWith(prefix));
-	});
+	/** Prefix match keeps lists predictable while typing a name. */
+	const startsWith = (text: string, query: string) =>
+		text.toLowerCase().startsWith(query.trim().toLowerCase());
+	const visibleProperties = $derived(properties.filter((p) => startsWith(p.label, propertyQuery)));
+	const visibleNotes = $derived(notes.filter((n) => startsWith(n.title, noteQuery)));
 </script>
 
 <div class="rbb-element-details">
@@ -60,7 +65,18 @@
 			class={['panel', 'notes', { active: selectedTab === 'notes' }]}
 			inert={selectedTab !== 'notes'}
 		>
-			<span>Notes</span>
+			<SearchField label="Search note" bind:value={noteQuery} />
+			<div class="scroll">
+				<ul class="list notes-list">
+					{#each visibleNotes as note (note.title)}
+						<li><ElementNote {note} group={noteGroup} /></li>
+					{:else}
+						<li class="rbb-element-empty">
+							{notes.length === 0 ? 'No notes yet.' : `No note starts with “${noteQuery.trim()}”.`}
+						</li>
+					{/each}
+				</ul>
+			</div>
 		</div>
 	</div>
 </div>
@@ -131,6 +147,15 @@
 	}
 	.list > li {
 		max-width: 100%;
+	}
+	.notes-list {
+		align-items: stretch;
+		gap: 6px;
+	}
+	/* While one note is open, the others shrink to their title and one line. */
+	.notes-list:has(:global(details[open])) :global(details:not([open]) .rbb-element-note-preview) {
+		line-clamp: 1;
+		-webkit-line-clamp: 1;
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.panel {

@@ -75,7 +75,8 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 		defining: true,
 		addAttributes: () => ({
 			...classes('sheet-element'),
-			properties: { default: [] }
+			properties: { default: [] },
+			notes: { default: [] }
 		}),
 		parseHTML: () => [{ tag: 'cs-element' }],
 		renderHTML: ({ HTMLAttributes }) => ['cs-element', HTMLAttributes, 0], // 0 = content hole
@@ -87,6 +88,7 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 
 				const attrs = reactiveNodeAttrs({
 					properties: node.attrs.properties ?? [],
+					notes: node.attrs.notes ?? [],
 					sheet: fields,
 					contentDOM,
 					viewState
@@ -104,6 +106,7 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 					update(next) {
 						if (next.type.name !== 'element') return false;
 						attrs.properties = next.attrs.properties ?? [];
+						attrs.notes = next.attrs.notes ?? [];
 						updateClasses(next.attrs.class);
 						return true; // don't touch the children; ProseMirror diffs them itself
 					},
