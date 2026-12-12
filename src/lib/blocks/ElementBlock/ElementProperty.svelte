@@ -33,6 +33,14 @@
 	const rolled = $derived(rolls.length > 0);
 	const motion = $derived(prefersReducedMotion.current ? 0 : 1);
 
+	/** Longer formulas are cut with an ellipsis until tapped. */
+	const LONG_FORMULA = 18;
+	let expanded = $state(false);
+	const expression = $derived(resolved.value?.expression ?? '');
+	const long = $derived(expression.length > LONG_FORMULA);
+	/** Break opportunities after operators and underscores; <wbr> marks them. */
+	const segments = $derived(expression.split(/(?<=[_+\-*/(,])/));
+
 	/** Kept dice first, then the flat modifier, e.g. "12 + 5". */
 	function describeRoll(outcome: RollOutcome): string {
 		const kept = outcome.dice.flatMap((pool) => pool.rolls.filter((_, i) => pool.kept[i]));
@@ -44,6 +52,7 @@
 	}
 
 	async function roll() {
+		expanded = false; // rolling hides the formula anyway
 		try {
 			const outcome = executeRoll(sheet, property.field);
 			rolls = [...rolls, { id: nextRollId++, total: outcome.total, detail: describeRoll(outcome) }];
@@ -70,12 +79,50 @@
 	}
 </script>
 
-<div class={['rbb-element-property', { rolled }]} bind:this={root}>
+<div class={['rbb-element-property', { rolled, expanded }]} bind:this={root}>
 	<span class="rbb-element-property-label" title={property.label}>{property.label}</span>
 	{#if resolved.error}
 		<span class="rbb-element-property-error" title={resolved.error}>⚠ {resolved.error}</span>
 	{:else if rollable}
-		<span class="rbb-element-property-formula">{resolved.value?.expression}</span>
+		{#if long && expanded}
+			<!-- Expanded: the formula drops onto its own full-width line and wraps. -->
+			<span class="rbb-element-property-formula full" in:fly={{ y: -6, duration: 200 * motion }}>
+				{#each segments as segment, i (i)}{segment}<wbr />{/each}
+			</span>
+			<button
+				class="rbb-element-formula-collapse"
+				type="button"
+				aria-label={`Collapse ${property.label} formula`}
+				title="Collapse formula"
+				onclick={() => (expanded = false)}
+			>
+				<svg
+					aria-hidden="true"
+					width="14"
+					height="14"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2.2"
+					stroke-linecap="round"
+				>
+					<path d="M6 6l12 12M18 6L6 18" />
+				</svg>
+			</button>
+		{:else if long}
+			<button
+				class="rbb-element-property-formula long"
+				type="button"
+				aria-expanded="false"
+				aria-label={`Show full formula: ${expression}`}
+				onclick={() => (expanded = true)}
+				in:fly={{ x: 8, duration: 200 * motion }}
+			>
+				{expression}
+			</button>
+		{:else}
+			<span class="rbb-element-property-formula">{expression}</span>
+		{/if}
 		<button
 			class="rbb-element-roll"
 			type="button"
@@ -168,7 +215,7 @@
 		white-space: nowrap;
 	}
 	.rbb-element-property-label {
-		flex: none;
+		flex: 0 1 auto; /* shrinks with an ellipsis when the row is tight */
 		max-width: 240px;
 		line-height: 32px;
 		transition: max-width 240ms ease;
@@ -179,6 +226,44 @@
 			max-width 240ms ease,
 			opacity 160ms ease,
 			margin 240ms ease;
+	}
+	.long {
+		max-width: 120px;
+		padding: 4px 0;
+		border: 0;
+		background: transparent;
+		font: inherit;
+		text-align: left;
+	}
+	/* Expanded: wrap the chip so the formula gets the full width on a second line.
+	   Breaks prefer the <wbr> hints; overflow-wrap: anywhere is the last resort. */
+	.expanded {
+		flex-wrap: wrap;
+		row-gap: 2px;
+		padding-bottom: 8px;
+	}
+	/* Lines wrap before items shrink, so cap the name to leave room for
+	   the roll and collapse buttons (32 + 28 + two 10px gaps). */
+	.expanded .rbb-element-property-label {
+		max-width: min(240px, calc(100% - 84px));
+	}
+	.full {
+		order: 10;
+		flex-basis: 100%;
+		max-width: none;
+		padding-right: 8px;
+		white-space: normal;
+		overflow-wrap: anywhere;
+		text-overflow: clip;
+	}
+	.rbb-element-formula-collapse {
+		order: 5;
+		margin-left: auto;
+		display: grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		padding: 0;
 	}
 	.rbb-element-roll {
 		flex: none;

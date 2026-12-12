@@ -82,8 +82,9 @@
 		flex: 1;
 		min-height: 0;
 		display: grid;
-		grid-template-rows: minmax(0, 1fr);
-		overflow: hidden; /* clip the slide */
+		/* minmax(0, …): long chips must not widen the column past the dialog */
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		overflow: clip; /* clip the slide; unlike hidden, focus can never scroll it */
 	}
 	/* Both panels share one grid cell. Inactive panels are hidden, not removed,
 	   so each keeps its search text and scroll position. */
@@ -114,7 +115,7 @@
 	.scroll {
 		flex: 1;
 		min-height: 0;
-		overflow: auto;
+		overflow: hidden auto;
 		/* room for hover shadows and focus rings */
 		margin: 0 -8px;
 		padding: 4px 8px 16px;

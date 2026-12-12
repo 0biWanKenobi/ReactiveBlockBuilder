@@ -135,6 +135,11 @@ export const themeSections = {
 .rbb-dialog .rbb-element-property-label { font-weight: 700; font-size: .82rem; letter-spacing: .01em; }
 .rbb-dialog .rbb-element-property-value { font-size: .82rem; color: var(--sheet-text-control); }
 .rbb-dialog .rbb-element-property-formula { font-size: .76rem; color: var(--sheet-text-control); }
+.rbb-dialog .rbb-element-property-formula.long { color: var(--sheet-text-control); text-decoration: underline dotted var(--sheet-accent-soft); text-underline-offset: 3px; cursor: pointer; }
+.rbb-dialog .rbb-element-property-formula.full { font-size: .82rem; line-height: 1.5; }
+.rbb-dialog .rbb-element-formula-collapse { border: 0; border-radius: var(--sheet-radius-sm); background: transparent; color: var(--sheet-text-muted); cursor: pointer; }
+.rbb-dialog .rbb-element-formula-collapse:hover { background: rgb(0 0 0 / .06); color: var(--sheet-text); }
+.rbb-dialog .rbb-element-property-formula.long:focus-visible, .rbb-dialog .rbb-element-formula-collapse:focus-visible { outline: 2px solid var(--sheet-focus); outline-offset: 2px; }
 .rbb-dialog .rbb-element-property-error { font-size: .75rem; color: var(--sheet-error); }
 .rbb-dialog .rbb-element-property.rolled { background: transparent; box-shadow: none; }
 .rbb-dialog .rbb-element-property.rolled::before { border-radius: var(--sheet-radius-md); background: var(--sheet-surface-sunken); transition: box-shadow .16s ease; }
