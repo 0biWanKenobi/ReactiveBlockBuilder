@@ -17,6 +17,9 @@ const defaultBaseCSS = `
   --sheet-border-control: #d4c7b7;
   --sheet-border-divider: #c3ad8f;
   --sheet-accent-soft: #9c8668;
+  --sheet-surface-sunken: #eae4db;
+  --sheet-accent: #ddbd8c;
+  --sheet-accent-strong: #7d5a34;
   --sheet-focus: #987451;
   --sheet-error: #bb3434;
   --sheet-radius-lg: 12px;
@@ -123,6 +126,17 @@ export const themeSections = {
 .sheet-content .rbb-element-block:focus-visible { outline: 2px solid var(--sheet-focus); outline-offset: 2px; }
 .sheet-content .rbb-element-body > [data-sheet-content] { display: flex; flex-direction: column; gap: 8px; }
 .sheet-content .rbb-element-placeholder { border: 1px dashed var(--sheet-accent-soft); border-radius: var(--sheet-radius-md); padding: 16px; color: var(--sheet-text-muted); font-size: .8rem; font-style: italic; text-align: center; }
+/* Element details dialog */
+.rbb-dialog .rbb-element-search input { border: 1px solid var(--sheet-border); border-radius: var(--sheet-radius-md); background: var(--sheet-surface); box-shadow: inset 0 1px 2px rgb(0 0 0 / .06); padding-block: 9px; padding-right: 12px; font: inherit; font-size: .85rem; color: var(--sheet-text); outline-color: var(--sheet-focus); }
+.rbb-dialog .rbb-element-search input::placeholder { color: var(--sheet-text-muted); }
+.rbb-dialog .rbb-element-search-icon { color: var(--sheet-text-muted); }
+.rbb-dialog .rbb-element-property { border-radius: var(--sheet-radius-md); background: var(--sheet-surface-sunken); transition: box-shadow .16s ease; }
+.rbb-dialog .rbb-element-property:hover { box-shadow: 0 4px 14px rgb(0 0 0 / .14); }
+.rbb-dialog .rbb-element-property-label { font-weight: 700; font-size: .82rem; letter-spacing: .01em; }
+.rbb-dialog .rbb-element-property-value { font-size: .82rem; color: var(--sheet-text-control); }
+.rbb-dialog .rbb-element-property-formula { font-size: .76rem; color: var(--sheet-text-control); }
+.rbb-dialog .rbb-element-property-error { font-size: .75rem; color: var(--sheet-error); }
+.rbb-dialog .rbb-element-empty { font-size: .82rem; font-style: italic; color: var(--sheet-text-muted); }
 `
 	},
 	dialog: { label: 'Dialogs', css: defaultDialogCSS }
