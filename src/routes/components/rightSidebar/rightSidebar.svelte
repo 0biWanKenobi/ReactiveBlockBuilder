@@ -11,7 +11,7 @@
 	import Image from './image.svelte';
 	import Checkmark from './checkmark.svelte';
 	import type { Note, Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
-	import Element from './element.svelte';
+	import Element from './element/element.svelte';
 	import { getViewState } from '#lib/viewState.svelte.ts';
 
 	let {
