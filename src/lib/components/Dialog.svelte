@@ -77,6 +77,50 @@
 	.dialog::backdrop {
 		overscroll-behavior: contain;
 	}
+
+	/* Scrollbars of the dialog and everything inside it: thin, rounded, no arrow buttons.
+	   The thumb is tinted from the surrounding text colour, so both variants stay on palette.
+	   Track margins keep the bar clear of rounded corners, which would otherwise cut it. */
+	.dialog::-webkit-scrollbar,
+	.dialog :global(*)::-webkit-scrollbar {
+		width: 10px;
+		height: 10px;
+	}
+	.dialog::-webkit-scrollbar-track,
+	.dialog :global(*)::-webkit-scrollbar-track {
+		margin-block: 8px;
+		background: transparent;
+	}
+	.dialog::-webkit-scrollbar-track {
+		margin-block: 16px; /* clears the dialog's largest corner radius */
+	}
+	.dialog::-webkit-scrollbar-thumb,
+	.dialog :global(*)::-webkit-scrollbar-thumb {
+		min-height: 32px;
+		border: 2px solid transparent;
+		border-radius: 999px;
+		background: color-mix(in srgb, currentColor 30%, transparent) padding-box;
+	}
+	.dialog::-webkit-scrollbar-thumb:hover,
+	.dialog :global(*)::-webkit-scrollbar-thumb:hover {
+		background-color: color-mix(in srgb, currentColor 45%, transparent);
+	}
+	.dialog::-webkit-scrollbar-button,
+	.dialog :global(*)::-webkit-scrollbar-button {
+		display: none;
+	}
+	.dialog::-webkit-scrollbar-corner,
+	.dialog :global(*)::-webkit-scrollbar-corner {
+		background: transparent;
+	}
+	/* Firefox has no ::-webkit-scrollbar; its thin bars are already rounded. */
+	@supports not selector(::-webkit-scrollbar) {
+		.dialog,
+		.dialog :global(*) {
+			scrollbar-width: thin;
+			scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent;
+		}
+	}
 	:global(html:has(dialog.dialog[open])) {
 		scrollbar-gutter: stable;
 	}

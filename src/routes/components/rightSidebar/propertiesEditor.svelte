@@ -114,8 +114,8 @@
 		flex: 1;
 		min-height: 0;
 		overflow: hidden auto;
-		margin: 0 -8px;
-		padding: 0 8px;
+		margin: 0;
+		padding: 0 4px;
 		list-style: none;
 	}
 	.row {

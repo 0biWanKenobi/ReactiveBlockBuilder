@@ -219,8 +219,8 @@
 		flex: 1;
 		min-height: 0;
 		overflow: hidden auto;
-		margin: 0 -8px;
-		padding: 0 8px;
+		margin: 0;
+		padding: 0 4px;
 		list-style: none;
 	}
 	.row {
@@ -324,7 +324,7 @@
 	}
 	.maximize {
 		position: absolute;
-		right: 6px;
+		right: 14px; /* clear of the textarea scrollbar (10px) */
 		bottom: 6px;
 		display: grid;
 		place-items: center;

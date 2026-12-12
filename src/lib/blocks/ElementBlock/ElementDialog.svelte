@@ -132,9 +132,9 @@
 		flex: 1;
 		min-height: 0;
 		overflow: hidden auto;
-		/* room for hover shadows and focus rings */
-		margin: 0 -8px;
-		padding: 4px 8px 16px;
+		/* room for hover shadows and focus rings; no negative margins, because the
+		   clipping panels would cut the scrollbar off */
+		padding: 4px 4px 16px;
 	}
 	.list {
 		display: flex;
