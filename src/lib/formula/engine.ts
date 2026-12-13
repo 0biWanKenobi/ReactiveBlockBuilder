@@ -3,12 +3,22 @@ import { CompiledFormula, FormulaContext } from '@0biwankenobi/dice-wasm';
 type Field = { id: string; formula: string };
 export type Sheet = Record<string, Field>;
 type DiceResult = { rolls: number[]; kept: boolean[]; total: number };
-export type Resolution = {
-	expression: string;
-	value: number | boolean | null;
-	rollable: boolean;
-	dependencies: string[];
-};
+export type Resolution =
+	| {
+			expression?: null;
+			value: number | boolean;
+			rollable: false;
+	  }
+	| {
+			expression: string;
+			value?: null;
+			rollable: true;
+	  };
+
+export type ResolutionExt =
+	| { expression: string; value: number | boolean; rollable: false; dependencies: string[] }
+	| { expression: string; value: null; rollable: true; dependencies: string[] };
+
 export type RollOutcome = { total: number; dice: DiceResult[] };
 
 type WasmOutcome = { value: number | boolean; dice: DiceResult[] };
@@ -91,6 +101,15 @@ export function releaseSheet(sheet: Sheet) {
  */
 export function resolve(sheet: Sheet, id: string): Resolution {
 	const result = synchronize(sheet, id).resolve_compact(id) as Resolution;
+	result.value ??= null;
+	return result;
+}
+
+/**
+ * Includes the formulas referenced by the one we look up, including indirect dependencies.
+ */
+export function resolveWithDependencies(sheet: Sheet, id: string): ResolutionExt {
+	const result = synchronize(sheet, id).resolve(id) as ResolutionExt;
 	result.value ??= null;
 	return result;
 }
