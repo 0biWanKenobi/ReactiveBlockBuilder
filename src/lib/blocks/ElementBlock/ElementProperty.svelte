@@ -3,10 +3,11 @@
 	import { cubicIn } from 'svelte/easing';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { fly, slide, type TransitionConfig } from 'svelte/transition';
-	import { executeRoll, resolve, type RollOutcome, type Sheet } from '#lib/formula/engine.ts';
+	import { executeRoll, type RollOutcome, type Sheet } from '#lib/formula/engine.ts';
 	import type { Property } from './ElementBlock.svelte';
 	import CloseIcon from '#lib/icons/close.svelte';
 	import DiceIcon from '#lib/icons/dice.svelte';
+	import { resolveFormula } from '#lib/formula/resolver.ts';
 
 	type ElementPropertyProps = {
 		property: Property;
@@ -25,11 +26,7 @@
 	let root: HTMLElement;
 
 	const resolved = $derived.by(() => {
-		try {
-			return { value: resolve(sheet, property.field), error: '' };
-		} catch (error) {
-			return { value: null, error: error instanceof Error ? error.message : String(error) };
-		}
+		return resolveFormula({ sheet, field: property.field });
 	});
 	const rollable = $derived(!!resolved.value?.rollable);
 	const rolled = $derived(rolls.length > 0);

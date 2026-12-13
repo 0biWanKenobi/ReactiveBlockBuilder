@@ -1,15 +1,12 @@
 <script lang="ts">
 	import ConfirmationDialog from '#lib/components/ConfirmationDialog.svelte';
-	import { executeRoll, resolve, type Sheet, type RollOutcome } from '../formula/engine';
+	import { resolveFormula } from '#lib/formula/resolver.ts';
+	import { executeRoll, type Sheet, type RollOutcome } from '../formula/engine';
 	type Attrs = { field: string; label: string; showLabel: boolean };
 
 	let { attrs, sheet }: { attrs: Attrs; sheet: Sheet } = $props();
 	let evaluated = $derived.by(() => {
-		try {
-			return { value: resolve(sheet, attrs.field), error: '' };
-		} catch (error) {
-			return { value: null, error: error instanceof Error ? error.message : String(error) };
-		}
+		return resolveFormula({ sheet, field: attrs.field });
 	});
 	const rollable = $derived(!!evaluated.value?.rollable);
 	let lastRoll = $state<RollOutcome | null>(null);
