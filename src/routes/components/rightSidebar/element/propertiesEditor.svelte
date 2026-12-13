@@ -7,6 +7,7 @@
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import Dialog from '#lib/components/Dialog.svelte';
 	import { removeRow } from '#lib/components/transitions';
+	import FieldReadout from '#lib/blocks/ElementBlock/FieldReadout.svelte';
 
 	type PropertiesEditorProps = {
 		open: boolean;
@@ -75,7 +76,7 @@
 				<li class="row" out:removeRow={{ removed: removedLabel === property.label }}>
 					<div class="text">
 						<strong>{property.label}</strong>
-						<span>{property.field}</span>
+						<FieldReadout field={property.field} />
 					</div>
 					<DeleteButton
 						label={`Remove ${property.label}`}
@@ -172,18 +173,11 @@
 		flex-direction: column;
 		gap: 2px;
 	}
-	.text strong,
-	.text span {
+	.text strong {
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-	}
-	.text strong {
 		font-size: 0.82rem;
-	}
-	.text span {
-		font-size: 0.75rem;
-		color: var(--ui-text-muted);
 	}
 	.empty {
 		padding: 8px 12px;
