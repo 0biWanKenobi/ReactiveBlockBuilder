@@ -275,7 +275,12 @@
 			bind:collapsed={rightCollapsed}
 			bind:outsideDismissed={rightDismissed}
 		>
-			<RightSidebar onEditThemeCSS={(type) => (activeStylesheet = type)} />
+			<RightSidebar
+				onEditThemeCSS={(type) => {
+					viewState.tab = 'CSS';
+					activeStylesheet = type;
+				}}
+			/>
 		</SidePane>
 	</div>
 </div>
