@@ -2,7 +2,7 @@ import type { JSONContent } from '@tiptap/core';
 import type { CustomBlockDefinition } from '../custom-blocks/types';
 import { validateDefinition } from '../custom-blocks/model';
 import type { Sheet } from '../formula/engine';
-import { validateId } from '../formula/id';
+import { parseSheet } from '../formula/fieldModel';
 import {
 	defaultThemeStylesheets,
 	themeStylesheetIds,
@@ -46,16 +46,11 @@ export function parseDocument(json: string): JSONContent {
 
 /** Parses serialized formula fields (as saved in archives and storage). */
 export function parseFormulas(json: string): Sheet {
-	const formulas = JSON.parse(json) as Sheet;
+	const formulas: unknown = JSON.parse(json);
 	if (!formulas || typeof formulas !== 'object' || Array.isArray(formulas)) {
 		throw new Error('formulas.json must be an object');
 	}
-	for (const [key, value] of Object.entries(formulas)) {
-		if (validateId(key) || !value || typeof value.formula !== 'string') {
-			throw new Error(`Invalid formula field ${key}`);
-		}
-	}
-	return formulas;
+	return parseSheet(formulas);
 }
 
 /** Parses and fully validates an archive; throws before anything can be applied. */

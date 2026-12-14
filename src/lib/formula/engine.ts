@@ -1,6 +1,21 @@
 import { CompiledFormula, FormulaContext } from '@0biwankenobi/dice-wasm';
 
-type Field = { id: string; formula: string };
+/** How a formula is rolled: its own dice ("as is"), not at all, or added to another formula's roll. */
+export type FormulaRoll = 'none' | 'bonus' | 'as is';
+/** How a formula's value is shown: as is, as repeated dots, or with an explicit sign. */
+export type FormulaView = 'normal' | 'dots' | 'sign';
+
+export type Field = {
+	id: string;
+	formula: string;
+	/** Only "bonus" is stored; otherwise the roll follows from whether the formula has dice. */
+	roll?: FormulaRoll;
+	/** With roll "bonus": the id of the rollable formula this value is added to. */
+	baseDie?: string;
+	view?: FormulaView;
+	/** With view "dots": the single character repeated; defaults to •. */
+	dot?: string;
+};
 export type Sheet = Record<string, Field>;
 type DiceResult = { rolls: number[]; kept: boolean[]; total: number };
 export type Resolution =
@@ -46,6 +61,15 @@ function compile(source: string): CachedFormula {
 }
 
 export { validateId } from './id';
+
+/**
+ * Parses a formula without adding it to a sheet. Throws the engine's syntax error.
+ * `dice` covers only this formula's own dice, not those of the formulas it references.
+ */
+export function inspectFormula(source: string): { dependencies: string[]; dice: boolean } {
+	const entry = compile(source);
+	return { dependencies: entry.dependencies, dice: entry.compiled.rollable() };
+}
 
 function synchronize(sheet: Sheet, id: string): FormulaContext {
 	let context = contexts.get(sheet);

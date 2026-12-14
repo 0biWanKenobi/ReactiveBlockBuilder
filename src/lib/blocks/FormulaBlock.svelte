@@ -1,14 +1,21 @@
 <script lang="ts">
 	import ConfirmationDialog from '#lib/components/ConfirmationDialog.svelte';
 	import { resolveFormula } from '#lib/formula/resolver.ts';
-	import { executeRoll, type Sheet, type RollOutcome } from '../formula/engine';
+	import { canRoll, formatValue, rollField } from '#lib/formula/fields.ts';
+	import { type Sheet, type RollOutcome } from '../formula/engine';
 	type Attrs = { field: string; label: string; showLabel: boolean };
 
 	let { attrs, sheet }: { attrs: Attrs; sheet: Sheet } = $props();
 	let evaluated = $derived.by(() => {
 		return resolveFormula({ sheet, field: attrs.field });
 	});
-	const rollable = $derived(!!evaluated.value?.rollable);
+	/** Its own dice, or a bonus added to another formula's roll. */
+	const rollable = $derived(!evaluated.error && canRoll(sheet, attrs.field));
+	const shownValue = $derived.by(() => {
+		const value = evaluated.value;
+		if (value?.rollable) return value.expression;
+		return value ? formatValue(sheet[attrs.field], value.value) : '—';
+	});
 	let lastRoll = $state<RollOutcome | null>(null);
 	let rollError = $state('');
 
@@ -16,7 +23,7 @@
 	function roll() {
 		if (!evaluated.value) return;
 		try {
-			lastRoll = executeRoll(sheet, attrs.field);
+			lastRoll = rollField(sheet, attrs.field);
 			rollError = '';
 		} catch (error) {
 			rollError = error instanceof Error ? error.message : String(error);
@@ -54,13 +61,7 @@
 		<button class="rbb-roll" type="button" onclick={() => (rollDialogOpen = true)}>🎲</button>
 	{/if}
 
-	<span class="rbb-formula-value">
-		{#if rollable && evaluated.value?.expression}
-			{evaluated.value.expression}
-		{:else}
-			{String(evaluated.value?.value ?? '—')}
-		{/if}
-	</span>
+	<span class="rbb-formula-value">{shownValue}</span>
 </span>
 
 {#if rollable}

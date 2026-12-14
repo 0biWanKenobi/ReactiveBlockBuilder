@@ -36,7 +36,7 @@ try {
 			.locator('#block-palette-pane')
 			.getByRole('button', { name: 'Formulas', exact: true })
 			.click();
-		await page.getByLabel('New field identifier').fill('UNSAVED_DRAFT');
+		await page.getByLabel('Search formula..', { exact: true }).fill('UNSAVED_DRAFT');
 		await page.evaluate(() => {
 			window.originalEditor = document.querySelector('.sheet-content .tiptap');
 		});
@@ -135,7 +135,10 @@ try {
 
 		await page.getByRole('button', { name: 'Show block palette', exact: true }).click();
 		await page.waitForTimeout(550);
-		assert.equal(await page.getByLabel('New field identifier').inputValue(), 'UNSAVED_DRAFT');
+		assert.equal(
+			await page.getByLabel('Search formula..', { exact: true }).inputValue(),
+			'UNSAVED_DRAFT'
+		);
 		assert.equal(await page.locator('#block-palette-pane').getAttribute('inert'), null);
 		assert.equal(await page.locator('#inspector-pane').getAttribute('inert'), '');
 
@@ -154,7 +157,10 @@ try {
 			await page.getByRole('button', { name: 'Show inspector', exact: true }).isVisible(),
 			!compact
 		);
-		assert.equal(await page.getByLabel('New field identifier').inputValue(), 'UNSAVED_DRAFT');
+		assert.equal(
+			await page.getByLabel('Search formula..', { exact: true }).inputValue(),
+			'UNSAVED_DRAFT'
+		);
 
 		await openInspector();
 		await page.locator('.topbar h1').click();

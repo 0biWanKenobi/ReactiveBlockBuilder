@@ -3,7 +3,8 @@
 	import { cubicIn } from 'svelte/easing';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { fly, slide, type TransitionConfig } from 'svelte/transition';
-	import { executeRoll, type RollOutcome, type Sheet } from '#lib/formula/engine.ts';
+	import type { RollOutcome, Sheet } from '#lib/formula/engine.ts';
+	import { canRoll, rollField } from '#lib/formula/fields.ts';
 	import type { Property } from './ElementBlock.svelte';
 	import CloseIcon from '#lib/icons/close.svelte';
 	import DiceIcon from '#lib/icons/dice.svelte';
@@ -28,7 +29,8 @@
 	const resolved = $derived.by(() => {
 		return resolveFormula({ sheet, field: property.field });
 	});
-	const rollable = $derived(!!resolved.value?.rollable);
+	/** Its own dice, or a bonus added to another formula's roll. */
+	const rollable = $derived(!resolved.error && canRoll(sheet, property.field));
 	const rolled = $derived(rolls.length > 0);
 	const motion = $derived(prefersReducedMotion.current ? 0 : 1);
 
@@ -53,7 +55,7 @@
 	async function roll() {
 		expanded = false; // rolling hides the formula anyway
 		try {
-			const outcome = executeRoll(sheet, property.field);
+			const outcome = rollField(sheet, property.field);
 			rolls = [...rolls, { id: nextRollId++, total: outcome.total, detail: describeRoll(outcome) }];
 			if (rolls.length > MAX_ROLLS) rolls = rolls.slice(-MAX_ROLLS);
 			rollError = '';

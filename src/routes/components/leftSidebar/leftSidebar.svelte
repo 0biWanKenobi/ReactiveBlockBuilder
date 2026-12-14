@@ -1,6 +1,5 @@
 <script lang="ts">
 	import '../../../styles/shared.css';
-	import { validateId } from '#lib';
 	import type { CustomBlockLibrary } from '#lib/custom-blocks/library.svelte.ts';
 	import { prepareDocument } from '#lib/custom-blocks/model.ts';
 	import type { CustomBlockRepository } from '#lib/custom-blocks/repository.ts';
@@ -32,9 +31,6 @@
 		onBlockDelete: (res: OpResult) => Promise<void>;
 	} = $props();
 
-	let newField = $state('');
-	let newExpression = $state('1');
-	let fieldError = $state('');
 	const mode = $derived(getViewState().mode);
 	const editor = getEditor();
 
@@ -63,23 +59,6 @@
 			// Preferences simply stop persisting.
 		}
 	});
-
-	function addField() {
-		const id = newField.trim().toUpperCase();
-		const invalid = validateId(id);
-		if (invalid) {
-			fieldError = invalid;
-			return;
-		}
-		if (Object.hasOwn(sheet, id)) {
-			fieldError = 'Field already exists';
-			return;
-		}
-		sheet[id] = { id, formula: newExpression };
-		newField = '';
-		newExpression = '1';
-		fieldError = '';
-	}
 
 	function _onDragPaletteBlock(event: DragEvent, block: TypedNode) {
 		if (mode !== 'design') {
@@ -166,13 +145,7 @@
 	</div>
 
 	<div class="panel formulas" hidden={ui.tab !== 'formulas'}>
-		<Formulas
-			{sheet}
-			bind:newFieldName={newField}
-			bind:newFieldExpression={newExpression}
-			{fieldError}
-			onAddField={addField}
-		/>
+		<Formulas {sheet} />
 	</div>
 </aside>
 

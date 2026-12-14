@@ -1,96 +1,90 @@
 <script lang="ts">
 	import type { Sheet } from '#lib';
+	import SearchField from '#lib/blocks/ElementBlock/SearchField.svelte';
+	import AddToggle from '#lib/components/AddToggle.svelte';
+	import FormulaRow from '#lib/components/FormulaRow.svelte';
+	import { removeField } from '#lib/formula/fields';
+	import FormulaDialog from '../formulaDialog.svelte';
 
-	type FormulasProps = {
-		sheet: Sheet;
-		newFieldName: string;
-		newFieldExpression: string;
-		fieldError?: string;
-		onAddField: () => void;
-	};
+	let { sheet }: { sheet: Sheet } = $props();
 
-	let {
-		sheet,
-		newFieldName = $bindable(),
-		newFieldExpression = $bindable(),
-		fieldError,
-		onAddField
-	}: FormulasProps = $props();
+	const id = $props.id();
+	let query = $state('');
+	/** The formula being edited; null while adding one. Only read while the dialog is open. */
+	let editing = $state<string | null>(null);
+	let dialogOpen = $state(false);
+
+	/** Prefix match, as in the element dialog's searches. */
+	const visible = $derived(
+		Object.keys(sheet).filter((key) => key.toLowerCase().startsWith(query.trim().toLowerCase()))
+	);
+
+	function openDialog(formulaId: string | null) {
+		editing = formulaId;
+		dialogOpen = true;
+	}
 </script>
 
-<div class="formula-scroll">
-	<p class="muted">Modify STR to watch STR_MOD, ATTACK and the stat blocks update.</p>
-	<div class="field-list">
-		{#each Object.keys(sheet) as id (id)}
-			<label class="field-row">
-				<span>{id}</span>
-				<input aria-label={`Formula for ${id}`} spellcheck="false" bind:value={sheet[id].formula} />
-			</label>
-		{/each}
-	</div>
+<div class="toolbar">
+	<div class="search"><SearchField label="Search formula.." bind:value={query} /></div>
+	<AddToggle
+		open={dialogOpen && editing === null}
+		noun="formula"
+		controls={`${id}-dialog`}
+		ontoggle={() => openDialog(null)}
+	/>
 </div>
-<form
-	class="new-field"
-	onsubmit={(event) => {
-		event.preventDefault();
-		onAddField();
-	}}
->
-	<input aria-label="New field identifier" placeholder="NAME" bind:value={newFieldName} />
-	<input aria-label="New field formula" placeholder="Formula" bind:value={newFieldExpression} />
-	<button class="primary" type="submit">+ Add Formula</button>
-	{#if fieldError}<p class="error">{fieldError}</p>{/if}
-</form>
+
+<ul class="formula-scroll">
+	{#each visible as key (key)}
+		<li>
+			<FormulaRow
+				field={key}
+				onedit={() => openDialog(key)}
+				ondelete={() => removeField(sheet, key)}
+			/>
+		</li>
+	{:else}
+		<li class="empty">
+			{Object.keys(sheet).length === 0
+				? 'No formulas yet.'
+				: `No formula starts with “${query.trim()}”.`}
+		</li>
+	{/each}
+</ul>
+
+{#if dialogOpen}
+	<div id={`${id}-dialog`}>
+		<FormulaDialog bind:open={dialogOpen} formulaId={editing} />
+	</div>
+{/if}
 
 <style>
+	.toolbar {
+		display: flex;
+		gap: 8px;
+		margin-bottom: 12px;
+	}
+	.search {
+		flex: 1;
+		min-width: 0;
+	}
+	/* Room above the first row for its focus ring; the scrollbar stays at the pane edge. */
 	.formula-scroll {
 		flex: 1;
 		min-height: 0;
-		margin: 0 -16px;
-		padding: 0 16px 16px;
-		overflow-y: auto;
-
-		.muted {
-			margin-top: 0;
-		}
-	}
-
-	.field-list {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
-	}
-
-	.field-row {
-		display: grid;
-		gap: 4px;
-
-		span {
-			color: var(--ui-text-muted);
-			font:
-				700 0.67rem ui-monospace,
-				monospace;
-		}
-	}
-
-	.new-field {
-		display: grid;
-		gap: 8px;
+		gap: 6px;
 		margin: 0 -16px;
-		padding: 14px 16px 18px;
-		border-top: 1px solid var(--ui-border);
+		padding: 4px 16px 16px;
+		overflow-y: auto;
+		list-style: none;
 	}
-
-	.error {
-		margin: 0;
-		color: var(--ui-danger);
-		font-size: 0.73rem;
-	}
-
-	.field-row input,
-	.new-field input {
-		font:
-			0.73rem ui-monospace,
-			monospace;
+	.empty {
+		padding: 8px 12px;
+		font-size: 0.8rem;
+		font-style: italic;
+		color: var(--ui-text-faint);
 	}
 </style>

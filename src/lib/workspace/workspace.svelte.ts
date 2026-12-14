@@ -9,6 +9,7 @@ import { LocalStorageAdapter } from '../storage/StorageAdapter';
 import { createThemeStyleStore } from '../themes/store';
 import type { Editor, JSONContent } from '@tiptap/core';
 import type { Sheet } from '../formula/engine';
+import { parseField } from '../formula/fieldModel';
 import { parseDocument, parseFormulas, readArchive, writeArchive } from './archive';
 
 /** Sync state of an editable source (e.g. a JSON panel) against the live preview. */
@@ -59,9 +60,7 @@ export function createWorkspace(editor: Editor, report: (message: string) => voi
 	/** Swaps formula fields in place: formula node views reference the `sheet` proxy. */
 	function applyFormulas(formulas: Sheet) {
 		for (const key of Object.keys(sheet)) delete sheet[key];
-		for (const [key, value] of Object.entries(formulas)) {
-			sheet[key] = { id: key, formula: value.formula };
-		}
+		for (const [key, value] of Object.entries(formulas)) sheet[key] = parseField(key, value);
 	}
 
 	/** Replaces the whole document; needs the library loaded to expand custom blocks. */

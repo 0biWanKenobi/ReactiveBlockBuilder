@@ -10,7 +10,8 @@
 	import { customNodeSync } from '#lib/editor/customNodes';
 	import { prepareDocument } from '#lib/custom-blocks/model';
 	import { DEFAULT_THEME } from '#lib/custom-blocks/repository';
-	import { validateId, type Sheet } from '#lib';
+	import type { Sheet } from '#lib';
+	import { parseSheet } from '#lib/formula/fieldModel';
 	import SlideUp from '#lib/components/SlideUp.svelte';
 	import { getViewState } from '#lib/viewState.svelte.ts';
 	import type { ThemeStyleStore } from '#lib/themes/store';
@@ -244,22 +245,16 @@
 	 */
 	function applyFormulasToPreview(): boolean {
 		try {
-			const imported: Sheet = JSON.parse(formulaSource);
-			if (typeof imported !== 'object' || Array.isArray(imported)) {
+			const parsed: unknown = JSON.parse(formulaSource);
+			if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
 				throw new Error('Expected version 1 sheet with document, fields and default themeId');
 			}
 
 			// Fully validate before mutating the existing sheet or its reactive fields.
-			for (const [key, value] of Object.entries(imported)) {
-				if (validateId(key) || !value || typeof value.formula !== 'string') {
-					throw new Error(`Invalid formula field ${key}`);
-				}
-			}
+			const imported: Sheet = parseSheet(parsed);
 			// Preserve the reactive proxy: existing formula node views reference it.
 			for (const key of Object.keys(sheet)) delete sheet[key];
-			for (const [key, value] of Object.entries(imported)) {
-				sheet[key] = { id: key, formula: value.formula };
-			}
+			Object.assign(sheet, imported);
 			markFormulasSynced();
 			onMessage('Formulas loaded');
 			return true;

@@ -23,18 +23,9 @@
 	let selected = $state<SelectedBlock | null>(null);
 
 	const fieldId = $derived(String(selected?.attrs.field));
-	const fieldValue = $derived.by(() => {
-		if (!fieldId) return null;
-		return sheet[fieldId].formula;
-	});
 
 	const mode = $derived(getViewState().mode);
 	const editor = getEditor();
-
-	function updateFieldValue(v: string) {
-		if (!fieldId) return;
-		sheet[fieldId].formula = v;
-	}
 
 	$effect(() => {
 		const synchronizeSelection = () => {
@@ -113,8 +104,6 @@
 			<Formula
 				{fieldId}
 				onFieldChange={setBlockFormula}
-				{fieldValue}
-				onFieldValueChange={updateFieldValue}
 				label={String(selected.attrs.label ?? '')}
 				showLabel={!!selected.attrs.showLabel}
 				{editAttribute}

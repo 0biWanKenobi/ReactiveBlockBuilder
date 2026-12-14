@@ -7,13 +7,12 @@ export type HtmlTag = keyof SvelteHTMLElements;
 export type NativeProps<Tag extends HtmlTag> = SvelteHTMLElements[Tag];
 
 export type Listen = <K extends keyof HTMLElementEventMap>(
-    type: K,
-    listener: (event: HTMLElementEventMap[K]) => void,
-    capture?: boolean
+	type: K,
+	listener: (event: HTMLElementEventMap[K]) => void,
+	capture?: boolean
 ) => void;
 
+export type Tab = 'sheet' | 'JSON' | 'CSS';
+export type JsonPanel = 'Document' | 'Formulas' | null;
 
-export type Tab = 'sheet' | 'JSON' | 'CSS'
-export type JsonPanel = 'Document' | 'Formulas' | null
-
-export type ViewMode = 'design' | 'play'
+export type ViewMode = 'design' | 'play';

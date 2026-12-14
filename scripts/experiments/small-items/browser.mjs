@@ -158,7 +158,9 @@ async function measureExport(variant, name, profile = false, probe = false) {
 			.locator('#block-palette-pane')
 			.getByRole('button', { name: 'Formulas', exact: true })
 			.click();
-		await page.getByLabel('Formula for ' + field, { exact: true }).fill('2');
+		await page.getByRole('button', { name: 'Edit formula ' + field, exact: true }).click();
+		await page.getByRole('textbox', { name: 'Formula', exact: true }).fill('2');
+		await page.getByRole('button', { name: 'Save', exact: true }).click();
 		assert.equal(
 			await page
 				.locator('.source-panel .cm-content')

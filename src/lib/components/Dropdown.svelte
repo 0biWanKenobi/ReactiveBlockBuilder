@@ -56,7 +56,9 @@
 		}
 		if (event.key === 'Escape') {
 			if (open) {
+				// Escape closes only the menu, not a dialog the dropdown sits in.
 				event.preventDefault();
+				event.stopPropagation();
 				close();
 			}
 			return;

@@ -4,7 +4,7 @@ export async function testFormulaLabel(page) {
 		if (!condition) throw new Error(message);
 	};
 	const canvas = page.locator('.main-pane .sheet-document');
-	const source = page.getByRole('textbox', { name: 'Sheet JSON', exact: true });
+	const source = page.getByRole('textbox', { name: 'Sheet Definition', exact: true });
 	const original = await canvas.evaluate((element) => element.editor.getJSON());
 	const code = (value) =>
 		source.evaluate(async (element, next) => {
@@ -51,32 +51,22 @@ export async function testFormulaLabel(page) {
 			(await formula.innerText()).replace(/\s/g, '') === 'Might:16',
 			'Sidepane label edits update preview'
 		);
-		const toggle = page.getByRole('checkbox', { name: 'Show Label', exact: true });
-		const layout = await toggle.evaluate((element) => {
-			const row = element.closest('label');
-			const style = getComputedStyle(row);
-			return {
-				display: style.display,
-				alignment: style.alignItems,
-				spacing: style.justifyContent,
-				width: element.getBoundingClientRect().width,
-				background: getComputedStyle(element).backgroundColor
-			};
-		});
+		// The eye at the end of the label input shows or hides the label on the sheet.
+		const toggle = page.getByRole('button', { name: /label on the sheet$/ });
 		check(
-			layout.display === 'flex' &&
-				layout.alignment === 'center' &&
-				layout.spacing === 'space-between',
-			'Checkbox aligns horizontally with Show Label'
+			(await toggle.getAttribute('aria-pressed')) === 'true',
+			'Eye toggle reports the label as shown'
 		);
-		check(
-			layout.width === 18 && layout.background === 'rgb(221, 189, 140)',
-			'Checkbox uses compact sizing and UI palette'
-		);
-		await toggle.uncheck();
+		await toggle.click();
 		check((await attrs()).showLabel === false, 'Sidepane stores showLabel: false');
 		check((await formula.innerText()).trim() === '16', 'Sidepane hides label without boolean text');
-		await toggle.check();
+		check(await label.isDisabled(), 'Hidden label input is disabled');
+		check(
+			(await page.getByRole('status').filter({ hasText: 'Label hidden' }).count()) === 1,
+			'Hiding the label announces the choice'
+		);
+		await toggle.click();
+		check(!(await label.isDisabled()), 'Shown label input is enabled again');
 		check((await attrs()).showLabel === true, 'Sidepane stores showLabel: true');
 		check((await formula.innerText()).replace(/\s/g, '') === 'Might:16', 'Sidepane shows label');
 		await label.fill('');
@@ -159,6 +149,12 @@ export async function testCustomFormulaLabel(page) {
 		await page
 			.getByRole('button', { name: 'Edit Formula label regression parent', exact: true })
 			.waitFor();
+		// A reload closes the Definition drawer, which the JSON roundtrips below need.
+		await page.getByRole('button', { name: '{ } Definition', exact: true }).click();
+		await page
+			.getByRole('menu', { name: 'View Definition Menu' })
+			.getByText('Sheet', { exact: true })
+			.click();
 		for (const [typeId, position] of [
 			[childId, 1],
 			[parentId, 2]
@@ -182,11 +178,12 @@ export async function testCustomFormulaLabel(page) {
 				position
 			);
 			const label = page.getByRole('textbox', { name: 'Selected formula label', exact: true });
-			await label.fill('Might');
-			const toggle = page.getByRole('checkbox', { name: 'Show Label', exact: true });
+			const toggle = page.getByRole('button', { name: /label on the sheet$/ });
 			const formula = canvas.locator('.rbb-formula');
 			for (const showLabel of [true, false]) {
 				await toggle.evaluate((element) => element.click());
+				// The label can only be edited while it is shown.
+				if (showLabel) await label.fill('Might');
 				check(
 					(await canvas.evaluate(
 						(element, position) => element.editor.state.doc.nodeAt(position).attrs.showLabel,
