@@ -2,6 +2,23 @@ import assert from 'node:assert/strict';
 
 export async function testDropdowns(page) {
 	await page.goto('http://localhost:5173/', { waitUntil: 'domcontentloaded' });
+	// The theme selector lives in the Style drawer, which a page load closes; the
+	// save-behaviour selector in the Blocks tab, which may not be the remembered tab.
+	await page.getByRole('button', { name: '🖌️ Style', exact: true }).click();
+	await page
+		.locator('#block-palette-pane')
+		.getByRole('button', { name: 'Blocks', exact: true })
+		.click();
+	// A design token as the browser renders it, so palette changes do not break the test.
+	const token = (name) =>
+		page.evaluate((name) => {
+			const probe = document.createElement('div');
+			probe.style.backgroundColor = `var(${name})`;
+			document.body.append(probe);
+			const color = getComputedStyle(probe).backgroundColor;
+			probe.remove();
+			return color;
+		}, name);
 	const theme = page.getByRole('combobox', { name: 'Theme stylesheet' });
 	const menu = page.getByRole('listbox', { name: 'Theme stylesheet' });
 	const saveBehavior = page.getByRole('combobox', { name: 'After saving a custom block' });
@@ -45,7 +62,8 @@ export async function testDropdowns(page) {
 	await anchored();
 	assert.equal(
 		await menu.evaluate((el) => getComputedStyle(el).backgroundColor),
-		'rgb(255, 253, 248)'
+		await token('--ui-bg-panel'),
+		'Menu uses the panel background'
 	);
 	assert.notEqual(await menu.evaluate((el) => getComputedStyle(el).boxShadow), 'none');
 	await page.getByRole('option', { name: 'Image', exact: true }).hover();
@@ -53,7 +71,8 @@ export async function testDropdowns(page) {
 		await page
 			.getByRole('option', { name: 'Image', exact: true })
 			.evaluate((el) => getComputedStyle(el).backgroundColor),
-		'rgb(238, 225, 204)'
+		await token('--ui-bg-hover'),
+		'Hovered option uses the hover background'
 	);
 	await page.getByRole('option', { name: 'Image', exact: true }).click();
 	assert.equal(await theme.innerText(), 'Image');
@@ -63,11 +82,17 @@ export async function testDropdowns(page) {
 		'Choosing an option closes the menu'
 	);
 
+	// Expectations follow the menu, not a fixed list of stylesheets.
+	await theme.click();
+	const labels = (await menu.getByRole('option').allInnerTexts()).map((label) =>
+		label.replace('✓', '').trim()
+	);
+	await theme.click();
 	await theme.press('Home');
 	await theme.press('End');
 	await theme.press('ArrowUp');
 	await theme.press('Enter');
-	assert.equal(await theme.innerText(), 'Formula');
+	assert.equal(await theme.innerText(), labels.at(-2), 'End then ArrowUp picks the next to last');
 	await theme.press('t');
 	await theme.press('e');
 	await theme.press('Enter');
@@ -88,12 +113,15 @@ export async function testDropdowns(page) {
 	);
 
 	// Both controls use the same styled menu and retain their selected values.
+	// The Style drawer covers the sidebar, so return to the editor first.
+	await page.getByRole('button', { name: '📝 Editor', exact: true }).click();
 	await saveBehavior.click();
 	await page.getByRole('option', { name: 'Keep original unchanged', exact: true }).click();
 	assert.equal(await saveBehavior.innerText(), 'Keep original unchanged');
 	await page.getByRole('button', { name: '▶ Play', exact: true }).click();
 	await page.getByRole('button', { name: '✎ Design', exact: true }).click();
 	assert.equal(await saveBehavior.innerText(), 'Keep original unchanged');
+	await page.getByRole('button', { name: '🖌️ Style', exact: true }).click();
 	for (const width of [900, 600]) {
 		await page.setViewportSize({ width, height: 900 });
 		await theme.click();
