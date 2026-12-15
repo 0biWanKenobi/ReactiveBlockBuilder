@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
+	import { untrack } from 'svelte';
+	import type { Attachment } from 'svelte/attachments';
 	import { EditorView, basicSetup } from 'codemirror';
 	import { json } from '@codemirror/lang-json';
 	import { css } from '@codemirror/lang-css';
@@ -16,57 +17,59 @@
 		onChange: (next: string) => void;
 	} = $props();
 
-	let target: HTMLDivElement;
-	// svelte-ignore state_referenced_locally
-	let currentText = value;
-	const view = new EditorView({
-		doc: currentText,
-		extensions: [
-			basicSetup,
-			// svelte-ignore state_referenced_locally
-			language === 'css' ? css() : json(),
-			EditorView.lineWrapping,
-			EditorView.theme({
-				'&': {
-					fontSize: '12px',
-					backgroundColor: 'var(--ui-bg-panel)'
-				},
-				'.cm-scroller': { overflow: 'auto' },
-				'.cm-content': {
-					padding: '10px 4px',
-					fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace',
-					lineHeight: '1.55'
-				},
-				'.cm-gutters': {
-					backgroundColor: 'var(--ui-bg-panel)',
-					borderRight: '1px solid var(--ui-border)',
-					color: 'var(--ui-text-faint)'
-				},
-				'&.cm-focused': { outline: 'none' }
-			}),
-			EditorView.updateListener.of((update) => {
-				if (update.docChanged && !synchronizing) {
-					currentText = update.state.doc.toString();
-					onChange(currentText);
-				}
-			})
-		]
-	});
+	let view: EditorView | undefined;
+	let currentText = '';
 	let synchronizing = false;
 
-	onDestroy(() => {
-		view.destroy();
-	});
-
-	onMount(() => {
-		view.contentDOM.setAttribute('aria-label', label);
-		target.appendChild(view.dom);
-	});
+	// CodeMirror owns its DOM: let it mount into the node via `parent`.
+	// Re-runs (recreating the editor) only if `language` or `label` change.
+	const editor: Attachment<HTMLDivElement> = (node) => {
+		currentText = untrack(() => value);
+		const instance = new EditorView({
+			parent: node,
+			doc: currentText,
+			extensions: [
+				basicSetup,
+				language === 'css' ? css() : json(),
+				EditorView.contentAttributes.of({ 'aria-label': label }),
+				EditorView.lineWrapping,
+				EditorView.theme({
+					'&': {
+						fontSize: '12px',
+						backgroundColor: 'var(--ui-bg-panel)'
+					},
+					'.cm-scroller': { overflow: 'auto' },
+					'.cm-content': {
+						padding: '10px 4px',
+						fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace',
+						lineHeight: '1.55'
+					},
+					'.cm-gutters': {
+						backgroundColor: 'var(--ui-bg-panel)',
+						borderRight: '1px solid var(--ui-border)',
+						color: 'var(--ui-text-faint)'
+					},
+					'&.cm-focused': { outline: 'none' }
+				}),
+				EditorView.updateListener.of((update) => {
+					if (update.docChanged && !synchronizing) {
+						currentText = update.state.doc.toString();
+						onChange(currentText);
+					}
+				})
+			]
+		});
+		view = instance;
+		return () => {
+			instance.destroy();
+			view = undefined;
+		};
+	};
 
 	// Keep programmatic imports, exports and formatting in sync without
 	// replacing the editor contents on each keystroke.
 	$effect(() => {
-		if (currentText !== value) {
+		if (view && currentText !== value) {
 			synchronizing = true;
 			try {
 				view.dispatch({
@@ -80,7 +83,7 @@
 	});
 </script>
 
-<div class="code-editor" bind:this={target}></div>
+<div class="code-editor" {@attach editor}></div>
 
 <style>
 	/* Let the panel size the editor instead of the document's line count. */
