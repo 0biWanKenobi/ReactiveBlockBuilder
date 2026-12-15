@@ -19,8 +19,10 @@ export async function testTextSpans(page) {
 		assert.equal(await canvas.locator('p[data-sheet-text]').count(), 0);
 
 		// The row's layout comes from public sheet selectors in Theme CSS.
-		await page.getByRole('group', { name: 'Tabs', exact: true })
-			.getByRole('button', { name: 'Style' }).click();
+		await page
+			.getByRole('group', { name: 'Tabs', exact: true })
+			.getByRole('button', { name: 'Style' })
+			.click();
 		const theme = page.getByRole('textbox', { name: 'Theme', exact: true });
 		await theme.click();
 		await page.keyboard.press('ControlOrMeta+End');
@@ -36,7 +38,10 @@ export async function testTextSpans(page) {
 		assert.equal(await label.innerText(), 'VALUE!');
 		await label.hover();
 		assert.equal(await label.getAttribute('data-rbb-hovered'), null);
-		assert.equal(await label.evaluate((element) => getComputedStyle(element).outlineStyle), 'solid');
+		assert.equal(
+			await label.evaluate((element) => getComputedStyle(element).outlineStyle),
+			'solid'
+		);
 		await page.getByRole('button', { name: 'Drag', exact: true }).click();
 		await label.hover();
 		const handles = page.locator('.main-pane .rbb-block-drag-rail button');
@@ -92,8 +97,10 @@ export async function testTextSpans(page) {
 			(element, document) => element.editor.commands.setContent(document),
 			original
 		);
-		await page.getByRole('group', { name: 'Tabs', exact: true })
-			.getByRole('button', { name: 'Style' }).click();
+		await page
+			.getByRole('group', { name: 'Tabs', exact: true })
+			.getByRole('button', { name: 'Style' })
+			.click();
 		await page.locator('.source-panel').getByTitle('Discard Changes').click();
 		await page.locator('.slide-up').getByRole('button', { name: 'Close', exact: true }).click();
 	}

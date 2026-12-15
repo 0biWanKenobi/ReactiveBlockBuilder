@@ -37,13 +37,13 @@ Full-file counts include templates, styles, comments, and blank lines. The
 formatted comparison applies the same repository Prettier configuration to
 both revisions, avoiding an advantage from different line wrapping.
 
-| Metric | Baseline | Experiment | Change |
-| --- | ---: | ---: | ---: |
-| Full-file lines, as stored | 2,775 | 2,801 | +26 (+0.9%) |
-| Full-file lines, identical formatting | 2,785 | 2,801 | +16 (+0.6%) |
-| Nonblank TS/script lines, identical formatting | 1,549 | 1,504 | -45 (-2.9%) |
-| Source bytes, LF and identical formatting | 78,819 | 79,231 | +412 (+0.5%) |
-| TS/script branch sites | 306 | 262 | -44 (-14.4%) |
+| Metric                                         | Baseline | Experiment |       Change |
+| ---------------------------------------------- | -------: | ---------: | -----------: |
+| Full-file lines, as stored                     |    2,775 |      2,801 |  +26 (+0.9%) |
+| Full-file lines, identical formatting          |    2,785 |      2,801 |  +16 (+0.6%) |
+| Nonblank TS/script lines, identical formatting |    1,549 |      1,504 |  -45 (-2.9%) |
+| Source bytes, LF and identical formatting      |   78,819 |     79,231 | +412 (+0.5%) |
+| TS/script branch sites                         |      306 |        262 | -44 (-14.4%) |
 
 Branch sites count `if`, ternaries, loops, switch cases, catches, `&&`, `||`,
 and `??` through the TypeScript parser. They exclude Svelte template branches

@@ -3,6 +3,7 @@
 > Status: architectural analysis and proposal only; no implementation or benchmark has been performed.
 >
 > Inspected on 2026-11-18:
+>
 > - [dice-wasm](https://github.com/0biWanKenobi/dice-wasm), `main` (crate version 0.2.0).
 > - [ReactiveBlockBuilder](https://github.com/0biWanKenobi/ReactiveBlockBuilder), `dev`.
 >
@@ -14,7 +15,7 @@
 The concern that "passing one string at a time" defeats WASM performance is
 valid in principle but **does not precisely describe the current design**.
 Formulas are compiled once and cached; `FormulaContext` retains compiled ASTs
-inside WASM. Ordinary resolution crosses the boundary with a *field ID*, not
+inside WASM. Ordinary resolution crosses the boundary with a _field ID_, not
 with the entire source expression and all of its dependencies.
 
 The larger likely opportunity is that each displayed formula independently
@@ -80,14 +81,14 @@ array.
 
 ### Potential costs to investigate
 
-| Source | Observation | Relative priority |
-| --- | --- | --- |
-| Repeated graph walks | JS `synchronize` visits reachable nodes, then Rust `dependencies_for` also traverses; every displayed formula resolves separately | High, conditional on workload |
-| Repeated reduction/evaluation | Rust reduction cache is per call, not shared across multiple field resolves; shared dependency diamonds can be revisited | High, conditional on workload |
-| Result creation | `format_expression` and `serde_wasm_bindgen` materialize strings, arrays and a JS object on every resolve | Medium |
-| String marshalling | `resolve(id)`, `set(id, ...)`, `remove(id)` pass short IDs; source strings cross on compile | Likely secondary |
-| Compile cache | At 512 distinct sources the entire cache is freed and cleared, causing a later recompile wave | Low/medium |
-| Roll RNG | The `d` operator calls `js_sys::Math::random()` once per die from Rust | Low for ordinary RPG pools; benchmark large pools |
+| Source                        | Observation                                                                                                                       | Relative priority                                 |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Repeated graph walks          | JS `synchronize` visits reachable nodes, then Rust `dependencies_for` also traverses; every displayed formula resolves separately | High, conditional on workload                     |
+| Repeated reduction/evaluation | Rust reduction cache is per call, not shared across multiple field resolves; shared dependency diamonds can be revisited          | High, conditional on workload                     |
+| Result creation               | `format_expression` and `serde_wasm_bindgen` materialize strings, arrays and a JS object on every resolve                         | Medium                                            |
+| String marshalling            | `resolve(id)`, `set(id, ...)`, `remove(id)` pass short IDs; source strings cross on compile                                       | Likely secondary                                  |
+| Compile cache                 | At 512 distinct sources the entire cache is freed and cleared, causing a later recompile wave                                     | Low/medium                                        |
+| Roll RNG                      | The `d` operator calls `js_sys::Math::random()` once per die from Rust                                                            | Low for ordinary RPG pools; benchmark large pools |
 
 These are **code observations and hypotheses, not measured bottleneck rankings**.
 The Rust WASM call itself is not equivalent to a network/IPC round trip.
@@ -145,7 +146,7 @@ const updates = engine.flush();
 const outcome = engine.roll('ATTACK');
 ```
 
-The schema should represent errors as *per-field outcomes*, rather than
+The schema should represent errors as _per-field outcomes_, rather than
 letting one invalid formula fail a whole flush. The above sketch omits those
 fields solely for readability. Only return changed values/presentations (or
 dirty outputs if cheaper); distinguish missing/invalid from a valid null
@@ -162,7 +163,7 @@ preview.
 - Evaluate dirty nodes in dependency order; cache deterministic outcomes and
   reusable reduced subexpressions across output requests. Make cache
   invalidation explicit, especially when an affected dependency changes.
-- Do not cache *roll results*. Each occurrence of a referenced dice expression
+- Do not cache _roll results_. Each occurrence of a referenced dice expression
   must still represent a fresh evaluation when rolled, as it does now.
 - Preserve cycle detection, bounded graph traversal, resource limits and
   meaningful per-field errors.
@@ -187,7 +188,7 @@ preview.
   that tracking would silently break reactivity.
 - Ensure all write paths use the same bridge: field editor, renaming/deletion,
   imported JSON, initial load, and programmatic edits. Existing JSON import
-  mutates the *same* reactive `fields` object to preserve node-view references.
+  mutates the _same_ reactive `fields` object to preserve node-view references.
 - Handle multiple formula blocks displaying one field without duplicate
   evaluation. Handle a block changing its `attrs.field` subscription.
 - Batch multiple writes from JSON import or a single user action; avoid
@@ -219,12 +220,13 @@ main-thread and memory impacts. Repeat trials and report distributions
 (median, p95), not one-off numbers.
 
 Suggested workloads:
+
 1. Small sheet: tens of fields with shallow references.
 2. 50 / 200 / 1,000 dependent formula outputs sharing one editable stat.
 3. Deep chains and wide dependency diamonds.
 4. Changes to an unrelated field (expect minimal/no visible work).
 5. Repeated changes to one source vs wholesale JSON import.
-6. Multiple blocks referencing the *same* field.
+6. Multiple blocks referencing the _same_ field.
 7. Rollable branches, conditionals, invalid references and cycles.
 8. Large dice pools separately from realistic D&D-style rolls.
 
@@ -303,5 +305,5 @@ serialization and reactive fan-out first, guided by measurements.
 
 If typical sheets are already fast, the compact preview API and a proper
 cache-eviction policy may be sufficient. A persistent incremental WASM graph
-is the preferred *scaling* direction, not a requirement justified by
+is the preferred _scaling_ direction, not a requirement justified by
 benchmarks yet.

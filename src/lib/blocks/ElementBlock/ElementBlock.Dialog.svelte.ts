@@ -1,11 +1,11 @@
-import type { Snippet } from "svelte"
+import type { Snippet } from 'svelte';
 
 export type DialogState = {
-    open: boolean,
-    title?: string,
-    body?: Snippet
-}
+	open: boolean;
+	title?: string;
+	body?: Snippet;
+};
 
 export const dialogState = $state<DialogState>({
-    open: false
-})
+	open: false
+});

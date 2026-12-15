@@ -9,16 +9,17 @@ const sheet = $state<Sheet>(structuredClone(initialFields));
 
 const [getEditor, setSheetEditor] = createContext<Editor>();
 /** Creates the editor for one sheet view; its owner destroys it on unmount. */
-const initEditor = (viewState: ViewState) => setSheetEditor(
-	new Editor({
-		editable: true,
-		extensions: createSheetExtensions(sheet, viewState),
-		content: sampleDocument,
-		autofocus: false,
-		editorProps: {
-			attributes: { class: 'sheet-document', 'aria-label': 'Character sheet block editor' }
-		}
-	})
-);
+const initEditor = (viewState: ViewState) =>
+	setSheetEditor(
+		new Editor({
+			editable: true,
+			extensions: createSheetExtensions(sheet, viewState),
+			content: sampleDocument,
+			autofocus: false,
+			editorProps: {
+				attributes: { class: 'sheet-document', 'aria-label': 'Character sheet block editor' }
+			}
+		})
+	);
 
 export { getEditor, initEditor, sheet };

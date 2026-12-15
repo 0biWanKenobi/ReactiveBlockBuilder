@@ -24,8 +24,10 @@
 		<button
 			class:active={active === value}
 			aria-pressed={active === value}
-			onclick={() => (active = value)}>{labels[i]}</button
+			onclick={() => (active = value)}
 		>
+			{labels[i]}
+		</button>
 	{/each}
 </div>
 

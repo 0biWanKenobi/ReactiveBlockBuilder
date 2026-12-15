@@ -33,38 +33,38 @@
 	<p class="hint">Select inner blocks to edit their values within this definition.</p>
 	<button onclick={openNested}>Edit definition</button>
 {:else if block.type === 'formula'}
-	<label
-		>Field <input
+	<label>
+		Field <input
 			value={String(block.attrs.field ?? '')}
 			oninput={(e) => updateAttr('field', e.currentTarget.value)}
-		/></label
-	>
-	<label
-		>Label <input
+		/>
+	</label>
+	<label>
+		Label <input
 			aria-label="Selected formula label"
 			value={String(block.attrs.label ?? '')}
 			oninput={(e) => updateAttr('label', e.currentTarget.value)}
-		/></label
-	>
+		/>
+	</label>
 	<Checkbox
 		label="Show Label"
 		bind:checked={() => !!block.attrs.showLabel, (value) => updateAttr('showLabel', value)}
 	/>
 {:else if block.type === 'image'}
-	<label
-		>Source <input
+	<label>
+		Source <input
 			value={String(block.attrs.src ?? '')}
 			oninput={(e) => updateAttr('src', e.currentTarget.value)}
-		/></label
-	>
+		/>
+	</label>
 {/if}
 {#if !block.attrs.customNode && block.customParent === undefined}
-	<label
-		>Classes <input
+	<label>
+		Classes <input
 			value={String(block.attrs.class ?? '')}
 			oninput={(e) => updateAttr('class', e.currentTarget.value)}
-		/></label
-	>
+		/>
+	</label>
 {/if}
 {#if block.customParent === undefined}
 	<button
@@ -77,8 +77,10 @@
 					from: block.pos,
 					to: block.pos + n.nodeSize
 				});
-		}}>Delete selected</button
+		}}
 	>
+		Delete selected
+	</button>
 {/if}
 
 <style>
