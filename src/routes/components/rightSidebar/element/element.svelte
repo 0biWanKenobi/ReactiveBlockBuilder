@@ -8,11 +8,18 @@
 		notes: Note[];
 		onPropertyAdded: (property: Property) => void;
 		onPropertyRemoved: (label: string) => void;
+		onPropertyChanged: (oldLabel: string, property: Property) => void;
 		onNotesChange: (notes: Note[]) => void;
 	};
 
-	let { properties, notes, onPropertyAdded, onPropertyRemoved, onNotesChange }: ElementProps =
-		$props();
+	let {
+		properties,
+		notes,
+		onPropertyAdded,
+		onPropertyRemoved,
+		onPropertyChanged,
+		onNotesChange
+	}: ElementProps = $props();
 
 	let propertiesOpen = $state(false);
 	let notesOpen = $state(false);
@@ -31,6 +38,7 @@
 	{properties}
 	onadd={onPropertyAdded}
 	onremove={onPropertyRemoved}
+	onedit={onPropertyChanged}
 />
 <NotesEditor bind:open={notesOpen} {notes} onchange={onNotesChange} />
 

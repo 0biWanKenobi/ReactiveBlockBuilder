@@ -13,15 +13,20 @@
 		open: boolean;
 		properties: Property[];
 		onadd: (property: Property) => void;
+		onedit: (oldLabel: string, property: Property) => void;
 		onremove: (label: string) => void;
 	};
 
-	let { open = $bindable(), properties, onadd, onremove }: PropertiesEditorProps = $props();
+	type FormMode = 'add' | 'edit';
+
+	let { open = $bindable(), properties, onadd, onedit, onremove }: PropertiesEditorProps = $props();
 
 	const id = $props.id();
 	let query = $state('');
 	/** The add form stays hidden until the + button asks for it. */
 	let formOpen = $state(false);
+	let formMode = $state<FormMode>('add');
+	let oldLabel = '';
 	let label = $state('');
 	let field = $state('');
 	/** Only the row being deleted plays the removal outro, not rows hidden by search. */
@@ -39,6 +44,11 @@
 		field = '';
 	}
 
+	function openForm(mode: FormMode) {
+		formMode = mode;
+		formOpen = true;
+	}
+
 	function add(event: SubmitEvent) {
 		event.preventDefault();
 		if (!label.trim() || !field.trim() || duplicate) return;
@@ -49,6 +59,18 @@
 	function remove(name: string) {
 		removedLabel = name;
 		onremove(name);
+	}
+
+	function openFormToEdit(e: MouseEvent, property: Property) {
+		label = oldLabel = property.label;
+		field = property.field;
+		openForm('edit');
+	}
+
+	function edit(e: SubmitEvent) {
+		e.preventDefault();
+		onedit(oldLabel, { label: label.trim(), field: field.trim() });
+		closeForm();
 	}
 </script>
 
@@ -68,7 +90,7 @@
 				open={formOpen}
 				noun="property"
 				controls={`${id}-form`}
-				ontoggle={() => (formOpen ? closeForm() : (formOpen = true))}
+				ontoggle={() => (formOpen ? closeForm() : openForm('add'))}
 			/>
 		</div>
 		<ul class="rows">
@@ -78,6 +100,15 @@
 						<strong>{property.label}</strong>
 						<FieldReadout field={property.field} />
 					</div>
+					<button
+						type="button"
+						class="edit"
+						aria-label={`Edit formula ${property.field}`}
+						title="Edit formula"
+						onclick={(e) => openFormToEdit(e, property)}
+					>
+						<svg inline-src="pencil" />
+					</button>
 					<DeleteButton
 						label={`Remove ${property.label}`}
 						onconfirm={() => remove(property.label)}
@@ -92,7 +123,12 @@
 			{/each}
 		</ul>
 		{#if formOpen}
-			<form id={`${id}-form`} class="add" onsubmit={add} transition:slide={{ duration }}>
+			<form
+				id={`${id}-form`}
+				class="add"
+				onsubmit={(e) => (formMode == 'add' ? add(e) : edit(e))}
+				transition:slide={{ duration }}
+			>
 				<label>
 					Name
 					<input placeholder="e.g. Stealth" bind:value={label} />
@@ -111,7 +147,7 @@
 						type="submit"
 						disabled={!label.trim() || !field.trim() || duplicate}
 					>
-						Add property
+						{formMode == 'add' ? 'Add ' : 'Save '}Property
 					</button>
 				</div>
 			</form>
@@ -185,6 +221,19 @@
 		font-style: italic;
 		color: var(--ui-text-faint);
 	}
+
+	.edit {
+		border: 0;
+		background-color: transparent;
+
+		svg {
+			transition: stroke-width 120ms ease;
+		}
+		&:hover svg {
+			stroke-width: 2.8;
+		}
+	}
+
 	.add {
 		flex: none;
 		display: grid;

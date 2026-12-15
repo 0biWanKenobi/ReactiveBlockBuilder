@@ -77,6 +77,16 @@
 			properties.filter((p) => p.label !== label)
 		);
 	}
+
+	function propertyChanged(oldLabel: string, property: Property) {
+		if (!selected) return;
+		const properties = (selected.attrs.properties as Property[]) ?? [];
+		if (!properties.length) return;
+
+		var index = properties.findIndex((p) => p.label == oldLabel);
+		properties.splice(index, 1, property);
+		editAttribute('properties', properties);
+	}
 </script>
 
 <aside class="sidebar" inert={mode === 'play'}>
@@ -119,6 +129,7 @@
 				properties={selected.attrs.properties as Property[]}
 				onPropertyAdded={propertyAdded}
 				onPropertyRemoved={propertyRemoved}
+				onPropertyChanged={propertyChanged}
 				notes={(selected.attrs.notes as Note[]) ?? []}
 				onNotesChange={(notes) => editAttribute('notes', notes)}
 			/>
