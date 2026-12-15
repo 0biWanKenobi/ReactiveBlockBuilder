@@ -29,6 +29,16 @@ const previewKey = new PluginKey<DragPreview | null>('rbbBlockDropPreview');
 const paletteMime = 'application/x-rbb-palette-block';
 const paletteDrags = new WeakMap<EditorView, ProseMirrorNode>();
 
+/**
+ * Pointer position at the last preview change. Showing or moving the
+ * placeholder reflows the sheet, which can move the pointer onto a different
+ * target without it moving at all; the next dragover would then flip the
+ * preview back, flickering endlessly. A change is only accepted once the
+ * pointer has travelled this far from where the previous change happened.
+ */
+const switchAnchors = new WeakMap<EditorView, { x: number; y: number }>();
+const switchDistance = 8;
+
 /** Palette insertion is allowed in either design tool, but never in Play. */
 function canInsertFromPalette(view: EditorView): boolean {
 	return isBlockDragMode(view.state) || view.editable;
@@ -207,19 +217,37 @@ function calculatePreview(view: EditorView, event: DragEvent): DragPreview | nul
 	};
 }
 
-function updatePreview(view: EditorView, next: DragPreview | null): void {
-	const old = previewKey.getState(view.state);
+function samePreview(a: DragPreview | null, b: DragPreview | null): boolean {
+	return (
+		a === b ||
+		(!!a &&
+			!!b &&
+			a.pos === b.pos &&
+			a.width === b.width &&
+			a.height === b.height &&
+			a.source?.from === b.source?.from &&
+			a.source?.to === b.source?.to)
+	);
+}
+
+/** Apply a pointer-driven preview, ignoring reflow-induced flips. */
+function followPointer(view: EditorView, event: DragEvent, next: DragPreview | null): void {
+	const current = previewKey.getState(view.state) ?? null;
+	if (samePreview(current, next)) return;
+	const anchor = switchAnchors.get(view);
 	if (
-		old === next ||
-		(old &&
-			next &&
-			old.pos === next.pos &&
-			old.width === next.width &&
-			old.height === next.height &&
-			old.source?.from === next.source?.from &&
-			old.source?.to === next.source?.to)
+		current &&
+		anchor &&
+		Math.hypot(event.clientX - anchor.x, event.clientY - anchor.y) < switchDistance
 	)
 		return;
+	switchAnchors.set(view, { x: event.clientX, y: event.clientY });
+	updatePreview(view, next);
+}
+
+function updatePreview(view: EditorView, next: DragPreview | null): void {
+	if (!next) switchAnchors.delete(view);
+	if (samePreview(previewKey.getState(view.state) ?? null, next)) return;
 	view.dispatch(view.state.tr.setMeta(previewKey, next).setMeta('addToHistory', false));
 }
 
@@ -329,7 +357,7 @@ export const BlockDragPreview = Extension.create({
 						dragover(view, event) {
 							const palette = paletteBlock(view, event);
 							if (!palette && !draggedBlock(view)) return false;
-							updatePreview(view, calculatePreview(view, event));
+							followPointer(view, event, calculatePreview(view, event));
 							if (palette ? canInsertFromPalette(view) : isBlockDragMode(view.state)) {
 								event.preventDefault();
 								if (event.dataTransfer) {
