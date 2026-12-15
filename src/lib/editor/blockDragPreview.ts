@@ -29,15 +29,31 @@ const previewKey = new PluginKey<DragPreview | null>('rbbBlockDropPreview');
 const paletteMime = 'application/x-rbb-palette-block';
 const paletteDrags = new WeakMap<EditorView, ProseMirrorNode>();
 
+interface Point {
+	x: number;
+	y: number;
+}
+
 /**
- * Pointer position at the last preview change. Showing or moving the
- * placeholder reflows the sheet, which can move the pointer onto a different
- * target without it moving at all; the next dragover would then flip the
- * preview back, flickering endlessly. A change is only accepted once the
- * pointer has travelled this far from where the previous change happened.
+ * Pointer-driven preview changes are deliberate, not immediate:
+ * - a new target must stay under the pointer for `dwellMs` before the
+ *   placeholder moves there, so passing over blocks doesn't shove the
+ *   layout around while the user is still travelling to their target;
+ * - showing or moving the placeholder reflows the sheet, which can put a
+ *   different target under a motionless pointer and flip the preview back
+ *   forever. `anchor` is where the last change happened, and a further
+ *   change needs the pointer to travel `switchDistance` from there.
  */
-const switchAnchors = new WeakMap<EditorView, { x: number; y: number }>();
+interface PointerTracker {
+	pointer: Point;
+	anchor?: Point;
+	pending?: { preview: DragPreview | null; timer: ReturnType<typeof setTimeout> };
+}
+
+const trackers = new WeakMap<EditorView, PointerTracker>();
+const dwellMs = 150;
 const switchDistance = 8;
+const flipAnimation = { id: 'rbb-drop-flip', duration: 180, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
 
 /** Palette insertion is allowed in either design tool, but never in Play. */
 function canInsertFromPalette(view: EditorView): boolean {
@@ -63,7 +79,7 @@ export function startPaletteDrag(view: EditorView, event: DragEvent, content: Ty
 
 export function endPaletteDrag(view: EditorView): void {
 	paletteDrags.delete(view);
-	if (!view.isDestroyed) updatePreview(view, null);
+	if (!view.isDestroyed) clearPreview(view);
 }
 
 function paletteBlock(view: EditorView, event: DragEvent): ProseMirrorNode | null {
@@ -230,25 +246,116 @@ function samePreview(a: DragPreview | null, b: DragPreview | null): boolean {
 	);
 }
 
-/** Apply a pointer-driven preview, ignoring reflow-induced flips. */
-function followPointer(view: EditorView, event: DragEvent, next: DragPreview | null): void {
-	const current = previewKey.getState(view.state) ?? null;
-	if (samePreview(current, next)) return;
-	const anchor = switchAnchors.get(view);
-	if (
-		current &&
-		anchor &&
-		Math.hypot(event.clientX - anchor.x, event.clientY - anchor.y) < switchDistance
-	)
-		return;
-	switchAnchors.set(view, { x: event.clientX, y: event.clientY });
-	updatePreview(view, next);
+function cancelPending(tracker: PointerTracker): void {
+	if (tracker.pending) clearTimeout(tracker.pending.timer);
+	tracker.pending = undefined;
 }
 
-function updatePreview(view: EditorView, next: DragPreview | null): void {
-	if (!next) switchAnchors.delete(view);
+/** Apply a pointer-driven preview once it settles, ignoring reflow flips. */
+function followPointer(view: EditorView, event: DragEvent, next: DragPreview | null): void {
+	const pointer = { x: event.clientX, y: event.clientY };
+	let tracker = trackers.get(view);
+	if (!tracker) trackers.set(view, (tracker = { pointer }));
+	tracker.pointer = pointer;
+
+	const current = previewKey.getState(view.state) ?? null;
+	const { anchor } = tracker;
+	if (
+		samePreview(current, next) ||
+		(current && anchor && Math.hypot(pointer.x - anchor.x, pointer.y - anchor.y) < switchDistance)
+	) {
+		cancelPending(tracker);
+		return;
+	}
+	if (tracker.pending && samePreview(tracker.pending.preview, next)) return;
+
+	cancelPending(tracker);
+	const settled = tracker;
+	settled.pending = {
+		preview: next,
+		timer: setTimeout(() => {
+			settled.pending = undefined;
+			if (view.isDestroyed) return;
+			settled.anchor = settled.pointer;
+			showPreview(view, next);
+		}, dwellMs)
+	};
+}
+
+/** Remove the preview immediately, dropping any pending change. */
+function clearPreview(view: EditorView): void {
+	const tracker = trackers.get(view);
+	if (tracker) cancelPending(tracker);
+	trackers.delete(view);
+	showPreview(view, null);
+}
+
+function prefersReducedMotion(): boolean {
+	return matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** The element whose block children the placeholder joins at `pos`. */
+function placeholderContainer(view: EditorView, pos: number): Element | null {
+	try {
+		const { node } = view.domAtPos(pos);
+		return node instanceof Element ? node : node.parentElement;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * FLIP the blocks that share a container with the old or new placeholder:
+ * record where they are now, and return a function that, once the preview
+ * has been redrawn, slides each from its old spot into its new one.
+ * Offsets are measured against the container, so a container that moves
+ * itself (animated by its own parent) doesn't double its children's motion.
+ * Starting points are visual positions, so an interrupted slide continues
+ * from wherever it was instead of jumping.
+ */
+function captureLayout(view: EditorView, next: DragPreview | null): (() => void) | null {
+	if (prefersReducedMotion()) return null;
+	const containers = new Set<Element>();
+	const old = view.dom.querySelector('.rbb-drop-placeholder')?.parentElement;
+	if (old) containers.add(old);
+	const target = next ? placeholderContainer(view, next.pos) : null;
+	if (target) containers.add(target);
+
+	const first = new Map<HTMLElement, { container: Element; x: number; y: number }>();
+	for (const container of containers) {
+		const origin = container.getBoundingClientRect();
+		for (const child of Array.from(container.children)) {
+			if (!(child instanceof HTMLElement) || !child.matches(blockSelector)) continue;
+			const rect = child.getBoundingClientRect();
+			first.set(child, { container, x: rect.left - origin.left, y: rect.top - origin.top });
+		}
+	}
+	if (first.size === 0) return null;
+
+	return () => {
+		for (const [element, { container, x, y }] of first) {
+			if (element.parentElement !== container) continue;
+			for (const running of element.getAnimations()) {
+				if (running.id === flipAnimation.id) running.cancel();
+			}
+			const origin = container.getBoundingClientRect();
+			const rect = element.getBoundingClientRect();
+			const dx = x - (rect.left - origin.left);
+			const dy = y - (rect.top - origin.top);
+			if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+			element.animate(
+				[{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+				flipAnimation
+			);
+		}
+	};
+}
+
+function showPreview(view: EditorView, next: DragPreview | null): void {
 	if (samePreview(previewKey.getState(view.state) ?? null, next)) return;
+	const animate = captureLayout(view, next);
 	view.dispatch(view.state.tr.setMeta(previewKey, next).setMeta('addToHistory', false));
+	animate?.();
 }
 
 function decorations(preview: DragPreview, viewState: EditorView['state']): DecorationSet {
@@ -370,7 +477,7 @@ export const BlockDragPreview = Extension.create({
 						},
 						dragleave(view, event) {
 							if (!view.dom.contains(event.relatedTarget as Node | null)) {
-								updatePreview(view, null);
+								clearPreview(view);
 							}
 							return false;
 						},

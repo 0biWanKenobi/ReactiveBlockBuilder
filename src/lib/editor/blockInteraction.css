@@ -86,6 +86,21 @@
 	pointer-events: none;
 }
 
+/* Neighbours slide aside via FLIP in blockDragPreview.ts; the placeholder
+   itself grows into the space they leave. */
+@media (prefers-reduced-motion: no-preference) {
+	.sheet-content .rbb-drop-placeholder {
+		animation: rbb-drop-placeholder-in 180ms cubic-bezier(0.2, 0, 0, 1);
+	}
+}
+
+@keyframes rbb-drop-placeholder-in {
+	from {
+		opacity: 0;
+		transform: scale(0.94);
+	}
+}
+
 .sheet-content .rbb-drag-origin {
 	opacity: 0.4;
 }
