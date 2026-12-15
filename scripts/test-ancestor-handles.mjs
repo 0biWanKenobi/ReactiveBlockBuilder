@@ -179,7 +179,7 @@ try {
 			((destination.y + destination.height / 2 - current.y - current.height / 2) * step) / 30;
 		await page.mouse.move(x, y);
 		const info = await page.evaluate(
-			({ x, y }) => {
+			({ _x, _y }) => {
 				const rail = document.querySelector('.rbb-block-drag-rail');
 				return { hidden: rail?.hidden, buttons: rail?.querySelectorAll('button').length };
 			},
