@@ -22,18 +22,7 @@
 	title={open ? 'Close form' : `New ${noun}`}
 	onclick={ontoggle}
 >
-	<svg
-		aria-hidden="true"
-		width="18"
-		height="18"
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		stroke-width="2.2"
-		stroke-linecap="round"
-	>
-		<path d="M12 5v14M5 12h14" />
-	</svg>
+	<svg inline-src="plus" />
 </button>
 
 <style>

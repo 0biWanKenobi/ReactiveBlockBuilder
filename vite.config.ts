@@ -1,7 +1,12 @@
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { inlineSvg } from '@svelte-put/inline-svg/preprocessor';
 import { defineConfig } from 'vite';
 import wasm from 'vite-plugin-wasm';
+import { icons } from './vite-plugins/icons.ts';
+
+// `<svg inline-src="name" />` is replaced at compile time with src/lib/icons/name.svg.
+const iconDir = 'src/lib/icons';
 
 export default defineConfig({
 	plugins: [
@@ -12,9 +17,13 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 
+			// Here rather than as a Vite plugin so svelte-package inlines icons into dist too.
+			preprocess: [inlineSvg({ directories: iconDir })],
+
 			// SPA build (ssr is off) deployed to Cloudflare Pages on version tags.
 			adapter: adapter({ fallback: 'index.html' })
 		}),
+		icons({ dir: iconDir, types: 'src/icons.d.ts' }),
 		wasm()
 	]
 });

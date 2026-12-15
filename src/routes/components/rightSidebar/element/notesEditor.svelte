@@ -103,20 +103,7 @@
 							title="Edit"
 							onclick={() => edit(note)}
 						>
-							<svg
-								aria-hidden="true"
-								width="16"
-								height="16"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-							>
-								<path d="M4 20h4L19 9l-4-4L4 16z" />
-								<path d="M13.5 6.5l4 4" />
-							</svg>
+							<svg inline-src="pencil" />
 						</button>
 						<DeleteButton label={`Remove ${note.title}`} onconfirm={() => remove(note.title)} />
 					</li>
@@ -150,23 +137,11 @@
 							title={maximized ? 'Restore note list' : 'Maximize editor'}
 							onclick={() => (maximized = !maximized)}
 						>
-							<svg
-								aria-hidden="true"
-								width="16"
-								height="16"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-							>
-								{#if maximized}
-									<path d="M10 4v6H4M14 20v-6h6M10 10L4 4M14 14l6 6" />
-								{:else}
-									<path d="M14 4h6v6M10 20H4v-6M20 4l-6 6M4 20l6-6" />
-								{/if}
-							</svg>
+							{#if maximized}
+								<svg inline-src="minimize" />
+							{:else}
+								<svg inline-src="maximize" />
+							{/if}
 						</button>
 					</div>
 				</div>

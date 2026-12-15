@@ -6,8 +6,6 @@
 	import type { RollOutcome, Sheet } from '#lib/formula/engine.ts';
 	import { canRoll, rollField } from '#lib/formula/fields.ts';
 	import type { Property } from './ElementBlock.svelte';
-	import CloseIcon from '#lib/icons/close.svelte';
-	import DiceIcon from '#lib/icons/dice.svelte';
 	import { resolveFormula } from '#lib/formula/resolver.ts';
 
 	type ElementPropertyProps = {
@@ -97,7 +95,7 @@
 				title="Collapse formula"
 				onclick={() => (expanded = false)}
 			>
-				<CloseIcon />
+				<svg inline-src="close" />
 			</button>
 		{:else if long}
 			<button
@@ -120,7 +118,7 @@
 			title={rolled ? 'Roll again' : 'Roll'}
 			onclick={roll}
 		>
-			<DiceIcon />
+			<svg inline-src="dice" />
 		</button>
 		{#if rolled}
 			<div
@@ -143,7 +141,7 @@
 					title="Clear rolls"
 					onclick={() => (rolls = [])}
 				>
-					<CloseIcon />
+					<svg inline-src="close" />
 				</button>
 			</div>
 		{/if}
@@ -166,16 +164,6 @@
 		min-height: 40px;
 		padding: 4px 4px 4px 12px;
 		box-sizing: border-box;
-
-		:global(.rbb-element-close-icon) {
-			display: block;
-			width: 14px;
-			height: 14px;
-			background-color: currentColor;
-			mask-repeat: no-repeat;
-			mask-position: center;
-			mask-size: contain;
-		}
 	}
 	.rbb-element-property:not(:has(.rbb-element-roll)) {
 		padding-right: 12px;
@@ -241,7 +229,6 @@
 		height: 28px;
 		padding: 0;
 	}
-	/* The SVG is imported as a URL and drawn as a mask, so it takes currentColor. */
 
 	.rbb-element-roll {
 		flex: none;

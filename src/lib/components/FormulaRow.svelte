@@ -23,20 +23,7 @@
 		title="Edit formula"
 		onclick={onedit}
 	>
-		<svg
-			aria-hidden="true"
-			width="16"
-			height="16"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-		>
-			<path d="M4 20h4L19 9l-4-4L4 16z" />
-			<path d="M13.5 6.5l4 4" />
-		</svg>
+		<svg inline-src="pencil" />
 	</button>
 	{#if ondelete}
 		<DeleteButton label={`Delete formula ${field}`} onconfirm={ondelete} />

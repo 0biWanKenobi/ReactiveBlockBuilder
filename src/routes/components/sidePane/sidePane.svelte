@@ -36,12 +36,7 @@
 >
 	<div class="pane-wrapper">
 		<div class="pane-toolbar">
-			<svg class="pane-tab-shape" viewBox="0 0 88 56" fill="none" aria-hidden="true">
-				<!-- Offset the button's rounded corner to the stroke centerline:
-					 radius = 17px, center = (49.5, 38.5). The 45-degree midpoint
-					 lies on the button's corner diagonal, x + y = 88. -->
-				<path d="M0 .5H87.5V55.5H49.5A17 17 0 0 1 32.5 38.5V21.5C32.5 .5 16.25 .5 0 .5Z" />
-			</svg>
+			<svg inline-src="pane-tab" class="pane-tab-shape" />
 			<button
 				type="button"
 				class="pane-toggle"
@@ -54,18 +49,7 @@
 					outsideDismissed = false;
 				}}
 			>
-				<svg
-					width="18"
-					height="18"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					aria-hidden="true"
-				>
-					<path d="M4 6h16M4 12h16M4 18h16" />
-				</svg>
+				<svg inline-src="menu" />
 			</button>
 		</div>
 		<div {id} class="pane-content" inert={collapsed || mode === 'play'}>

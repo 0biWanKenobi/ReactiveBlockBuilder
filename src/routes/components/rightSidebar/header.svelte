@@ -1,7 +1,5 @@
 <script lang="ts">
 	import type { SelectedBlock } from './types';
-	import paletteIcon from '#lib/icons/palette.svg';
-	import trashIcon from '#lib/icons/trash.svg';
 	import type { SheetNodeType } from '#lib';
 
 	export type HeaderProps = {
@@ -24,8 +22,7 @@
 				title="Edit Style"
 				onclick={() => onEditThemeCSS(selected.type)}
 			>
-				<span class="action-icon" style:mask-image={`url("${paletteIcon}")`} aria-hidden="true"
-				></span>
+				<svg inline-src="palette" />
 			</button>
 		{/if}
 		{#if selected.customParent === undefined}
@@ -36,8 +33,7 @@
 				title={deleteLabel}
 				onclick={removeSelected}
 			>
-				<span class="action-icon" style:mask-image={`url("${trashIcon}")`} aria-hidden="true"
-				></span>
+				<svg inline-src="trash" />
 			</button>
 		{/if}
 	</div>

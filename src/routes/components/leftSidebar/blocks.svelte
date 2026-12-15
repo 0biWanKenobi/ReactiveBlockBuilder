@@ -1,5 +1,4 @@
 <script lang="ts">
-	import helpIcon from '#lib/icons/help.svg';
 	import { popoverTrigger } from '#lib/attachments/popoverTrigger.ts';
 	import Dropdown from '#lib/components/Dropdown.svelte';
 	import PopoverMenu from '#lib/components/popover/PopoverMenu.svelte';
@@ -83,16 +82,17 @@
 </PopoverMenu>
 
 {#snippet HelpIcon(className: string, trigger: HTMLElement)}
-	<div
-		class={['action-icon', className]}
+	<span
+		class={['help', className]}
 		tabindex="0"
-		style:mask-image={`url("${helpIcon}")`}
 		role="link"
 		aria-label="Help"
 		onclick={(event) => event.preventDefault()}
 		onkeydown={(event) => event.key === 'Enter' && event.preventDefault()}
 		{@attach popoverTrigger(() => trigger)}
-	></div>
+	>
+		<svg inline-src="help" />
+	</span>
 {/snippet}
 
 <style>
@@ -160,8 +160,8 @@
 		font-variant-numeric: tabular-nums;
 	}
 
-	.action-icon {
-		display: inline-block;
+	.help {
+		display: inline-flex;
 		cursor: pointer;
 		&.stock-help {
 			anchor-name: --block-palette-help;

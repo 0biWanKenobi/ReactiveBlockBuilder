@@ -111,9 +111,7 @@
 		onkeydown={keydown}
 	>
 		<span class="value">{selectedLabel}</span>
-		<svg class="arrow" aria-hidden="true" viewBox="0 0 16 16">
-			<path d="m4 6 4 4 4-4" />
-		</svg>
+		<svg inline-src="chevron-down" class="arrow" />
 	</button>
 	<div
 		bind:this={menu}
@@ -179,11 +177,7 @@
 		width: 14px;
 		height: 14px;
 		flex-shrink: 0;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.5;
-		stroke-linecap: round;
-		stroke-linejoin: round;
+		stroke-width: 2.25; /* 1.5px at 16px, in the icon's 24-unit viewBox */
 	}
 	.trigger:focus-visible,
 	.trigger[aria-expanded='true'] {

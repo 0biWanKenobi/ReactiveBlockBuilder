@@ -1,0 +1,11 @@
+<svg
+	xmlns="http://www.w3.org/2000/svg"
+	aria-hidden="true"
+	viewBox="0 0 88 56"
+	fill="none"
+>
+	<!-- Offset the button's rounded corner to the stroke centerline:
+	     radius = 17px, center = (49.5, 38.5). The 45-degree midpoint
+	     lies on the button's corner diagonal, x + y = 88. -->
+	<path d="M0 .5H87.5V55.5H49.5A17 17 0 0 1 32.5 38.5V21.5C32.5 .5 16.25 .5 0 .5Z" />
+</svg>

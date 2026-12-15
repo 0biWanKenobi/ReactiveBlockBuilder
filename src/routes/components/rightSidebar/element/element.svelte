@@ -22,18 +22,8 @@
 <div class="panel-heading">Play mode content</div>
 
 <div class="open-buttons">
-	{@render openButton(
-		'Properties',
-		properties.length,
-		'M4 6h16M4 12h16M4 18h10',
-		() => (propertiesOpen = true)
-	)}
-	{@render openButton(
-		'Notes',
-		notes.length,
-		'M6 3h9l4 4v14H6zM9 11h7M9 15h7',
-		() => (notesOpen = true)
-	)}
+	{@render openButton('Properties', properties.length, 'list', () => (propertiesOpen = true))}
+	{@render openButton('Notes', notes.length, 'note', () => (notesOpen = true))}
 </div>
 
 <PropertiesEditor
@@ -45,36 +35,17 @@
 <NotesEditor bind:open={notesOpen} {notes} onchange={onNotesChange} />
 
 <!-- Opens an editor modal; the counter tells how many entries it holds. -->
-{#snippet openButton(name: string, count: number, icon: string, onclick: () => void)}
+{#snippet openButton(name: string, count: number, icon: 'list' | 'note', onclick: () => void)}
 	<button type="button" class="open" {onclick}>
-		<svg
-			aria-hidden="true"
-			width="16"
-			height="16"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-		>
-			<path d={icon} />
-		</svg>
+		<!-- inline-src must be a literal, so each icon gets its own branch. -->
+		{#if icon === 'list'}
+			<svg inline-src="list" />
+		{:else}
+			<svg inline-src="note" />
+		{/if}
 		<span class="name">{name}</span>
 		<span class="count" aria-label={`${count} ${name.toLowerCase()}`}>{count}</span>
-		<svg
-			aria-hidden="true"
-			width="16"
-			height="16"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-		>
-			<path d="M9 6l6 6-6 6" />
-		</svg>
+		<svg inline-src="chevron-right" />
 	</button>
 {/snippet}
 
