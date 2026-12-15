@@ -103,7 +103,7 @@ export function blockBoundary(
 	element: Element
 ): { from: number; to: number } | null {
 	const parent = element.parentNode;
-	if (!parent || !view.dom.contains(element)) return null;
+	if (!parent) return null;
 
 	const index = Array.prototype.indexOf.call(parent.childNodes, element);
 

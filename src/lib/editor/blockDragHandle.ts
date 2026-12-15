@@ -159,6 +159,11 @@ function createHandles(view: EditorView) {
 
 	function select(target: HandleTarget | null): NodeSelection | null {
 		if (!target) return null;
+		// update() rebuilds targets on document changes, except while pressed or
+		// dragging, when only the user's own drag can act. If async or external
+		// transactions (timers, loads, collaboration) can ever change the document,
+		// check view.dom.contains(target.element) here: a stale element could map
+		// to a wrong position.
 		const boundary = blockBoundary(view, target.element);
 		if (!boundary) return null;
 		const selection = NodeSelection.create(view.state.doc, boundary.from);
