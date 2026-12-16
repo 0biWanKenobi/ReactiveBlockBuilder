@@ -8,15 +8,15 @@ export async function testTextSpans(page) {
 		// Serialization and rendering use stock spans.
 		const html = await canvas.evaluate((element) => {
 			element.editor.commands.setContent(
-				'<section data-sheet-container class="span-test-row">' +
-					'<span data-sheet-text class="stat-label">VALUE</span>' +
+				'<section data-sheet-block="container" class="span-test-row">' +
+					'<span data-sheet-block="textBlock" class="stat-label">VALUE</span>' +
 					'<cs-formula class="stat-number" field="STR"></cs-formula>' +
 					'</section>'
 			);
 			return element.editor.getHTML();
 		});
-		assert.match(html, /<span[^>]+data-sheet-text/);
-		assert.equal(await canvas.locator('p[data-sheet-text]').count(), 0);
+		assert.match(html, /<span[^>]+data-sheet-block="textBlock"/);
+		assert.equal(await canvas.locator('p[data-sheet-block]').count(), 0);
 
 		// The row's layout comes from public sheet selectors in Theme CSS.
 		await page
@@ -56,7 +56,7 @@ export async function testTextSpans(page) {
 		const layouts = await page.evaluate(() => {
 			return ['.main-pane', '.rbb-definition-preview'].map((selector) => {
 				const row = document.querySelector(selector + ' .span-test-row');
-				const label = row.querySelector('[data-sheet-text]');
+				const label = row.querySelector('[data-sheet-block="textBlock"]');
 				const value = row.querySelector('[data-sheet-block="formula"]');
 				const rowRect = row.getBoundingClientRect();
 				const styles = getComputedStyle(label);
@@ -81,7 +81,7 @@ export async function testTextSpans(page) {
 			const css = theme.textContent;
 			try {
 				theme.textContent = '';
-				const label = element.querySelector('[data-sheet-text]');
+				const label = element.querySelector('[data-sheet-block="textBlock"]');
 				return { display: getComputedStyle(label).display, margin: getComputedStyle(label).margin };
 			} finally {
 				theme.textContent = css;

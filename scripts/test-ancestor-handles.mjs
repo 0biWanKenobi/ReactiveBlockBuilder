@@ -28,11 +28,11 @@ try {
 
 	// Drag a stock palette block into an editable canvas. The drag should
 	// create a new block (without enabling movement of existing nodes).
-	const originalTextCount = await canvas.locator('[data-sheet-text]').count();
+	const originalTextCount = await canvas.locator('[data-sheet-block="textBlock"]').count();
 	const paletteText = page.locator('.palette button').filter({ hasText: 'Text' }).first();
 	await paletteText.dragTo(canvas, { targetPosition: { x: 8, y: 8 } });
 	assert.equal(
-		await canvas.locator('[data-sheet-text]').count(),
+		await canvas.locator('[data-sheet-block="textBlock"]').count(),
 		originalTextCount + 1,
 		'Palette drag must insert a block while Edit is selected'
 	);
@@ -42,7 +42,10 @@ try {
 	// when dropping the same stock block at the same canvas coordinates.
 	const editInserted = 'Edit this text';
 	assert.equal(
-		await canvas.locator('[data-sheet-text]').filter({ hasText: editInserted }).count(),
+		await canvas
+			.locator('[data-sheet-block="textBlock"]')
+			.filter({ hasText: editInserted })
+			.count(),
 		1
 	);
 
@@ -103,15 +106,18 @@ try {
 	assert.equal(await palette.getAttribute('draggable'), 'true');
 	assert.equal(await title.getAttribute('draggable'), 'true');
 
-	const beforeDragPalette = await canvas.locator('[data-sheet-text]').count();
+	const beforeDragPalette = await canvas.locator('[data-sheet-block="textBlock"]').count();
 	await paletteText.dragTo(canvas, { targetPosition: { x: 8, y: 8 } });
 	assert.equal(
-		await canvas.locator('[data-sheet-text]').count(),
+		await canvas.locator('[data-sheet-block="textBlock"]').count(),
 		beforeDragPalette + 1,
 		'Palette drag must insert in Drag mode as well'
 	);
 	assert.equal(
-		await canvas.locator('[data-sheet-text]').filter({ hasText: editInserted }).count(),
+		await canvas
+			.locator('[data-sheet-block="textBlock"]')
+			.filter({ hasText: editInserted })
+			.count(),
 		2,
 		'Palette insertion has identical content in both modes'
 	);
