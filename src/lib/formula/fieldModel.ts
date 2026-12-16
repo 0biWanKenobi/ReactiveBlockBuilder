@@ -73,6 +73,20 @@ export function formatValue(field: Field | undefined, value: number | boolean): 
 	return String(value);
 }
 
+/**
+ * What is wrong with saving a formula as `name` (a rename when `original` is set),
+ * or '' when the name is free. An empty name is not a problem yet: Save stays disabled.
+ */
+export function nameProblem(sheet: Sheet, name: string, original: string | null): string {
+	if (!name) return '';
+	const invalid = validateId(name);
+	if (invalid) return invalid;
+	if (name !== original && Object.hasOwn(sheet, name)) {
+		return `A formula named ${name} already exists.`;
+	}
+	return '';
+}
+
 /** Formulas whose expression references `id` as `{id}`. */
 export function referencingFormulas(sheet: Sheet, id: string): string[] {
 	const reference = `{${id}}`;

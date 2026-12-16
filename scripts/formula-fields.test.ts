@@ -4,6 +4,7 @@ import {
 	baseDieUsers,
 	effectiveRoll,
 	formatValue,
+	nameProblem,
 	parseField,
 	parseSheet,
 	referencingFormulas,
@@ -87,4 +88,14 @@ test('withoutBaseDie reverts a bonus roll to the default', () => {
 	const field = withoutBaseDie(sheet().SAVE);
 	expect(field).toEqual({ id: 'SAVE', formula: '{STR_MOD} + {PROF}' });
 	expect(effectiveRoll(field, false)).toBe('none');
+});
+
+test('nameProblem accepts free names and the original, rejects bad or taken ones', () => {
+	const current = sheet();
+	expect(nameProblem(current, '', null)).toBe('');
+	expect(nameProblem(current, 'NEW_ID', null)).toBe('');
+	expect(nameProblem(current, 'STR', 'STR')).toBe('');
+	expect(nameProblem(current, '1ST', null)).toContain('letters, digits');
+	expect(nameProblem(current, 'PROF', null)).toBe('A formula named PROF already exists.');
+	expect(nameProblem(current, 'PROF', 'STR')).toBe('A formula named PROF already exists.');
 });

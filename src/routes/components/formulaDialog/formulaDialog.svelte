@@ -5,21 +5,20 @@
 	import Dialog from '#lib/components/Dialog.svelte';
 	import Dropdown from '#lib/components/Dropdown.svelte';
 	import { getEditor, sheet } from '#lib/editor/editor.svelte';
-	import { countFieldRefs, renameFieldRefs } from '#lib/editor/fieldRefs';
+	import { renameFieldRefs } from '#lib/editor/fieldRefs';
 	import type { Field, FormulaRoll, FormulaView } from '#lib/formula/engine';
 	import {
 		DEFAULT_DOT,
 		baseDieCandidates,
-		baseDieUsers,
 		draftRollable,
 		effectiveRoll,
 		formulaProblem,
 		graphemes,
 		isRollable,
-		referencingFormulas,
+		nameProblem,
 		renameField
 	} from '#lib/formula/fields';
-	import { validateId } from '#lib/formula/id';
+	import NameInput from './nameInput.svelte';
 
 	type FormulaDialogProps = {
 		open: boolean;
@@ -52,32 +51,7 @@
 
 	const duration = $derived(prefersReducedMotion.current ? 0 : 200);
 
-	const nameError = $derived.by(() => {
-		if (!name) return '';
-		if (validateId(name)) return validateId(name);
-		if (name !== original && Object.hasOwn(sheet, name)) {
-			return `A formula named ${name} already exists.`;
-		}
-		return '';
-	});
-
-	/** What a rename would also update, so the user sees it before saving. */
-	const renameNote = $derived.by(() => {
-		if (!original || !name || name === original || nameError) return '';
-		const plural = (count: number, one: string, many: string) =>
-			`${count} ${count === 1 ? one : many}`;
-		const touched = [
-			[referencingFormulas(sheet, original).length, 'formula', 'formulas'],
-			[countFieldRefs(editor.state.doc, original), 'block reference', 'block references'],
-			[baseDieUsers(sheet, original).length, 'base-die link', 'base-die links']
-		] as const;
-		const parts = touched
-			.filter(([count]) => count > 0)
-			.map(([count, one, many]) => plural(count, one, many));
-		return parts.length
-			? `Saving renames ${original} → ${name} and updates ${parts.join(', ')}.`
-			: `Saving renames ${original} → ${name}. Nothing else uses it.`;
-	});
+	const nameError = $derived(nameProblem(sheet, name, original));
 
 	/** Formulas with dice roll "as is" or as a bonus; the others as a bonus or not at all. */
 	const rollable = $derived(draftRollable(sheet, formula));
@@ -147,19 +121,7 @@
 
 	<div class="editor">
 		<div class="field">
-			<input
-				aria-label="Formula id"
-				placeholder="FORMULA_NAME.."
-				spellcheck="false"
-				class="mono"
-				aria-invalid={!!nameError}
-				bind:value={() => name, (value) => (name = value.toUpperCase().replace(/\s+/g, '_'))}
-			/>
-			{#if nameError}
-				<p class="message error" role="status">{nameError}</p>
-			{:else if renameNote}
-				<p class="message" role="status">{renameNote}</p>
-			{/if}
+			<NameInput doc={editor.state.doc} {sheet} {original} bind:name />
 		</div>
 
 		<div class="field">
@@ -293,9 +255,6 @@
 			'Cascadia Code',
 			Consolas,
 			monospace;
-	}
-	input[aria-invalid='true'] {
-		border-color: var(--ui-danger-border);
 	}
 	/* The formula and its ✔ read as one control; the ring wraps both. */
 	.formula {
