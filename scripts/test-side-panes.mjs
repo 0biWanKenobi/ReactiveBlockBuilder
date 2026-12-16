@@ -16,6 +16,11 @@ export async function testSidePanes(runnerPage) {
 		const main = page.locator('.main-pane');
 		const canvas = page.locator('.sheet-frame');
 		const compact = width <= 1000;
+		assert.equal(
+			await page.locator('#inspector-pane aside').isVisible(),
+			!compact,
+			'The inspector starts open as a column and closed as a drawer'
+		);
 		async function openInspector() {
 			await page.locator('.sheet-title').first().click({ button: 'right' });
 			const menu = page.getByRole('menu', { name: 'Block actions' });
@@ -192,4 +197,13 @@ export async function testSidePanes(runnerPage) {
 		console.log(`Independent pane collapse, restoration, and Play mode passed at ${width}px`);
 		await page.close();
 	}
+
+	// Shrinking a wide window into the drawer layout closes the open inspector.
+	const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 700 } });
+	await page.goto('/', { waitUntil: 'networkidle' });
+	const inspector = page.locator('#inspector-pane aside');
+	assert.equal(await inspector.isVisible(), true);
+	await page.setViewportSize({ width: 900, height: 700 });
+	await inspector.waitFor({ state: 'hidden' });
+	await page.close();
 }

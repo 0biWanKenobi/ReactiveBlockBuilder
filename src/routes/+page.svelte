@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import '../styles/shared.css';
 	import CustomBlockEditorModal from '../lib/custom-blocks/CustomBlockEditorModal.svelte';
 	import {
@@ -28,8 +29,14 @@
 	const viewState = new ViewState();
 	setViewState(viewState);
 	let leftCollapsed = $state(false);
-	let rightCollapsed = $state(false);
+	/* At this width the inspector becomes a bottom drawer (see sidePane.svelte); it starts
+	   closed there and closes on entering it, so it never covers the sheet unasked. */
+	const compact = new MediaQuery('max-width: 1000px');
+	let rightCollapsed = $state(compact.current);
 	let rightDismissed = $state(false);
+	$effect(() => {
+		if (compact.current) rightCollapsed = true;
+	});
 	let editedBlock = $state<CustomBlockDefinition | null>(null);
 	let editedCSS = $state<string | null>(null);
 	let editedNeedsSync = $state(false);
