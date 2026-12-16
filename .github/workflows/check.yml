@@ -34,35 +34,5 @@ jobs:
       - name: Install browser test dependencies
         run: |
           bun x playwright install --with-deps chromium
-      - name: Browser test nested drag handles
-        run: |
-          bun run dev --host 127.0.0.1 --port 5189 --strictPort > /tmp/rbb-browser.log 2>&1 &
-          server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          for attempt in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:5189/ > /dev/null; then break; fi
-            sleep 1
-          done
-
-          if ! curl --fail --silent http://127.0.0.1:5189/ > /dev/null; then
-            echo "::error::Browser test server failed to start"
-            cat /tmp/rbb-browser.log
-            exit 1
-          fi
-
-          for test in \
-            scripts/test-play-mode.mjs \
-            scripts/test-custom-blocks.mjs \
-            scripts/test-ancestor-handles.mjs
-          do
-            echo "::group::Browser test: $test"
-
-            if ! node "$test"; then
-              echo "::endgroup::"
-              echo "::error::Browser test failed: $test"
-              cat /tmp/rbb-browser.log
-              exit 1
-            fi
-
-            echo "::endgroup::"
-          done
+      - name: Browser scenarios
+        run: bun run test:browser

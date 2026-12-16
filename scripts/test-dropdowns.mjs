@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 export async function testDropdowns(page) {
-	await page.goto('http://localhost:5173/', { waitUntil: 'domcontentloaded' });
+	await page.goto('/', { waitUntil: 'domcontentloaded' });
 	// The theme selector lives in the Style drawer, which a page load closes; the
 	// save-behaviour selector in the Blocks tab, which may not be the remembered tab.
 	await page.getByRole('button', { name: '🖌️ Style', exact: true }).click();

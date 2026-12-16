@@ -1,4 +1,3 @@
-/** Run through the embedded browser MCP on port 7345, with the app on 5173. */
 export async function testFormulaDialog(page) {
 	const check = (condition, message) => {
 		if (!condition) throw new Error(message);

@@ -1,4 +1,3 @@
-/** Run through the embedded browser MCP on port 7345, with the app on 5173. */
 export async function testSourcePanels(page) {
 	const check = (condition, message) => {
 		if (!condition) throw new Error(message);
@@ -23,7 +22,7 @@ export async function testSourcePanels(page) {
 		await panel.locator('.cm-content').waitFor();
 	};
 
-	await page.goto('http://localhost:5173/');
+	await page.goto('/');
 	await page.getByRole('button', { name: '{ } Definition', exact: true }).click();
 	check((await panel.locator('.cm-content').count()) === 0, 'Null selection starts empty');
 	await page.getByRole('menuitem', { name: 'Sheet', exact: true }).click();

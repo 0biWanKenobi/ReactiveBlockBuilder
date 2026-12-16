@@ -1,16 +1,6 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
-import { testContainerContextMenu } from './test-container-context-menu.mjs';
-import { testTextSpans } from './test-text-spans.mjs';
 
-const browser = await chromium.launch({ headless: true });
-try {
-	const context = await browser.newContext({
-		viewport: { width: 1440, height: 900 },
-		permissions: ['clipboard-read', 'clipboard-write']
-	});
-	const page = await context.newPage();
-	await page.goto('http://127.0.0.1:5189/', { waitUntil: 'networkidle' });
+export async function testCustomBlocks(page) {
 	const selectDefinition = async (kind) => {
 		await page
 			.getByRole('group', { name: 'Tabs', exact: true })
@@ -32,9 +22,6 @@ try {
 	const openFormulas = () => selectDefinition('Formulas');
 	const closeSources = () =>
 		page.locator('.slide-up').getByRole('button', { name: 'Close', exact: true }).click();
-
-	await testTextSpans(page);
-	await testContainerContextMenu(page);
 
 	const header = page.locator('.sheet-content .sheet-header').first();
 	await header.click({ button: 'right' });
@@ -463,6 +450,4 @@ try {
 		.getByRole('button', { name: 'Close editor' })
 		.click();
 	console.log('Nested definition editing, preserved instance values and navigation passed');
-} finally {
-	await browser.close();
 }

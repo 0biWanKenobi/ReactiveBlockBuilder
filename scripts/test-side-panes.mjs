@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
 
-const browser = await chromium.launch({ headless: true });
-try {
+export async function testSidePanes(runnerPage) {
+	// Each width gets its own page and storage, on the server the runner started.
+	const browser = runnerPage.context().browser();
+	const baseURL = new URL(runnerPage.url()).origin;
 	for (const width of [1440, 1001, 1000, 900, 621, 620, 600]) {
-		const page = await browser.newPage({ viewport: { width, height: 700 } });
+		const page = await browser.newPage({ baseURL, viewport: { width, height: 700 } });
 		const errors = [];
 		page.on('pageerror', (error) => errors.push(error.message));
-		await page.goto('http://127.0.0.1:5189/', { waitUntil: 'networkidle' });
+		await page.goto('/', { waitUntil: 'networkidle' });
 		await page.locator('.sheet-title').first().waitFor({ state: 'visible' });
 
 		const left = page.locator('.side-pane').first();
@@ -191,6 +192,4 @@ try {
 		console.log(`Independent pane collapse, restoration, and Play mode passed at ${width}px`);
 		await page.close();
 	}
-} finally {
-	await browser.close();
 }

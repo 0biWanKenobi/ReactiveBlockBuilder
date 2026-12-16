@@ -1,12 +1,9 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
 
-const browser = await chromium.launch({ headless: true });
-try {
-	const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+export async function testPlayMode(page) {
 	const errors = [];
 	page.on('pageerror', (error) => errors.push(error.message));
-	await page.goto('http://127.0.0.1:5189/', { waitUntil: 'networkidle' });
+	await page.goto('/', { waitUntil: 'networkidle' });
 
 	const workspace = page.locator('.workspace');
 	const header = page.locator('.topbar');
@@ -78,6 +75,4 @@ try {
 	assert(Math.abs((await canvas.boundingBox()).width - designWidth) < 2);
 	assert.deepEqual(errors, []);
 	console.log('Play-mode transition, canvas expansion, and restoration passed');
-} finally {
-	await browser.close();
 }

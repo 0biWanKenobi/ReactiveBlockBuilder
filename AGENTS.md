@@ -1,4 +1,4 @@
-- if a behavior test is needed, use the embedded browser and the available browser MCP on port 7345. Check if app already running on localhost:5173
+- automated behavior tests run headless (see Tests below); use the embedded browser and the browser MCP on port 7345 only to look at the app by hand. Check if app already running on localhost:5173
 - code changes must pass existing tests (see Tests below)
 - use bun, not npm
 - Breaking changes target the current design only. Do not maintain backward compatibility or add migrations, legacy fallbacks, or compatibility shims.
@@ -10,9 +10,11 @@
 Tests live in `scripts/`, not next to the source.
 
 - Unit tests: `scripts/*.test.ts`, written with `bun:test`. Run `bun test scripts`.
-- Browser scenarios: `scripts/test-*.mjs`. Each exports a function taking a
-  Playwright `page`; run them through the browser MCP on port 7345 against
-  the app on localhost:5173.
+- Browser scenarios: `scripts/test-*.mjs`. Each exports `test*(page)`. Run
+  `bun run test:browser` (all) or `bun run test:browser <filter>`: headless
+  Chromium at 1440x900, a fresh context per scenario, and its own Vite on
+  port 5189. Set `BASE_URL` to use an app that is already running.
+  Navigate with relative URLs (`page.goto('/')`), never a fixed host.
 - Type and Svelte checks: `bun run check`. Formatting and lint: `bun run lint`.
 
 ## Agent skills

@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
 
-const browser = await chromium.launch({ headless: true });
-try {
-	const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-	const response = await page.goto('http://127.0.0.1:5189/', { waitUntil: 'networkidle' });
+export async function testAncestorHandles(page) {
+	const response = await page.goto('/', { waitUntil: 'networkidle' });
 	assert.equal(response?.status(), 200);
 	assert.equal(await page.locator('.sheet-content .tiptap').count(), 1);
 	await page
@@ -320,6 +317,4 @@ try {
 	]);
 	console.log('Nested sheet-root downward/upward hover sequence passed');
 	console.log('Ancestor handles: visible, labeled, highlighted, selectable, and layout-neutral');
-} finally {
-	await browser.close();
 }
