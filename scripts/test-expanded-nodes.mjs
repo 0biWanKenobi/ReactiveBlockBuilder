@@ -1,4 +1,3 @@
-/** Run through the embedded browser MCP on port 7345, with the app on 5173. */
 export async function testExpandedNodes(page) {
 	const check = (condition, message) => {
 		if (!condition) throw new Error(message);
@@ -13,8 +12,18 @@ export async function testExpandedNodes(page) {
 		attrs: { nodeId, class: className },
 		content: [{ type: 'text', text: value }]
 	});
-	const getCode = (source) =>
-		source.evaluate(async (element) => {
+	// The definition editor shows its CSS first; its JSON lives under the Structure tab.
+	const showStructure = async (source) => {
+		if (await source.count()) return;
+		await page
+			.getByRole('dialog', { name: 'Custom block definition editor' })
+			.last()
+			.getByRole('button', { name: 'Structure', exact: true })
+			.evaluate((el) => el.click());
+	};
+	const getCode = async (source) => {
+		await showStructure(source);
+		return source.evaluate(async (element) => {
 			const url = performance
 				.getEntriesByType('resource')
 				.map((e) => e.name)
@@ -22,9 +31,11 @@ export async function testExpandedNodes(page) {
 			const { EditorView } = await import(url);
 			return EditorView.findFromDOM(element).state.doc.toString();
 		});
+	};
 
-	const setCode = async (source, value) =>
-		source.evaluate(
+	const setCode = async (source, value) => {
+		await showStructure(source);
+		return source.evaluate(
 			async (element, text) => {
 				const url = performance
 					.getEntriesByType('resource')
@@ -36,20 +47,22 @@ export async function testExpandedNodes(page) {
 			},
 			typeof value === 'string' ? value : JSON.stringify(value)
 		);
+	};
+	// From preview asks before it replaces an edited JSON draft.
+	const fromPreview = async (modal) => {
+		await modal
+			.getByRole('button', { name: 'From preview', exact: true })
+			.evaluate((el) => el.click());
+		const replace = page.getByRole('button', { name: 'Replace JSON draft', exact: true });
+		if (await replace.count()) await replace.evaluate((el) => el.click());
+	};
 	const editDefinition = async (name, transform) => {
 		await page
 			.getByRole('button', { name: 'Edit ' + name, exact: true })
 			.evaluate((el) => el.click());
 		const modal = page.getByRole('dialog', { name: 'Custom block definition editor' });
 		const source = modal.getByRole('textbox', { name: 'Custom block structure JSON', exact: true });
-		const structure = await source.evaluate(async (element) => {
-			const url = performance
-				.getEntriesByType('resource')
-				.map((e) => e.name)
-				.find((n) => n.includes('/codemirror.js'));
-			const { EditorView } = await import(url);
-			return JSON.parse(EditorView.findFromDOM(element).state.doc.toString());
-		});
+		const structure = JSON.parse(await getCode(source));
 		await setCode(source, transform(structure));
 		await modal
 			.getByRole('button', { name: 'Apply JSON', exact: true })
@@ -124,9 +137,7 @@ export async function testExpandedNodes(page) {
 			(await modal.getByRole('alert').innerText()).includes('Unapplied JSON changes'),
 			'Definition save rejects unapplied JSON'
 		);
-		await modal
-			.getByRole('button', { name: 'From preview', exact: true })
-			.evaluate((el) => el.click());
+		await fromPreview(modal);
 		await modal
 			.getByRole('button', { name: 'Reset values to defaults', exact: true })
 			.evaluate((el) => el.click());
@@ -137,7 +148,7 @@ export async function testExpandedNodes(page) {
 		await modal
 			.getByRole('button', { name: 'Save definition', exact: true })
 			.evaluate((el) => el.click());
-		const confirmation = page.getByRole('dialog', { name: 'Saved custom block' });
+		const confirmation = page.getByRole('dialog', { name: 'Custom block saved' });
 		await confirmation
 			.getByRole('button', { name: 'Replace original', exact: true })
 			.evaluate((el) => el.click());
@@ -451,6 +462,8 @@ export async function testExpandedNodes(page) {
 				html.includes('data-custom-node="true"'),
 			'HTML serialization includes expanded contents and flags'
 		);
+		await page.getByRole('button', { name: '{ } Definition', exact: true }).click();
+		await page.getByRole('menuitem', { name: 'Sheet', exact: true }).click();
 		await page.locator('#sync-sheet-json').evaluate((el) => el.click());
 
 		// The actual editor label is the authoritative source, independent of layout.
@@ -568,9 +581,7 @@ export async function testExpandedNodes(page) {
 			(await modal.getByRole('alert').innerText()).includes('Circular custom block reference'),
 			'Definition JSON rejects cycles before reconciliation'
 		);
-		await modal
-			.getByRole('button', { name: 'From preview', exact: true })
-			.evaluate((el) => el.click());
+		await fromPreview(modal);
 
 		await modal.getByLabel('Custom block name').fill('Expanded Child Renamed');
 		await modal
@@ -649,7 +660,7 @@ export async function testExpandedNodes(page) {
 			.getByRole('button', { name: 'Save definition', exact: true })
 			.evaluate((el) => el.click());
 		await page
-			.getByRole('dialog', { name: 'Saved custom block' })
+			.getByRole('dialog', { name: 'Custom block saved' })
 			.getByRole('button', { name: 'Replace original', exact: true })
 			.evaluate((el) => el.click());
 		const shiftedDoc = await read();

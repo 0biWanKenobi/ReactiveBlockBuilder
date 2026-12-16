@@ -1,4 +1,3 @@
-/** Run through the embedded browser MCP on port 7345, with the app on 5173. */
 export async function testFormulaLabel(page) {
 	const check = (condition, message) => {
 		if (!condition) throw new Error(message);
@@ -19,6 +18,10 @@ export async function testFormulaLabel(page) {
 			}
 			return view.state.doc.toString();
 		}, value);
+	// The source drawer starts closed: open the Sheet definition first.
+	await page.getByRole('button', { name: '{ } Definition', exact: true }).click();
+	await page.getByRole('menuitem', { name: 'Sheet', exact: true }).click();
+	await source.waitFor();
 	const originalSource = await code();
 	const attrs = () => canvas.evaluate((element) => element.editor.state.doc.firstChild.attrs);
 	const formula = canvas.locator('.rbb-formula');
@@ -57,7 +60,8 @@ export async function testFormulaLabel(page) {
 			(await toggle.getAttribute('aria-pressed')) === 'true',
 			'Eye toggle reports the label as shown'
 		);
-		await toggle.click();
+		// The Definition drawer covers the inspector; click the toggle directly.
+		await toggle.evaluate((element) => element.click());
 		check((await attrs()).showLabel === false, 'Sidepane stores showLabel: false');
 		check((await formula.innerText()).trim() === '16', 'Sidepane hides label without boolean text');
 		check(await label.isDisabled(), 'Hidden label input is disabled');
@@ -65,7 +69,7 @@ export async function testFormulaLabel(page) {
 			(await page.getByRole('status').filter({ hasText: 'Label hidden' }).count()) === 1,
 			'Hiding the label announces the choice'
 		);
-		await toggle.click();
+		await toggle.evaluate((element) => element.click());
 		check(!(await label.isDisabled()), 'Shown label input is enabled again');
 		check((await attrs()).showLabel === true, 'Sidepane stores showLabel: true');
 		check((await formula.innerText()).replace(/\s/g, '') === 'Might:16', 'Sidepane shows label');

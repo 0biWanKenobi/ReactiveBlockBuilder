@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 
-/** Run against a fresh page/context in the embedded browser. */
 export async function testStockThemes(page) {
 	const errors = [];
 	page.on('pageerror', (error) => errors.push(error.message));
-	await page.goto('http://localhost:5173/', { waitUntil: 'domcontentloaded' });
+	await page.goto('/', { waitUntil: 'domcontentloaded' });
 	const canvas = page.locator('.main-pane .sheet-document');
-	const panel = page.locator('.source-panel').nth(1);
+	const panel = page.locator('.source-panel');
 	const target = page.getByRole('combobox', { name: 'Theme stylesheet' });
 	const select = async (section) => {
 		const labels = {
@@ -21,14 +20,14 @@ export async function testStockThemes(page) {
 			.getByRole('option', { name: new RegExp('^' + labels[section] + '( [*])?$') })
 			.click();
 	};
-	const source = page.getByRole('textbox', { name: 'Theme CSS', exact: true });
+	const source = page.getByRole('textbox', { name: 'Theme', exact: true });
 	const image = canvas.locator('.rbb-image').first();
 	const wrapper = canvas.locator('[data-sheet-block="image"]').first();
 	const css = '.sheet-content [data-sheet-block="image"] { border: 3px solid rgb(1, 2, 3); }';
 	const formattedCSS = `.sheet-content [data-sheet-block="image"] {
   border: 3px solid rgb(1, 2, 3);
 }`;
-	const textCSS = '.sheet-content [data-sheet-text] { color: rgb(4, 5, 6); }';
+	const textCSS = '.sheet-content [data-sheet-block="textBlock"] { color: rgb(4, 5, 6); }';
 	const replace = async (value) => {
 		await source.click();
 		await page.keyboard.press('ControlOrMeta+A');
@@ -36,9 +35,20 @@ export async function testStockThemes(page) {
 	};
 	const radius = () => image.evaluate((element) => getComputedStyle(element).borderRadius);
 	const border = () => wrapper.evaluate((element) => getComputedStyle(element).borderTopWidth);
+	// Reset formats the default CSS asynchronously before it applies.
+	const settled = async (read, expected) => {
+		for (let attempt = 0; attempt < 50 && (await read()) !== expected; attempt++) {
+			await page.waitForTimeout(100);
+		}
+		assert.equal(await read(), expected);
+	};
 	const reload = async () => {
 		await page.reload({ waitUntil: 'domcontentloaded' });
-		await panel.getByRole('button', { name: 'Save', exact: true }).waitFor();
+		await page
+			.getByRole('group', { name: 'Tabs', exact: true })
+			.getByRole('button', { name: 'Style' })
+			.click();
+		await panel.getByTitle('Save', { exact: true }).waitFor();
 		await select('image');
 	};
 
@@ -74,7 +84,7 @@ export async function testStockThemes(page) {
 	assert.equal(await source.innerText(), css);
 
 	// Save applies to this stylesheet only; other drafts do not survive reload.
-	await panel.getByRole('button', { name: 'Save', exact: true }).click();
+	await panel.getByTitle('Save', { exact: true }).click();
 	await reload();
 	assert.equal((await source.innerText()).trim(), formattedCSS);
 	assert.equal(await border(), '3px');
@@ -85,21 +95,21 @@ export async function testStockThemes(page) {
 
 	await replace('.sheet-content [data-sheet-block="image"] { border: 9px solid red; }');
 	assert.equal(await border(), '9px');
-	await panel.getByRole('button', { name: 'Discard', exact: true }).click();
+	await panel.getByTitle('Discard Changes', { exact: true }).click();
 	assert.equal(await border(), '3px');
-	await panel.getByRole('button', { name: 'Reset to default', exact: true }).click();
-	assert.equal(await radius(), '8px');
-	await panel.getByRole('button', { name: 'Discard', exact: true }).click();
+	await panel.getByTitle('Reset to Default', { exact: true }).click();
+	await settled(radius, '8px');
+	await panel.getByTitle('Discard Changes', { exact: true }).click();
 	assert.equal(await radius(), '0px');
 	assert.equal(await border(), '3px');
-	await panel.getByRole('button', { name: 'Reset to default', exact: true }).click();
-	await panel.getByRole('button', { name: 'Save', exact: true }).click();
+	await panel.getByTitle('Reset to Default', { exact: true }).click();
+	await panel.getByTitle('Save', { exact: true }).click();
 	await reload();
 	assert.equal(await radius(), '8px');
 
 	// Empty is an intentional stylesheet, not a request to fall back to defaults.
 	await replace('');
-	await panel.getByRole('button', { name: 'Save', exact: true }).click();
+	await panel.getByTitle('Save', { exact: true }).click();
 	await reload();
 	assert.equal((await source.innerText()).trim(), '');
 	assert.equal(
@@ -110,6 +120,7 @@ export async function testStockThemes(page) {
 
 	// Stock styles also apply inside the definition preview.
 	await replace(css);
+	await page.locator('.slide-up').getByRole('button', { name: 'Close', exact: true }).click();
 	await canvas.locator('.sheet-footer').click({ button: 'right', position: { x: 4, y: 4 } });
 	await page.getByRole('menuitem', { name: 'Save as custom block', exact: true }).click();
 	const modal = page.getByRole('dialog', { name: 'Custom block definition editor' });

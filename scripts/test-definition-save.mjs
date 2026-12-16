@@ -1,4 +1,3 @@
-/** Run through the embedded browser MCP on port 7345, with the app on 5173. */
 export async function testDefinitionSave(page) {
 	const check = (ok, message) => {
 		if (!ok) throw new Error(message);
@@ -273,7 +272,7 @@ export async function testDefinitionSave(page) {
 		await save(true);
 		await click(
 			page
-				.getByRole('dialog', { name: 'Saved custom block' })
+				.getByRole('dialog', { name: 'Custom block saved' })
 				.getByRole('button', { name: 'Keep original', exact: true })
 		);
 		console.log(
