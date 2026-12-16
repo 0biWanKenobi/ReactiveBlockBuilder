@@ -15,10 +15,11 @@
 		formulaProblem,
 		graphemes,
 		isRollable,
-		nameProblem,
 		renameField
 	} from '#lib/formula/fields';
 	import NameInput from './nameInput.svelte';
+	import type { FormulaStatus } from './types';
+	import ValueInput from './valueInput.svelte';
 
 	type FormulaDialogProps = {
 		open: boolean;
@@ -40,7 +41,7 @@
 	let name = $state(start.id);
 	let formula = $state(start.formula);
 	/** "confirmed": the engine accepted this text; formulas are only saved once confirmed. */
-	let status = $state<'confirmed' | 'dirty' | 'error'>(start.formula ? 'confirmed' : 'dirty');
+	let status = $state<FormulaStatus>(start.formula ? 'confirmed' : 'dirty');
 	let problem = $state('');
 	let roll = $state<FormulaRoll>(
 		effectiveRoll(start, !!original && untrack(() => isRollable(sheet, original)))
@@ -51,7 +52,7 @@
 
 	const duration = $derived(prefersReducedMotion.current ? 0 : 200);
 
-	const nameError = $derived(nameProblem(sheet, name, original));
+	let nameError = $state('');
 
 	/** Formulas with dice roll "as is" or as a bonus; the others as a bonus or not at all. */
 	const rollable = $derived(draftRollable(sheet, formula));
@@ -80,14 +81,6 @@
 		{ label: 'Dots', value: 'dots' },
 		{ label: 'Value with sign', value: 'sign' }
 	] as const satisfies readonly { label: string; value: FormulaView }[];
-
-	const formulaMessage = $derived(
-		status === 'error'
-			? problem
-			: status === 'confirmed'
-				? 'Formula confirmed.'
-				: 'Not checked yet. Press ✔ to check it now; Save also checks it first.'
-	);
 
 	function check(): boolean {
 		problem = formulaProblem(sheet, formula, name, original);
@@ -121,39 +114,11 @@
 
 	<div class="editor">
 		<div class="field">
-			<NameInput doc={editor.state.doc} {sheet} {original} bind:name />
+			<NameInput doc={editor.state.doc} {sheet} {original} bind:name bind:nameError />
 		</div>
 
 		<div class="field">
-			<div class={['formula', status]}>
-				<input
-					aria-label="Formula"
-					placeholder="FORMULA.."
-					spellcheck="false"
-					class="mono"
-					aria-invalid={status === 'error'}
-					aria-describedby={`${id}-formula-message`}
-					bind:value={
-						() => formula,
-						(value) => {
-							formula = value;
-							status = 'dirty';
-						}
-					}
-				/>
-				<button
-					type="button"
-					class="confirm"
-					aria-label="Check and confirm formula"
-					title="Check and confirm formula"
-					onclick={check}
-				>
-					<svg inline-src="check" />
-				</button>
-			</div>
-			<p id={`${id}-formula-message`} class={['message', status]} role="status">
-				{formulaMessage}
-			</p>
+			<ValueInput bind:formula bind:status {problem} {check} />
 		</div>
 
 		<div class="row">
@@ -244,63 +209,7 @@
 		flex-direction: column;
 		gap: 6px;
 	}
-	input {
-		box-sizing: border-box;
-		width: 100%;
-		min-width: 0;
-	}
-	.mono {
-		font:
-			0.8rem ui-monospace,
-			'Cascadia Code',
-			Consolas,
-			monospace;
-	}
-	/* The formula and its ✔ read as one control; the ring wraps both. */
-	.formula {
-		display: flex;
-		overflow: hidden;
-		border: 1px solid var(--ui-border-control);
-		border-radius: var(--ui-radius-m);
-		background: var(--ui-bg-panel);
-	}
-	.formula:focus-within {
-		outline: 2px solid var(--ui-focus);
-		outline-offset: 2px;
-	}
-	.formula.dirty {
-		border-color: var(--ui-highlight);
-	}
-	.formula.error {
-		border-color: var(--ui-danger);
-	}
-	.formula input {
-		flex: 1;
-		border: 0;
-		border-radius: 0;
-		background: transparent;
-	}
-	.formula input:focus-visible,
-	.formula .confirm:focus-visible {
-		outline: none;
-	}
-	.confirm {
-		display: grid;
-		place-items: center;
-		flex: none;
-		width: 40px;
-		padding: 0;
-		border: 0;
-		border-left: 1px solid var(--ui-border-control);
-		border-radius: 0;
-		color: var(--ui-text);
-	}
-	.dirty .confirm {
-		background: var(--ui-accent);
-	}
-	.confirmed .confirm {
-		color: var(--ui-text-accent);
-	}
+
 	.row {
 		display: grid;
 		grid-template-columns: 64px minmax(0, 1fr);
@@ -313,17 +222,17 @@
 		color: var(--ui-text-muted);
 	}
 	.dot {
+		box-sizing: border-box;
+		min-width: 0;
 		width: 64px;
 		font-size: 1rem;
 		text-align: center;
 	}
+
 	.message {
 		margin: 0;
 		font-size: 0.75rem;
 		color: var(--ui-text-faint);
-	}
-	.message.confirmed {
-		color: var(--ui-text-accent);
 	}
 	.message.error {
 		color: var(--ui-danger);

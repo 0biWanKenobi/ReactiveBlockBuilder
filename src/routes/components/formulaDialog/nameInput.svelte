@@ -9,13 +9,18 @@
 		sheet: Sheet;
 		original: string | null;
 		name: string;
+		nameError: string;
 	};
 
-	let { doc, sheet, original, name = $bindable() }: NameInputProps = $props();
+	let {
+		doc,
+		sheet,
+		original,
+		name = $bindable(),
+		nameError = $bindable()
+	}: NameInputProps = $props();
 
 	const id = $props.id();
-
-	const nameError = $derived(nameProblem(sheet, name, original));
 
 	/** What a rename would also update, so the user sees it before saving. */
 	const renameNote = $derived.by(() => {
@@ -34,6 +39,11 @@
 			? `Saving renames ${original} → ${name} and updates ${parts.join(', ')}.`
 			: `Saving renames ${original} → ${name}. Nothing else uses it.`;
 	});
+
+	function onNameChange(newName: string) {
+		name = newName.toUpperCase().replace(/\s+/g, '_');
+		nameError = nameProblem(sheet, name, original);
+	}
 </script>
 
 <input
@@ -42,7 +52,7 @@
 	spellcheck="false"
 	aria-invalid={!!nameError}
 	aria-describedby={nameError || renameNote ? `${id}-name-message` : undefined}
-	bind:value={() => name, (value) => (name = value.toUpperCase().replace(/\s+/g, '_'))}
+	bind:value={() => name, onNameChange}
 />
 {#if nameError}
 	<p id={`${id}-name-message`} class="message error" role="status">{nameError}</p>
