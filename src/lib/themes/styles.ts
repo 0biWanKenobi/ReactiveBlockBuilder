@@ -88,12 +88,25 @@ export const themeSections = {
 		css: `
 .sheet-content .rbb-formula { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .sheet-content .rbb-formula-error { color: var(--sheet-error); font-size: .75rem; }
-.sheet-content .rbb-roll { border: 1px solid var(--sheet-border-control); border-radius: var(--sheet-radius-md); background: var(--sheet-bg); color: var(--sheet-text-control); padding: 8px 11px; font: inherit; font-size: .76rem; cursor: pointer; }
-.sheet-content .rbb-roll:enabled:hover { filter: brightness(.97); }
-.sheet-content .rbb-roll:focus-visible { outline: 2px solid var(--sheet-focus); outline-offset: 2px; }
-.sheet-content .rbb-roll:disabled { opacity: .5; cursor: not-allowed; }
-.sheet-content .rbb-roll-total { color: var(--sheet-text-control); }
-.sheet-content .rbb-roll-detail { font-size: .68rem; color: var(--sheet-text-muted); }
+/* A value that rolls when tapped. Restyle it with --rbb-roll-color, --rbb-roll-cursor and
+   --rbb-roll-decoration (a text-decoration value); add an icon with ::before or ::after. */
+.sheet-content .rbb-formula-roll { border: 0; border-radius: var(--sheet-radius-sm); background: none; margin: -2px -4px; padding: 2px 4px; font: inherit; color: var(--rbb-roll-color, var(--sheet-accent-strong)); cursor: var(--rbb-roll-cursor, pointer); text-decoration: var(--rbb-roll-decoration, underline dotted var(--sheet-accent-soft)); text-underline-offset: 4px; }
+.sheet-content .rbb-formula-roll:focus-visible { outline: 2px solid var(--sheet-focus); outline-offset: 2px; }
+@media (hover: hover) { .sheet-content .rbb-formula-roll:hover { background: var(--sheet-surface-sunken); } }
+.sheet-content .rbb-roll-tip { border-radius: 6px; background: var(--sheet-text); color: var(--sheet-bg); padding: 5px 9px; font-size: .75rem; font-weight: 600; }
+/* Roll result popover, for formula and element blocks */
+.sheet-content .rbb-roll-popover { border-radius: var(--sheet-radius-md); background: var(--sheet-accent-strong); color: var(--sheet-surface); padding: 12px 14px 14px; box-shadow: 0 10px 28px rgb(0 0 0 / .22); font-size: .8rem; }
+.sheet-content .rbb-roll-title { font-weight: 700; }
+.sheet-content .rbb-roll-expression { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-weight: 600; opacity: .85; }
+.sheet-content .rbb-roll-total { font-size: 1.9rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.sheet-content .rbb-roll-detail { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: .75rem; opacity: .9; }
+.sheet-content .rbb-roll-row { border-radius: var(--sheet-radius-sm); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.sheet-content .rbb-roll-error { margin: 0; font-size: .75rem; }
+.sheet-content .rbb-roll-popover button { border: 0; border-radius: var(--sheet-radius-md); font: inherit; cursor: pointer; }
+.sheet-content .rbb-roll-close { background: transparent; color: inherit; }
+.sheet-content .rbb-roll-again { background: var(--sheet-accent); color: var(--sheet-text); padding: 10px 12px; font-weight: 800; }
+.sheet-content .rbb-roll-details { border: 1px solid rgb(255 255 255 / .5) !important; background: transparent; color: inherit; padding: 9px 12px; font-weight: 700; }
+.sheet-content .rbb-roll-popover button:focus-visible { outline: 2px solid var(--sheet-surface); outline-offset: 2px; }
 .sheet-content .stat-number { font-size: 1.4rem; font-weight: 750; }
 .sheet-content .stat-mod { font-size: .85rem; color: var(--sheet-text-control); }
 `

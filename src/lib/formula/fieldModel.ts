@@ -3,11 +3,12 @@
  * Kept free of runtime engine imports, so archives and unit tests load without WASM.
  * Engine-backed checks (validation, rollability, rolling) live in `fields.ts`.
  */
-import type { Field, FormulaRoll, FormulaView, Sheet } from './engine';
+import type { Field, FormulaClick, FormulaRoll, FormulaView, RollOutcome, Sheet } from './engine';
 import { validateId } from './id';
 
 export const DEFAULT_DOT = '•';
-const ROLLS: readonly FormulaRoll[] = ['none', 'bonus', 'as is'];
+const CLICKS: readonly FormulaClick[] = ['roll', 'nothing'];
+const ROLLS: readonly FormulaRoll[] = ['as is', 'bonus'];
 const VIEWS: readonly FormulaView[] = ['normal', 'dots', 'sign'];
 /** Dots view never draws more than this many characters. */
 const MAX_DOTS = 50;
@@ -27,6 +28,10 @@ export function parseField(key: string, value: unknown): Field {
 	const raw = value as Record<string, unknown>;
 	if (typeof raw.formula !== 'string') throw invalid();
 	const field: Field = { id: key, formula: raw.formula };
+	if (raw.onClick !== undefined) {
+		if (!CLICKS.includes(raw.onClick as FormulaClick)) throw invalid();
+		if (raw.onClick === 'nothing') field.onClick = 'nothing';
+	}
 	if (raw.roll !== undefined) {
 		if (!ROLLS.includes(raw.roll as FormulaRoll)) throw invalid();
 		if (raw.roll === 'bonus') {
@@ -53,13 +58,14 @@ export function parseSheet(formulas: object): Sheet {
 	return sheet;
 }
 
-/**
- * The roll that applies: "bonus" when chosen, otherwise "as is" for formulas with dice
- * and "none" for the rest. Rollable formulas never show "none", the others never "as is".
- */
-export function effectiveRoll(field: Pick<Field, 'roll'>, rollable: boolean): FormulaRoll {
-	if (field.roll === 'bonus') return 'bonus';
-	return rollable ? 'as is' : 'none';
+/** Kept dice first, then the flat modifier, e.g. "12 + 5". */
+export function describeRoll(outcome: RollOutcome): string {
+	const kept = outcome.dice.flatMap((pool) => pool.rolls.filter((_, i) => pool.kept[i]));
+	const modifier = outcome.total - kept.reduce((sum, value) => sum + value, 0);
+	const parts = kept.map(String);
+	if (modifier > 0 || parts.length === 0) parts.push(String(modifier));
+	const detail = parts.join(' + ');
+	return modifier < 0 ? `${detail} − ${-modifier}` : detail;
 }
 
 /** A computed value as the formula's view shows it. */

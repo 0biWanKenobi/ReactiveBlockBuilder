@@ -6,7 +6,7 @@ import { CustomNodeProtection } from './customNodes';
 import Document from '@tiptap/extension-document';
 import Text from '@tiptap/extension-text';
 import { flushSync, mount, unmount } from 'svelte';
-import FormulaBlock from '../blocks/FormulaBlock.svelte';
+import FormulaBlock from '../blocks/FormulaBlock/FormulaBlock.svelte';
 import ImageBlock from '../blocks/ImageBlock.svelte';
 import { reactiveNodeAttrs } from './reactive.svelte';
 import type { Sheet } from '../formula/engine';
@@ -168,7 +168,10 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 				updateClasses(node.attrs.class);
 				dom.dataset.sheetBlock = 'formula';
 				dom.contentEditable = 'false';
-				const component = mount(FormulaBlock, { target: dom, props: { attrs, sheet: fields } });
+				const component = mount(FormulaBlock, {
+					target: dom,
+					props: { attrs, sheet: fields, viewState }
+				});
 				return {
 					dom,
 					update(next) {

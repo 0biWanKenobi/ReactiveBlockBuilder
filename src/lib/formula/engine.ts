@@ -1,14 +1,18 @@
 import { CompiledFormula, FormulaContext } from '@0biwankenobi/dice-wasm';
 
-/** How a formula is rolled: its own dice ("as is"), not at all, or added to another formula's roll. */
-export type FormulaRoll = 'none' | 'bonus' | 'as is';
+/** How a formula is rolled: its own dice ("as is") or added to another formula's roll. */
+export type FormulaRoll = 'as is' | 'bonus';
+/** What tapping a formula block does in Play mode. */
+export type FormulaClick = 'roll' | 'nothing';
 /** How a formula's value is shown: as is, as repeated dots, or with an explicit sign. */
 export type FormulaView = 'normal' | 'dots' | 'sign';
 
 export type Field = {
 	id: string;
 	formula: string;
-	/** Only "bonus" is stored; otherwise the roll follows from whether the formula has dice. */
+	/** Only "nothing" is stored: by default a block rolls when its formula can be rolled. */
+	onClick?: 'nothing';
+	/** Only "bonus" is stored; otherwise the formula rolls its own dice. */
 	roll?: FormulaRoll;
 	/** With roll "bonus": the id of the rollable formula this value is added to. */
 	baseDie?: string;

@@ -3,8 +3,8 @@
 	import { cubicIn } from 'svelte/easing';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { fly, slide, type TransitionConfig } from 'svelte/transition';
-	import type { RollOutcome, Sheet } from '#lib/formula/engine.ts';
-	import { canRoll, rollField } from '#lib/formula/fields.ts';
+	import type { Sheet } from '#lib/formula/engine.ts';
+	import { canRoll, describeRoll, rollField } from '#lib/formula/fields.ts';
 	import type { Property } from './ElementBlock.svelte';
 	import { resolveFormula } from '#lib/formula/resolver.ts';
 
@@ -39,16 +39,6 @@
 	const long = $derived(expression.length > LONG_FORMULA);
 	/** Break opportunities after operators and underscores; <wbr> marks them. */
 	const segments = $derived(expression.split(/(?<=[_+\-*/(,])/));
-
-	/** Kept dice first, then the flat modifier, e.g. "12 + 5". */
-	function describeRoll(outcome: RollOutcome): string {
-		const kept = outcome.dice.flatMap((pool) => pool.rolls.filter((_, i) => pool.kept[i]));
-		const modifier = outcome.total - kept.reduce((sum, value) => sum + value, 0);
-		const parts = kept.map(String);
-		if (modifier > 0 || parts.length === 0) parts.push(String(modifier));
-		const detail = parts.join(' + ');
-		return modifier < 0 ? `${detail} − ${-modifier}` : detail;
-	}
 
 	async function roll() {
 		expanded = false; // rolling hides the formula anyway

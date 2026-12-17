@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import type { Sheet } from '../src/lib/formula/engine';
 import {
 	baseDieUsers,
-	effectiveRoll,
+	describeRoll,
 	formatValue,
 	nameProblem,
 	parseField,
@@ -25,10 +25,19 @@ const sheet = (): Sheet => ({
 });
 
 test('parseField keeps only the settings that apply', () => {
-	expect(parseField('A', { formula: '1', roll: 'none', view: 'normal' })).toEqual({
+	expect(parseField('A', { formula: '1', roll: 'as is', view: 'normal', onClick: 'roll' })).toEqual(
+		{
+			id: 'A',
+			formula: '1'
+		}
+	);
+	// Only "nothing" is stored: by default a block rolls when it can.
+	expect(parseField('A', { formula: '1d6', onClick: 'nothing' })).toEqual({
 		id: 'A',
-		formula: '1'
+		formula: '1d6',
+		onClick: 'nothing'
 	});
+	expect(() => parseField('A', { formula: '1', onClick: 'open' })).toThrow();
 	expect(
 		parseField('A', { formula: '1', roll: 'bonus', baseDie: 'B', view: 'dots', dot: '★' })
 	).toEqual({ id: 'A', formula: '1', roll: 'bonus', baseDie: 'B', view: 'dots', dot: '★' });
@@ -42,12 +51,13 @@ test('parseField keeps only the settings that apply', () => {
 	expect(() => parseSheet({ 'bad id': { formula: '1' } })).toThrow('Invalid formula field');
 });
 
-test('roll defaults follow rollability; only bonus is stored', () => {
-	const s = sheet();
-	expect(effectiveRoll(s.STR, false)).toBe('none');
-	expect(effectiveRoll(s.ATTACK, true)).toBe('as is');
-	expect(effectiveRoll(s.SAVE, false)).toBe('bonus');
-	expect(effectiveRoll(s.SAVE, true)).toBe('bonus');
+test('describeRoll lists kept dice, then the modifier', () => {
+	const pool = (rolls: number[], kept = rolls.map(() => true)) => ({ rolls, kept, total: 0 });
+	expect(describeRoll({ total: 17, dice: [pool([12])] })).toBe('12 + 5');
+	expect(describeRoll({ total: 9, dice: [pool([4, 6])] })).toBe('4 + 6 − 1');
+	// Dropped dice are left out.
+	expect(describeRoll({ total: 15, dice: [pool([3, 15], [false, true])] })).toBe('15');
+	expect(describeRoll({ total: 4, dice: [] })).toBe('4');
 });
 
 test('views format values', () => {
@@ -87,7 +97,6 @@ test('renamedEntries rewrites references and base dice, keeping order', () => {
 test('withoutBaseDie reverts a bonus roll to the default', () => {
 	const field = withoutBaseDie(sheet().SAVE);
 	expect(field).toEqual({ id: 'SAVE', formula: '{STR_MOD} + {PROF}' });
-	expect(effectiveRoll(field, false)).toBe('none');
 });
 
 test('nameProblem accepts free names and the original, rejects bad or taken ones', () => {

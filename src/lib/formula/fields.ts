@@ -100,6 +100,11 @@ export function canRoll(sheet: Sheet, id: string): boolean {
 	return isRollable(sheet, id);
 }
 
+/** Whether tapping a block of this formula in Play mode rolls it. */
+export function rollsOnClick(sheet: Sheet, id: string): boolean {
+	return sheet[id]?.onClick !== 'nothing' && canRoll(sheet, id);
+}
+
 /** Rolls a formula. A bonus formula rolls its base die and adds its own value or roll. */
 export function rollField(sheet: Sheet, id: string): RollOutcome {
 	const field = sheet[id];
@@ -129,8 +134,8 @@ export function renameField(sheet: Sheet, oldId: string, newId: string): void {
 }
 
 /**
- * Deletes a formula. Formulas that used it as base die drop the link, so their roll
- * reverts to "as is" or "none" depending on whether they roll themselves.
+ * Deletes a formula. Formulas that used it as base die drop the link, so they roll their
+ * own dice, or no longer roll when they have none.
  */
 export function removeField(sheet: Sheet, id: string): void {
 	for (const key of baseDieUsers(sheet, id)) sheet[key] = withoutBaseDie(sheet[key]);

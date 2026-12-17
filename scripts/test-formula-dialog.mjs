@@ -79,8 +79,17 @@ export async function testFormulaDialog(page) {
 		);
 		await formula.fill('{STR_MOD} + 2');
 		check(
-			JSON.stringify(await options('Roll')) === JSON.stringify(['Bonus to base die', 'None']),
-			'A formula without dice offers Bonus and None'
+			JSON.stringify(await options('On click')) === JSON.stringify(['Roll', 'Nothing']),
+			'On click offers Roll and Nothing'
+		);
+		check(
+			(await dialog.getByRole('combobox', { name: 'Roll', exact: true }).count()) === 0,
+			'A formula without dice does nothing on click by default, so Roll is hidden'
+		);
+		await choose('On click', 'Roll');
+		check(
+			JSON.stringify(await options('Roll')) === JSON.stringify(['Bonus to base die']),
+			'Without dice, a formula can only roll as a bonus'
 		);
 		// Escape in an open dropdown closes the menu only, not the dialog around it.
 		await dialog.getByRole('combobox', { name: 'Roll', exact: true }).click();
@@ -90,13 +99,22 @@ export async function testFormulaDialog(page) {
 			'Escape closes the dropdown menu'
 		);
 		check(await dialog.isVisible(), 'Escape in a dropdown keeps the dialog open');
+		check(
+			await dialog.getByRole('button', { name: 'Save', exact: true }).isDisabled(),
+			'A bonus roll needs its base die before Save'
+		);
+		await choose('On click', 'Nothing');
 		await dialog.getByRole('button', { name: 'Save', exact: true }).click();
 		await dialog.waitFor({ state: 'detached' });
-		check((await sheetState()).SAVE?.formula === '{STR_MOD} + 2', 'Save checks and stores SAVE');
+		const created = (await sheetState()).SAVE;
+		check(
+			created?.formula === '{STR_MOD} + 2' && !created.onClick && !created.roll,
+			`Save checks and stores SAVE, got ${JSON.stringify(created)}`
+		);
 
 		// Edit: bonus to a base die, shown as dots.
 		await palette.getByRole('button', { name: 'Edit formula SAVE', exact: true }).click();
-		await choose('Roll', 'Bonus to base die');
+		await choose('On click', 'Roll');
 		await choose('Base die', 'DAMAGE');
 		await choose('View', 'Dots');
 		await dialog.getByRole('textbox', { name: 'Dot', exact: true }).fill('★');
@@ -121,7 +139,16 @@ export async function testFormulaDialog(page) {
 			(await saveBlock.locator('.rbb-formula-value').innerText()).trim() === '★★★★★',
 			'The dots view shows the value (3 + 2) as five dots'
 		);
-		check((await saveBlock.locator('.rbb-roll').count()) === 1, 'A bonus formula can be rolled');
+
+		// A formula with dice that should not roll stores onClick "nothing".
+		await palette.getByRole('button', { name: 'Edit formula DAMAGE', exact: true }).click();
+		await choose('On click', 'Nothing');
+		await dialog
+			.getByRole('combobox', { name: 'Roll', exact: true })
+			.waitFor({ state: 'detached' });
+		await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+		await dialog.waitFor({ state: 'detached' });
+		check((await sheetState()).DAMAGE.onClick === 'nothing', 'DAMAGE stores On click: Nothing');
 
 		// Rename: expressions, base-die links and block references follow.
 		await palette.getByRole('button', { name: 'Edit formula STR_MOD', exact: true }).click();
