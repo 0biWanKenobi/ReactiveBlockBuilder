@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import Pill from '#lib/components/Pill.svelte';
 	import type { Sheet } from '#lib/formula/engine.ts';
 	import type { Note, Property } from './ElementBlock.svelte';
@@ -10,11 +11,13 @@
 		properties: Property[];
 		notes: Note[];
 		sheet: Sheet;
+		/** The tab shown first; the block's click action picks it. */
+		tab?: 'properties' | 'notes';
 	};
 
-	let { properties, notes, sheet }: ElementDialogProps = $props();
+	let { properties, notes, sheet, tab = 'properties' }: ElementDialogProps = $props();
 
-	let selectedTab = $state<'properties' | 'notes'>('properties');
+	let selectedTab = $state<'properties' | 'notes'>(untrack(() => tab));
 	let propertyQuery = $state('');
 	let noteQuery = $state('');
 	/** Shared <details name>: the browser keeps at most one note open. */

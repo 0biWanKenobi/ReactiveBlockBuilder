@@ -1,11 +1,16 @@
 <script lang="ts">
-	import type { Note, Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
+	import type { ElementClick, Note, Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
+	import ClickSettings from './clickSettings.svelte';
 	import NotesEditor from './notesEditor.svelte';
 	import PropertiesEditor from './propertiesEditor.svelte';
 
 	type ElementProps = {
 		properties: Property[];
 		notes: Note[];
+		clickAction: ElementClick;
+		rollField: string;
+		onClickChange: (action: ElementClick) => void;
+		onRollFieldChange: (id: string) => void;
 		onPropertyAdded: (property: Property) => void;
 		onPropertyRemoved: (label: string) => void;
 		onPropertyChanged: (oldLabel: string, property: Property) => void;
@@ -15,6 +20,10 @@
 	let {
 		properties,
 		notes,
+		clickAction,
+		rollField,
+		onClickChange,
+		onRollFieldChange,
 		onPropertyAdded,
 		onPropertyRemoved,
 		onPropertyChanged,
@@ -25,13 +34,15 @@
 	let notesOpen = $state(false);
 </script>
 
-<p class="muted">Shown in a popup when someone selects this block in Play mode.</p>
+<p class="muted">Shown in the details popup in Play mode.</p>
 <div class="panel-heading">Play mode content</div>
 
 <div class="open-buttons">
 	{@render openButton('Properties', properties.length, 'list', () => (propertiesOpen = true))}
 	{@render openButton('Notes', notes.length, 'note', () => (notesOpen = true))}
 </div>
+
+<ClickSettings {properties} {clickAction} {rollField} {onClickChange} {onRollFieldChange} />
 
 <PropertiesEditor
 	bind:open={propertiesOpen}

@@ -10,7 +10,7 @@
 	import Formula from './formula.svelte';
 	import Image from './image.svelte';
 	import Checkmark from './checkmark.svelte';
-	import type { Note, Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
+	import type { ElementClick, Note, Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
 	import Element from './element/element.svelte';
 	import { getViewState } from '#lib/viewState.svelte.ts';
 
@@ -132,6 +132,10 @@
 				onPropertyChanged={propertyChanged}
 				notes={(selected.attrs.notes as Note[]) ?? []}
 				onNotesChange={(notes) => editAttribute('notes', notes)}
+				clickAction={(selected.attrs.clickAction as ElementClick) ?? 'properties'}
+				rollField={String(selected.attrs.rollField ?? '')}
+				onClickChange={(action) => editAttribute('clickAction', action)}
+				onRollFieldChange={(id) => editAttribute('rollField', id)}
 			/>
 		{:else}
 			<p class="muted">

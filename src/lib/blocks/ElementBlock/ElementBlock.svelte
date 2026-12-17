@@ -1,6 +1,10 @@
 <script lang="ts">
 	import Button from '#lib/components/Button.svelte';
 	import type { Sheet } from '#lib/formula/engine.ts';
+	import { canRoll, rollField as rollSheetField } from '#lib/formula/fields.ts';
+	import { resolveFormula } from '#lib/formula/resolver.ts';
+	import RollPopover from '../FormulaBlock/RollPopover.svelte';
+	import RollTip from '../FormulaBlock/RollTip.svelte';
 	import type { ViewState } from '#lib/viewState.svelte.ts';
 	import { dialogState } from './ElementBlock.Dialog.svelte';
 	import ElementDialog from './ElementDialog.svelte';
@@ -17,17 +21,59 @@
 		content: string;
 	};
 
+	/** What tapping the block does in Play mode. */
+	export type ElementClick = 'properties' | 'notes' | 'roll';
+
 	type ElementBlockProps = {
 		properties: Property[];
 		notes: Note[];
+		clickAction: string;
+		/** With clickAction "roll": the formula that is rolled. */
+		rollField: string;
 		sheet: Sheet;
 		contentDOM: HTMLElement;
 		viewState: ViewState;
 	};
 
-	let { properties, notes, sheet, contentDOM, viewState }: ElementBlockProps = $props();
+	let {
+		properties,
+		notes,
+		clickAction,
+		rollField,
+		sheet,
+		contentDOM,
+		viewState
+	}: ElementBlockProps = $props();
 
 	const isPlayMode = $derived(viewState.mode == 'play');
+	/** A roll whose formula is missing or cannot roll falls back to the details. */
+	const action = $derived<ElementClick>(
+		clickAction === 'roll'
+			? canRoll(sheet, rollField)
+				? 'roll'
+				: 'properties'
+			: clickAction === 'notes'
+				? 'notes'
+				: 'properties'
+	);
+	const expression = $derived.by(() => {
+		const value = resolveFormula({ sheet, field: rollField }).value;
+		return value?.rollable ? value.expression : rollField;
+	});
+	const tip = $derived(
+		action === 'roll'
+			? `Roll ${rollField}: ${expression}`
+			: action === 'notes'
+				? 'Show notes'
+				: 'Show properties'
+	);
+
+	let rollOpen = $state(false);
+	let block = $state<HTMLElement>();
+
+	$effect(() => {
+		if (!isPlayMode || action !== 'roll') rollOpen = false;
+	});
 
 	/** ProseMirror owns contentDOM's children; Svelte only places the element once. */
 	function slot(host: HTMLElement) {
@@ -43,16 +89,46 @@
 		if (t.closest('button, input, select, textarea, a')) return;
 		e.stopPropagation();
 
+		if (action === 'roll') rollOpen = !rollOpen;
+		else openDetails(action);
+	};
+
+	let detailsTab = $state<'properties' | 'notes'>('properties');
+
+	function openDetails(tab: 'properties' | 'notes') {
+		rollOpen = false;
+		detailsTab = tab;
 		dialogState.body = dialogContents;
 		dialogState.title = 'Details';
 		dialogState.open = true;
-	};
+	}
 </script>
 
 {#if isPlayMode}
-	<Button elemType="div" class="rbb-element-block" onclick={showDialog}>
-		{@render elementBody()}
-	</Button>
+	<div class="anchor">
+		<Button
+			elemType="div"
+			class="rbb-element-block"
+			data-action={action}
+			aria-label={tip}
+			aria-expanded={action === 'roll' ? rollOpen : undefined}
+			bind:to={block}
+			onclick={showDialog}
+		>
+			{@render elementBody()}
+		</Button>
+		<RollTip text={tip} />
+		{#if rollOpen}
+			<RollPopover
+				title={rollField}
+				{expression}
+				roll={() => rollSheetField(sheet, rollField)}
+				onclose={() => (rollOpen = false)}
+				ondetails={() => openDetails('properties')}
+				trigger={block}
+			/>
+		{/if}
+	</div>
 {:else}
 	<div class="rbb-element-block">
 		{@render elementBody()}
@@ -69,7 +145,7 @@
 {/snippet}
 
 {#snippet dialogContents()}
-	<ElementDialog {properties} {notes} {sheet} />
+	<ElementDialog {properties} {notes} {sheet} tab={detailsTab} />
 {/snippet}
 
 <style>
@@ -84,5 +160,8 @@
 	}
 	.rbb-element-body:has(> :global([data-sheet-content]:empty)) + .rbb-element-placeholder {
 		display: block;
+	}
+	.anchor {
+		position: relative;
 	}
 </style>

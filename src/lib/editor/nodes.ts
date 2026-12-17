@@ -76,7 +76,11 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 		addAttributes: () => ({
 			...classes('sheet-element'),
 			properties: { default: [] },
-			notes: { default: [] }
+			notes: { default: [] },
+			/** What tapping the block does in Play mode: "properties", "notes" or "roll". */
+			clickAction: { default: 'properties' },
+			/** With clickAction "roll": the formula that is rolled. */
+			rollField: { default: '' }
 		}),
 		parseHTML: () => [{ tag: 'cs-element' }],
 		renderHTML: ({ HTMLAttributes }) => ['cs-element', HTMLAttributes, 0], // 0 = content hole
@@ -89,6 +93,8 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 				const attrs = reactiveNodeAttrs({
 					properties: node.attrs.properties ?? [],
 					notes: node.attrs.notes ?? [],
+					clickAction: String(node.attrs.clickAction ?? 'properties'),
+					rollField: String(node.attrs.rollField ?? ''),
 					sheet: fields,
 					contentDOM,
 					viewState
@@ -107,6 +113,8 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 						if (next.type.name !== 'element') return false;
 						attrs.properties = next.attrs.properties ?? [];
 						attrs.notes = next.attrs.notes ?? [];
+						attrs.clickAction = String(next.attrs.clickAction ?? 'properties');
+						attrs.rollField = String(next.attrs.rollField ?? '');
 						updateClasses(next.attrs.class);
 						return true; // don't touch the children; ProseMirror diffs them itself
 					},
