@@ -1,2 +1,3 @@
 - elementi espandibili (accordion)
 - visualizzazione con logica
+- proprietà non-formula: testo libero breve (max ~50 caratteri), es. "50 ft", "3 days"
