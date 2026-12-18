@@ -125,7 +125,7 @@
 				roll={() => rollSheetField(sheet, rollField)}
 				onclose={() => (rollOpen = false)}
 				ondetails={() => openDetails('properties')}
-				trigger={block}
+				trigger={block!}
 			/>
 		{/if}
 	</div>

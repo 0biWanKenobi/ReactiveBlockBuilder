@@ -15,8 +15,9 @@
 		onclose: () => void;
 		/** Shown as a Details button when set (element blocks keep their details reachable). */
 		ondetails?: () => void;
-		/** The control that opened the popover: pressing it is not an outside click. */
-		trigger?: HTMLElement;
+		/** The control that opened the popover: it anchors the popover, and pressing it is
+		 * not an outside click. */
+		trigger: HTMLElement;
 	};
 
 	let { title, expression, roll, onclose, ondetails, trigger }: RollPopoverProps = $props();
@@ -32,6 +33,9 @@
 	let error = $state('');
 	let nextId = 0;
 	let root: HTMLElement;
+	/** Unique per popover, so each one anchors to its own trigger. */
+	const uid = $props.id();
+	const anchor = `--rbb-roll-${uid}`;
 
 	const motion = $derived(prefersReducedMotion.current ? 0 : 1);
 	const latest = $derived(rolls.at(-1));
@@ -50,19 +54,28 @@
 		}
 	}
 
-	onMount(() => untrack(rollAgain));
+	onMount(() => {
+		// Top layer: escapes scroll containers and dialogs, so the position can flip.
+		root.showPopover();
+		untrack(rollAgain);
+	});
+
+	$effect(() => {
+		trigger.style.setProperty('anchor-name', anchor);
+		return () => trigger.style.removeProperty('anchor-name');
+	});
 
 	/* Non-modal: a press outside or Escape closes it, and the sheet stays usable. */
 	$effect(() => {
 		const outside = (event: PointerEvent) => {
 			const target = event.target as Node;
-			if (!root.contains(target) && !trigger?.contains(target)) onclose();
+			if (!root.contains(target) && !trigger.contains(target)) onclose();
 		};
 		const escape = (event: KeyboardEvent) => {
 			if (event.key !== 'Escape') return;
 			event.stopPropagation();
 			onclose();
-			trigger?.focus({ preventScroll: true });
+			trigger.focus({ preventScroll: true });
 		};
 		document.addEventListener('pointerdown', outside, true);
 		document.addEventListener('keydown', escape);
@@ -112,6 +125,8 @@
 <div
 	bind:this={root}
 	class="rbb-roll-popover"
+	popover="manual"
+	style:position-anchor={anchor}
 	role="dialog"
 	aria-label={`Roll result for ${title}`}
 	in:pop|global
@@ -154,17 +169,23 @@
 
 <style>
 	/* Structure only; colours and type live in the theme's Formula stylesheet. */
+	/* Below the trigger, flipped above (or leftwards) when the viewport has no room. */
 	.rbb-roll-popover {
-		position: absolute;
-		top: calc(100% + 8px);
-		left: 0;
-		z-index: 20;
+		position: fixed;
+		position-area: block-end span-inline-end;
+		position-try-fallbacks:
+			flip-block,
+			flip-inline,
+			flip-block flip-inline;
+		inset: auto;
+		margin: 8px 0;
+		border: 0;
+		overflow: visible;
 		box-sizing: border-box;
 		width: min(260px, calc(100vw - 32px));
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-		transform-origin: top left;
 		cursor: auto;
 		text-align: left;
 	}

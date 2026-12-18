@@ -64,7 +64,7 @@
 					expression={rolled}
 					roll={() => rollField(sheet, attrs.field)}
 					onclose={() => (open = false)}
-					{trigger}
+					trigger={trigger!}
 				/>
 			{/if}
 		</span>

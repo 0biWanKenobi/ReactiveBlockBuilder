@@ -50,8 +50,13 @@
 		} catch (error) {
 			rollError = error instanceof Error ? error.message : String(error);
 		}
-		// The card grows in the scrolling list; keep the newest result in view.
 		await tick();
+		showLatest();
+	}
+
+	/** The card grows in the scrolling list; keep the newest result in view. Called again
+	 * once a new row has slid open, since the first scroll only saw part of its height. */
+	function showLatest() {
 		root.scrollIntoView({ block: 'nearest', behavior: motion ? 'smooth' : 'auto' });
 	}
 
@@ -119,7 +124,12 @@
 				out:fly={{ x: -8, duration: 160 * motion }}
 			>
 				{#each rolls as entry (entry.id)}
-					<div class="rbb-element-roll-row" in:slide={{ duration: 260 * motion }} out:drop>
+					<div
+						class="rbb-element-roll-row"
+						in:slide={{ duration: 260 * motion }}
+						out:drop
+						onintroend={showLatest}
+					>
 						<span class="rbb-element-roll-total">{entry.total}</span>
 						<span class="rbb-element-roll-detail">{entry.detail}</span>
 					</div>
