@@ -157,7 +157,7 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 		selectable: true,
 		addAttributes: () => ({
 			...classes('sheet-formula'),
-			field: { default: 'STR_MOD' },
+			field: { default: '' },
 			label: { default: '' },
 			showLabel: { default: false }
 		}),
@@ -325,7 +325,7 @@ export const insertionSamples: Record<SheetNodeType, TypedNode> = {
 		attrs: { class: 'sheet-text' },
 		content: [{ type: 'text', text: 'Edit this text' }]
 	},
-	formula: { type: 'formula', attrs: { class: 'sheet-formula', field: 'STR_MOD' } },
+	formula: { type: 'formula', attrs: { class: 'sheet-formula' } },
 	image: { type: 'image', attrs: { class: 'sheet-image', src: '', alt: '' } },
 	checkmark: { type: 'checkmark', attrs: { class: 'sheet-checkmark', field: '', label: '' } }
 };

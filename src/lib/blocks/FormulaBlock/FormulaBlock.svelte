@@ -43,7 +43,9 @@
 <span class="rbb-formula" title={clickable ? undefined : attrs.field}>
 	{#if attrs.showLabel && attrs.label}<span class="rbb-formula-label">{attrs.label}:</span>{/if}
 	{#if evaluated.error}
-		<span class="rbb-formula-error" title={evaluated.error}>⚠ {evaluated.error}</span>
+		<span class="rbb-formula-error" title={evaluated.error}>
+			⚠ {!attrs.field ? 'Set a Formula Name to show it here' : evaluated.error}
+		</span>
 	{:else if clickable}
 		<span class="anchor">
 			<button
