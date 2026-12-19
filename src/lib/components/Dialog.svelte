@@ -34,9 +34,10 @@
 		else if (!open && dialog.open) dialog.close();
 	});
 
+	/* The native close event reports the change to `open`; setting it here too
+	   would report one close twice to bound setters. */
 	function close() {
 		dialog?.close();
-		open = false;
 	}
 </script>
 
