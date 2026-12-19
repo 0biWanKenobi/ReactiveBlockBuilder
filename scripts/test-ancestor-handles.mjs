@@ -280,6 +280,26 @@ export async function testAncestorHandles(page) {
 			classes.map((cls) => cls),
 			'Hover ancestry must match the pointer target'
 		);
+		await expectRailBeside(element);
+	}
+	// The rail ends where the hovered block starts (its padding is the hover
+	// bridge) and sits 6px down, or centred on blocks shorter than 36px.
+	async function expectRailBeside(element) {
+		const { block, rail } = await element.evaluate((node) => {
+			const box = (el) => {
+				const r = el.getBoundingClientRect();
+				return { left: r.left, right: r.right, top: r.top, height: r.height };
+			};
+			return { block: box(node), rail: box(document.querySelector('.rbb-block-drag-rail')) };
+		});
+		const close = (actual, expected, what) =>
+			assert(Math.abs(actual - expected) < 0.5, `${what}: ${actual} != ${expected}`);
+		close(rail.right, block.left, 'Rail must end at the hovered block');
+		close(
+			rail.top,
+			block.top + Math.min(6, Math.max(0, (block.height - 24) / 2)),
+			'Rail must align with the hovered block'
+		);
 	}
 	await expectHandles(rootTitle, [
 		'container .sheet-root',
@@ -315,6 +335,22 @@ export async function testAncestorHandles(page) {
 		'container .sheet-header',
 		'text .sheet-title'
 	]);
+	// A document change while hovering re-shows the same ancestry in place.
+	const grip = await page.locator('.rbb-block-drag-rail button').last().elementHandle();
+	await canvas.evaluate((element) => {
+		const { state, view } = element.editor;
+		let end = -1;
+		state.doc.descendants((node, pos) => {
+			if (node.type.name === 'textBlock') end = pos + node.nodeSize - 1;
+		});
+		view.dispatch(state.tr.insertText('!', end));
+	});
+	assert.equal(
+		await grip.evaluate((button) => button.isConnected),
+		true,
+		'An unchanged ancestry keeps its grips'
+	);
+	await expectRailBeside(rootTitle);
 	console.log('Nested sheet-root downward/upward hover sequence passed');
 	console.log('Ancestor handles: visible, labeled, highlighted, selectable, and layout-neutral');
 }

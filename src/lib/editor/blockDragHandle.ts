@@ -85,7 +85,10 @@ function createHandles(view: EditorView) {
 			rail.hidden = true;
 			return;
 		}
-		const rect = hovered.getBoundingClientRect();
+		place(hovered.getBoundingClientRect());
+	}
+
+	function place(rect: DOMRect) {
 		if (rect.bottom <= 0 || rect.top >= window.innerHeight) {
 			hide();
 			return;
@@ -125,12 +128,17 @@ function createHandles(view: EditorView) {
 			);
 
 		hovered = block;
+		// Measure before touching the rail: reading layout after the rail's
+		// writes would force a synchronous reflow. The fixed rail is out of
+		// flow, so its grips can never move the block. ancestors() matched
+		// block inside view.dom, which position() would otherwise check.
+		const rect = block.getBoundingClientRect();
 		if (!same) {
 			targets = next;
 			rail.replaceChildren(...targets.map(makeGrip));
 		}
 		rail.hidden = false;
-		position();
+		place(rect);
 	}
 
 	function mousemove(event: MouseEvent) {
