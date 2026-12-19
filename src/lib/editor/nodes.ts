@@ -15,6 +15,8 @@ import CheckmarkBlock from '#lib/blocks/CheckmarkBlock.svelte';
 import ElementBlock from '#lib/blocks/ElementBlock/ElementBlock.svelte';
 import type { SheetNodeType } from './nodeTypes';
 import { type ViewState } from '#lib/viewState.svelte.ts';
+import { NodeSelection } from '@tiptap/pm/state';
+import { formulaSelector } from './formulaSelectorState.svelte.ts';
 
 const classes = (defaultClass: string) => ({
 	class: { default: defaultClass },
@@ -163,6 +165,36 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 		}),
 		parseHTML: () => [{ tag: 'cs-formula' }],
 		renderHTML: ({ HTMLAttributes }) => ['cs-formula', HTMLAttributes],
+		/**
+		 * We want to open a formula selection modal when a formula is dragged onto the sheet
+		 */
+		onTransaction(event) {
+			const transaction = event.transaction;
+			if (transaction.getMeta('uiEvent') !== 'drop') return; // if the event is not a drop, exit
+
+			const { selection } = transaction;
+			if (
+				// if the dropped block is not a formula, or if the block already has a selected formula, exit
+				!(selection instanceof NodeSelection) ||
+				selection.node.type.name !== this.type.name ||
+				selection.node.attrs.field != ''
+			)
+				return;
+
+			// Ask which formula the new block shows; keep it on confirm, remove it on cancel.
+			const editor = this.editor;
+			const pos = selection.from;
+			formulaSelector.current = {
+				onconfirm: (formulaId) => {
+					editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, 'field', formulaId));
+					formulaSelector.current = null;
+				},
+				oncancel: () => {
+					editor.view.dispatch(editor.state.tr.delete(pos, pos + selection.node.nodeSize));
+					formulaSelector.current = null;
+				}
+			};
+		},
 		addNodeView() {
 			return ({ node }) => {
 				const dom = document.createElement('div');
