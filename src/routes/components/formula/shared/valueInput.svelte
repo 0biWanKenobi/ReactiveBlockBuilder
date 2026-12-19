@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { FormulaStatus } from './types';
+	import type { FormulaStatus } from '../types';
 
 	type ValueInputProps = {
 		formula: string;

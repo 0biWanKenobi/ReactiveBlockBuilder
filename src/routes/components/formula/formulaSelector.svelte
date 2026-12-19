@@ -12,12 +12,12 @@
 	} from '#lib/formula/fields.ts';
 	import Dialog from '#lib/components/Dialog.svelte';
 	import type { FormulaSelectorRequest } from '#lib/editor/formulaSelectorState.svelte.ts';
-	import NameInput from './formulaDialog/nameInput.svelte';
-	import { RollDraft } from './formulaDialog/rollDraft.svelte';
-	import RollSettings from './formulaDialog/rollSettings.svelte';
-	import type { FormulaStatus } from './formulaDialog/types';
-	import ValueInput from './formulaDialog/valueInput.svelte';
-	import ViewSettings from './formulaDialog/viewSettings.svelte';
+	import NameInput from './shared/nameInput.svelte';
+	import { RollDraft } from './shared/rollDraft.svelte';
+	import RollSettings from './shared/rollSettings.svelte';
+	import type { FormulaStatus } from './types';
+	import ValueInput from './shared/valueInput.svelte';
+	import ViewSettings from './shared/viewSettings.svelte';
 	import type { Editor } from '@tiptap/core';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { fly } from 'svelte/transition';

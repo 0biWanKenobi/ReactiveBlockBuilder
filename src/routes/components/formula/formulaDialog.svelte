@@ -11,12 +11,12 @@
 		formulaProblem,
 		renameField
 	} from '#lib/formula/fields';
-	import NameInput from './nameInput.svelte';
-	import { RollDraft } from './rollDraft.svelte';
-	import RollSettings from './rollSettings.svelte';
+	import NameInput from './shared/nameInput.svelte';
+	import { RollDraft } from './shared/rollDraft.svelte';
+	import RollSettings from './shared/rollSettings.svelte';
 	import type { FormulaStatus } from './types';
-	import ValueInput from './valueInput.svelte';
-	import ViewSettings from './viewSettings.svelte';
+	import ValueInput from './shared/valueInput.svelte';
+	import ViewSettings from './shared/viewSettings.svelte';
 
 	type FormulaDialogProps = {
 		open: boolean;

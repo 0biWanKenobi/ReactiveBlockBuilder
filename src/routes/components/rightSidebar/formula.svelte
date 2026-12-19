@@ -3,7 +3,7 @@
 	import { fade, slide } from 'svelte/transition';
 	import FormulaRow from '#lib/components/FormulaRow.svelte';
 	import { sheet } from '#lib/editor/editor.svelte';
-	import FormulaDialog from '../formulaDialog/formulaDialog.svelte';
+	import FormulaDialog from '../formula/formulaDialog.svelte';
 
 	type FormulaProps = {
 		fieldId: string;

@@ -4,7 +4,7 @@
 	import AddToggle from '#lib/components/AddToggle.svelte';
 	import FormulaRow from '#lib/components/FormulaRow.svelte';
 	import { removeField } from '#lib/formula/fields';
-	import FormulaDialog from '../formulaDialog/formulaDialog.svelte';
+	import FormulaDialog from '../formula/formulaDialog.svelte';
 
 	let { sheet }: { sheet: Sheet } = $props();
 
