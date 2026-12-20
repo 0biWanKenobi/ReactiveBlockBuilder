@@ -1,3 +1,4 @@
+import { clickOutside } from './browser-helpers.mjs';
 // Shared with test-custom-blocks.mjs so this regression runs in browser CI.
 export async function testContainerContextMenu(page) {
 	const canvas = page.locator('.sheet-content .tiptap').first();
@@ -137,7 +138,7 @@ export async function testContainerContextMenu(page) {
 	) {
 		throw new Error('Leaving Save must clear the enclosing-container preview');
 	}
-	await page.locator('.topbar h1').click();
+	await clickOutside(page);
 	if (await canvas.locator('[data-rbb-context-hovered]').count()) {
 		throw new Error('Outside dismissal must clear the save target');
 	}

@@ -1,3 +1,4 @@
+import { clickOutside } from './browser-helpers.mjs';
 import assert from 'node:assert/strict';
 
 export async function testCustomBlocks(page) {
@@ -24,6 +25,7 @@ export async function testCustomBlocks(page) {
 		page.locator('.slide-up').getByRole('button', { name: 'Close', exact: true }).click();
 
 	const header = page.locator('.sheet-content .sheet-header').first();
+	const originalTitle = await header.locator('.sheet-title').first().innerText();
 	await header.click({ button: 'right' });
 	const contextAction = page.getByRole('menuitem', {
 		name: 'Save as custom block',
@@ -31,7 +33,7 @@ export async function testCustomBlocks(page) {
 	});
 	await contextAction.waitFor({ state: 'visible' });
 	// Clicking elsewhere dismisses the menu without consuming the click.
-	await page.locator('.topbar h1').click();
+	await clickOutside(page);
 	await contextAction.waitFor({ state: 'hidden' });
 	// Opening the menu again must still allow its own action to run.
 	await header.click({ button: 'right' });
@@ -48,7 +50,7 @@ export async function testCustomBlocks(page) {
 	const instance = page.locator('.sheet-content [data-custom-block-type="sheet-header"]').first();
 	await instance.waitFor({ state: 'visible' });
 	const title = instance.locator('.sheet-title').first();
-	assert.match(await title.innerText(), /THE WANDERING ARTIFICER/);
+	assert.equal(await title.innerText(), originalTitle, 'Replacing keeps the original content');
 
 	// Nested text remains editable as a value, inside the expanded Sheet JSON.
 	await title.click();

@@ -1,3 +1,4 @@
+import { clickOutside } from './browser-helpers.mjs';
 import assert from 'node:assert/strict';
 
 export async function testSidePanes(runnerPage) {
@@ -169,7 +170,7 @@ export async function testSidePanes(runnerPage) {
 		);
 
 		await openInspector();
-		await page.locator('.topbar h1').click();
+		await clickOutside(page);
 		await page.waitForTimeout(550);
 		assert.equal(
 			await right.isVisible(),

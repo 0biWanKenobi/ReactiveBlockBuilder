@@ -1,3 +1,4 @@
+import { clickOutside } from './browser-helpers.mjs';
 import assert from 'node:assert/strict';
 
 export async function testDropdowns(page) {
@@ -105,7 +106,7 @@ export async function testDropdowns(page) {
 	await theme.press('Tab');
 	assert.equal(await theme.getAttribute('aria-expanded'), 'false', 'Tab closes the menu');
 	await theme.click();
-	await page.locator('.topbar h1').click();
+	await clickOutside(page);
 	assert.equal(
 		await theme.getAttribute('aria-expanded'),
 		'false',
