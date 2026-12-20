@@ -5,6 +5,10 @@
 	import PopoverMenu from '#lib/components/popover/PopoverMenu.svelte';
 	import PopoverMenuItem from '#lib/components/popover/PopoverMenuItem.svelte';
 	import { getViewState } from '#lib/viewState.svelte.ts';
+	import type { Note, Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
+	import ElementDialog from '#lib/blocks/ElementBlock/ElementDialog.svelte';
+	import { dialogState } from '#lib/blocks/ElementBlock/ElementBlock.Dialog.svelte.ts';
+	import { sheet } from '#lib/editor/editor.svelte';
 
 	type ContextMenuProps = {
 		editor: Editor;
@@ -30,9 +34,48 @@
 	let contextContainer = $state<number | null>(null);
 	let contextCoords = $state({ x: 0, y: 0 });
 	const editorMode = $derived(getViewState().mode);
+	/** Play mode: the element whose details the menu opens. */
+	let playElement = $state<{ properties: Property[]; notes: Note[] } | null>(null);
+	let detailsTab = $state<'properties' | 'notes'>('properties');
+
+	function showMenu(event: MouseEvent, source: HTMLElement) {
+		event.preventDefault();
+		contextCoords = { x: event.clientX, y: event.clientY };
+		const mode = editorMode;
+		const show = async () => {
+			await tick();
+			if (editorMode === mode) contextPopover.showPopover({ source });
+		};
+		// Register before yielding so the opening right-click cannot dismiss the menu.
+		if (event.buttons & 2) window.addEventListener('pointerup', show, { once: true });
+		else void show();
+	}
+
+	/** Play mode: any element offers its details, whatever tapping it does. */
+	function openPlay(event: MouseEvent) {
+		const dom = (event.target as Element | null)?.closest<HTMLElement>(
+			'[data-sheet-block="element"]'
+		);
+		const boundary = dom && blockBoundary(editor.view, dom);
+		const node = boundary && editor.state.doc.nodeAt(boundary.from);
+		if (!dom || node?.type.name !== 'element') {
+			closeMenu();
+			return; // elsewhere the browser's own menu stays
+		}
+		playElement = { properties: node.attrs.properties ?? [], notes: node.attrs.notes ?? [] };
+		showMenu(event, dom);
+	}
+
+	function showDetails(tab: 'properties' | 'notes') {
+		closeMenu();
+		detailsTab = tab;
+		dialogState.body = playDetails;
+		dialogState.title = 'Details';
+		dialogState.open = true;
+	}
 
 	export function open(event: MouseEvent) {
-		if (editorMode !== 'design') return;
+		if (editorMode === 'play') return openPlay(event);
 		clearSaveTarget();
 		const target = pointerBlock(editor.view, event.target);
 		const boundary = target && blockBoundary(editor.view, target);
@@ -40,7 +83,6 @@
 			closeMenu();
 			return;
 		}
-		event.preventDefault();
 		const container = target.closest('[data-sheet-block="container"]');
 		const containerBoundary =
 			container && !container.closest('[data-custom-block-type]')
@@ -52,19 +94,13 @@
 				: null;
 		editor.commands.setNodeSelection(boundary.from);
 		editor.view.focus();
-		contextCoords = { x: event.clientX, y: event.clientY };
-
-		const show = async () => {
-			await tick();
-			if (editorMode === 'design') contextPopover.showPopover({ source: target });
-		};
-		// Register before yielding so the opening right-click cannot dismiss the menu.
-		if (event.buttons & 2) window.addEventListener('pointerup', show, { once: true });
-		else void show();
+		showMenu(event, target);
 	}
 
 	$effect(() => {
-		if (editorMode === 'play') closeMenu();
+		// Each mode has its own items: switching closes whatever menu is open.
+		void editorMode;
+		closeMenu();
 	});
 </script>
 
@@ -80,17 +116,43 @@
 	positionAnchor="--block-context"
 	onbeforetoggle={(event) => event.newState === 'closed' && clearSaveTarget()}
 >
-	<PopoverMenuItem
-		label="View properties"
-		autofocus
-		onclick={(event) => {
-			// The opening click must not immediately dismiss the properties pane.
-			event.stopPropagation();
-			closeMenu();
-			onViewProperties();
-		}}
-	/>
-	{#if contextContainer !== null}
+	{#if editorMode === 'play'}
+		{#if playElement}
+			{@const hasProperties = playElement.properties.length > 0}
+			{@const hasNotes = playElement.notes.length > 0}
+			<PopoverMenuItem
+				label="Show properties"
+				disabled={!hasProperties}
+				autofocus={hasProperties}
+				onclick={(event) => {
+					// The opening click must not immediately dismiss the details dialog.
+					event.stopPropagation();
+					showDetails('properties');
+				}}
+			/>
+			<PopoverMenuItem
+				label="Show notes"
+				disabled={!hasNotes}
+				autofocus={!hasProperties && hasNotes}
+				onclick={(event) => {
+					event.stopPropagation();
+					showDetails('notes');
+				}}
+			/>
+		{/if}
+	{:else}
+		<PopoverMenuItem
+			label="View properties"
+			autofocus
+			onclick={(event) => {
+				// The opening click must not immediately dismiss the properties pane.
+				event.stopPropagation();
+				closeMenu();
+				onViewProperties();
+			}}
+		/>
+	{/if}
+	{#if editorMode === 'design' && contextContainer !== null}
 		{@const container = contextContainer}
 		<hr />
 		<PopoverMenuItem
@@ -111,6 +173,17 @@
 		/>
 	{/if}
 </PopoverMenu>
+
+{#snippet playDetails()}
+	{#if playElement}
+		<ElementDialog
+			properties={playElement.properties}
+			notes={playElement.notes}
+			{sheet}
+			tab={detailsTab}
+		/>
+	{/if}
+{/snippet}
 
 <style>
 	.context-anchor {

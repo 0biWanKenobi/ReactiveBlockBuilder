@@ -188,6 +188,26 @@ export async function testClickToRoll(page) {
 		await page.keyboard.press('Escape');
 		await innerRoll.waitFor({ state: 'detached' });
 
+		// Play-mode context menu: every element offers its details; empty tabs are disabled.
+		const menu = page.getByRole('menu', { name: 'Block actions' });
+		const menuItems = () =>
+			menu
+				.getByRole('menuitem')
+				.evaluateAll((items) => items.map((item) => `${item.textContent}:${item.disabled}`));
+		await plain.click({ button: 'right', position: { x: 4, y: 4 } });
+		await menu.waitFor({ state: 'visible' });
+		assert.deepEqual(await menuItems(), ['Show properties:true', 'Show notes:true']);
+		await page.keyboard.press('Escape');
+		await menu.waitFor({ state: 'hidden' });
+		await elements.nth(1).click({ button: 'right', position: { x: 4, y: 4 } });
+		await menu.waitFor({ state: 'visible' });
+		assert.deepEqual(await menuItems(), ['Show properties:true', 'Show notes:false']);
+		await menu.getByRole('menuitem', { name: 'Show notes' }).click();
+		await details.waitFor({ state: 'visible' });
+		assert.equal(await details.getByRole('radio', { name: 'Notes' }).isChecked(), true);
+		await details.locator('.rbb-dialog-button').click();
+		await details.waitFor({ state: 'detached' });
+
 		// On click: Nothing turns the value back into plain text.
 		await setField('LONGSWORD_DMG', { onClick: 'nothing' });
 		await rollButton.waitFor({ state: 'detached' });

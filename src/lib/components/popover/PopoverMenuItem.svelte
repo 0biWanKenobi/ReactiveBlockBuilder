@@ -25,9 +25,13 @@
 		white-space: nowrap;
 	}
 	button.selected,
-	button:hover,
+	button:enabled:hover,
 	button:focus-visible {
 		background: var(--ui-bg-hover);
 		outline: none;
+	}
+	button:disabled {
+		opacity: 0.45;
+		cursor: default;
 	}
 </style>
