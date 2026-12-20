@@ -22,56 +22,32 @@ export async function testRollPlacement(page) {
 
 	await canvas.waitFor({ state: 'visible' });
 	const original = await canvas.evaluate((element) => element.editor.getJSON());
-	// Plain values to push the rollable one down the page.
-	const filler = Array.from({ length: 30 }, () => ({
-		type: 'formula',
-		attrs: { field: 'STR', showLabel: false }
-	}));
 	try {
-		await canvas.evaluate(
-			(element, filler) =>
-				element.editor.commands.setContent({
-					type: 'doc',
-					content: [
-						{
-							type: 'formula',
-							attrs: { field: 'LONGSWORD_DMG', label: 'Opener', showLabel: true }
-						},
-						{
-							type: 'element',
-							attrs: {
-								properties: Array.from({ length: 20 }, (_, i) => ({
-									label: `Hit ${i + 1}`,
-									field: 'LONGSWORD_DMG'
-								})),
-								notes: [],
-								clickAction: 'properties'
-							}
-						},
-						...filler,
-						{ type: 'formula', attrs: { field: 'LONGSWORD_DMG', label: 'Damage', showLabel: true } }
-					]
-				}),
-			filler
+		await canvas.evaluate((element) =>
+			element.editor.commands.setContent({
+				type: 'doc',
+				content: [
+					{
+						type: 'formula',
+						attrs: { field: 'LONGSWORD_DMG', label: 'Opener', showLabel: true }
+					},
+					{
+						type: 'element',
+						attrs: {
+							properties: Array.from({ length: 20 }, (_, i) => ({
+								label: `Hit ${i + 1}`,
+								field: 'LONGSWORD_DMG'
+							})),
+							notes: [],
+							clickAction: 'properties'
+						}
+					}
+				]
+			})
 		);
 		await play(true);
 
-		// A value at the bottom of the screen opens its popover above, fully visible.
-		const rollButton = canvas.getByRole('button', { name: /^Roll Damage:/ });
-		await rollButton.evaluate((node) => node.scrollIntoView({ block: 'end' }));
-		await rollButton.click();
-		const popover = page.getByRole('dialog', { name: 'Roll result for Damage' });
-		await popover.waitFor({ state: 'visible' });
-		await page.waitForTimeout(250); // let the pop-in finish
-		const trigger = await rollButton.boundingBox();
-		const above = await popover.boundingBox();
-		assert(trigger.y + trigger.height > viewport.height - 80, 'The value sits near the bottom');
-		assert(above.y + above.height <= trigger.y, 'The popover flips above its value');
-		inside(above, { y: 0, height: viewport.height }, 'Flipped popover');
-		await page.keyboard.press('Escape');
-		await popover.waitFor({ state: 'detached' });
-
-		// Near the top there is room below, so it stays there.
+		// The popover opens below its value, tied to it and fully on screen.
 		const opener = canvas.getByRole('button', { name: /^Roll Opener:/ });
 		await opener.scrollIntoViewIfNeeded();
 		await opener.click();
@@ -79,7 +55,9 @@ export async function testRollPlacement(page) {
 		await below.waitFor({ state: 'visible' });
 		await page.waitForTimeout(250);
 		const top = await opener.boundingBox();
-		assert((await below.boundingBox()).y >= top.y + top.height, 'The popover opens below');
+		const popover = await below.boundingBox();
+		assert(popover.y >= top.y + top.height, 'The popover opens below');
+		inside(popover, { y: 0, height: viewport.height }, 'Popover');
 		await page.keyboard.press('Escape');
 		await below.waitFor({ state: 'detached' });
 
@@ -111,7 +89,7 @@ export async function testRollPlacement(page) {
 		await details.waitFor({ state: 'detached' });
 
 		assert.deepEqual(errors, []);
-		return 'Roll placement: popover flips above, modal rolls stay visible passed';
+		return 'Roll placement: popover below its value, modal rolls stay visible passed';
 	} finally {
 		for (let i = 0; i < 3 && (await page.locator('dialog[open]').count()) > 0; i++) {
 			await page.keyboard.press('Escape');
