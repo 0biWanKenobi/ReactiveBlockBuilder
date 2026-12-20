@@ -28,9 +28,13 @@
 	import { dialogState } from '#lib/blocks/ElementBlock/ElementBlock.Dialog.svelte.ts';
 	import Dialog from '#lib/components/Dialog.svelte';
 	import NavTabs from './components/navigation/navTabs.svelte';
+	import { page } from '$app/state';
 
 	const viewState = new ViewState();
+	const mode = page.url.searchParams.get('mode') == 'play' ? 'play' : 'design';
+	viewState.mode = mode;
 	setViewState(viewState);
+
 	let leftCollapsed = $state(false);
 	/* At this width the inspector becomes a bottom drawer (see sidePane.svelte); it starts
 	   closed there and closes on entering it, so it never covers the sheet unasked. */
@@ -216,7 +220,7 @@
 </svelte:head>
 
 <div class="workspace" class:playing={viewState.mode === 'play'}>
-	<Header bind:mode={viewState.mode} />
+	<Header bind:mode={() => viewState.mode, viewState.setMode} />
 
 	<div
 		class="editor-layout"
