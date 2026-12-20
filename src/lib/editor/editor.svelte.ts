@@ -12,6 +12,9 @@ const [getEditor, setSheetEditor] = createContext<Editor>();
 const initEditor = (viewState: ViewState) =>
 	setSheetEditor(
 		new Editor({
+			// No view until the canvas mounts it: node views run flushSync, which must not
+			// happen while the owning component is still initializing.
+			element: null,
 			editable: true,
 			extensions: createSheetExtensions(sheet, viewState),
 			content: sampleDocument,
