@@ -33,20 +33,23 @@ export async function testRollPlacement(page) {
 				element.editor.commands.setContent({
 					type: 'doc',
 					content: [
-						{ type: 'formula', attrs: { field: 'DAMAGE', label: 'Opener', showLabel: true } },
+						{
+							type: 'formula',
+							attrs: { field: 'LONGSWORD_DMG', label: 'Opener', showLabel: true }
+						},
 						{
 							type: 'element',
 							attrs: {
 								properties: Array.from({ length: 20 }, (_, i) => ({
 									label: `Hit ${i + 1}`,
-									field: 'DAMAGE'
+									field: 'LONGSWORD_DMG'
 								})),
 								notes: [],
 								clickAction: 'properties'
 							}
 						},
 						...filler,
-						{ type: 'formula', attrs: { field: 'DAMAGE', label: 'Damage', showLabel: true } }
+						{ type: 'formula', attrs: { field: 'LONGSWORD_DMG', label: 'Damage', showLabel: true } }
 					]
 				}),
 			filler

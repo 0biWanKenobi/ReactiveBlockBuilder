@@ -41,8 +41,8 @@ export async function testFormulaLabel(page) {
 		await page.locator('#apply-sheet-json').evaluate((element) => element.click());
 		check((await attrs()).showLabel === true, 'JSON apply stores showLabel: true');
 		check(
-			(await formula.innerText()).replace(/\s/g, '') === 'Strength:16',
-			`JSON apply must display Strength:16, got ${await formula.innerText()}`
+			(await formula.innerText()).replace(/\s/g, '') === 'Strength:18',
+			`JSON apply must display Strength:18, got ${await formula.innerText()}`
 		);
 
 		await canvas.evaluate((element) => element.editor.commands.setNodeSelection(0));
@@ -51,7 +51,7 @@ export async function testFormulaLabel(page) {
 		await label.fill('Might');
 		check((await attrs()).label === 'Might', 'Sidepane stores label edits');
 		check(
-			(await formula.innerText()).replace(/\s/g, '') === 'Might:16',
+			(await formula.innerText()).replace(/\s/g, '') === 'Might:18',
 			'Sidepane label edits update preview'
 		);
 		// The eye at the end of the label input shows or hides the label on the sheet.
@@ -63,7 +63,7 @@ export async function testFormulaLabel(page) {
 		// The Definition drawer covers the inspector; click the toggle directly.
 		await toggle.evaluate((element) => element.click());
 		check((await attrs()).showLabel === false, 'Sidepane stores showLabel: false');
-		check((await formula.innerText()).trim() === '16', 'Sidepane hides label without boolean text');
+		check((await formula.innerText()).trim() === '18', 'Sidepane hides label without boolean text');
 		check(await label.isDisabled(), 'Hidden label input is disabled');
 		check(
 			(await page.getByRole('status').filter({ hasText: 'Label hidden' }).count()) === 1,
@@ -72,9 +72,9 @@ export async function testFormulaLabel(page) {
 		await toggle.evaluate((element) => element.click());
 		check(!(await label.isDisabled()), 'Shown label input is enabled again');
 		check((await attrs()).showLabel === true, 'Sidepane stores showLabel: true');
-		check((await formula.innerText()).replace(/\s/g, '') === 'Might:16', 'Sidepane shows label');
+		check((await formula.innerText()).replace(/\s/g, '') === 'Might:18', 'Sidepane shows label');
 		await label.fill('');
-		check((await formula.innerText()).trim() === '16', 'Empty label displays no prefix');
+		check((await formula.innerText()).trim() === '18', 'Empty label displays no prefix');
 		await label.fill('Might');
 		await page.locator('#sync-sheet-json').evaluate((element) => element.click());
 		check(
@@ -88,7 +88,7 @@ export async function testFormulaLabel(page) {
 		saved.document.content[0].attrs.showLabel = false;
 		await code(JSON.stringify(saved));
 		await page.locator('#apply-sheet-json').evaluate((element) => element.click());
-		check((await formula.innerText()).trim() === '16', 'JSON apply hides label again');
+		check((await formula.innerText()).trim() === '18', 'JSON apply hides label again');
 		return 'Formula showLabel: JSON apply, sidepane toggles and JSON export passed';
 	} finally {
 		await canvas.evaluate(
@@ -196,13 +196,13 @@ export async function testCustomFormulaLabel(page) {
 					`${typeId}: sidepane must store showLabel: ${showLabel}`
 				);
 				check(
-					(await formula.innerText()).replace(/\s/g, '') === (showLabel ? 'Might:16' : '16'),
+					(await formula.innerText()).replace(/\s/g, '') === (showLabel ? 'Might:18' : '18'),
 					`${typeId}: preview must reflect showLabel: ${showLabel}`
 				);
 				await page.locator('#sync-sheet-json').evaluate((element) => element.click());
 				await page.locator('#apply-sheet-json').evaluate((element) => element.click());
 				check(
-					(await formula.innerText()).replace(/\s/g, '') === (showLabel ? 'Might:16' : '16'),
+					(await formula.innerText()).replace(/\s/g, '') === (showLabel ? 'Might:18' : '18'),
 					`${typeId}: JSON roundtrip must preserve showLabel: ${showLabel}`
 				);
 				await canvas.evaluate(

@@ -45,15 +45,15 @@ export async function testClickToRoll(page) {
 			element.editor.commands.setContent({
 				type: 'doc',
 				content: [
-					{ type: 'formula', attrs: { field: 'DAMAGE', label: 'Damage', showLabel: true } },
+					{ type: 'formula', attrs: { field: 'LONGSWORD_DMG', label: 'Damage', showLabel: true } },
 					{ type: 'formula', attrs: { field: 'STR', showLabel: false } },
 					{
 						type: 'element',
 						attrs: {
-							properties: [{ label: 'Damage', field: 'DAMAGE' }],
+							properties: [{ label: 'Damage', field: 'LONGSWORD_DMG' }],
 							notes: [{ title: 'Versatile', content: 'Two hands.' }],
 							clickAction: 'roll',
-							rollField: 'DAMAGE'
+							rollField: 'LONGSWORD_DMG'
 						}
 					},
 					{
@@ -70,7 +70,7 @@ export async function testClickToRoll(page) {
 						content: [
 							{
 								type: 'formula',
-								attrs: { field: 'DAMAGE', label: 'Inner', showLabel: true }
+								attrs: { field: 'LONGSWORD_DMG', label: 'Inner', showLabel: true }
 							}
 						]
 					}
@@ -96,18 +96,18 @@ export async function testClickToRoll(page) {
 			'Roll formula'
 		);
 		const picker = inspector.getByRole('combobox', { name: 'Formula to roll', exact: true });
-		assert.equal(await picker.inputValue(), 'DAMAGE');
+		assert.equal(await picker.inputValue(), 'LONGSWORD_DMG');
 		await picker.click();
 		const groups = await inspector
 			.getByRole('group')
 			.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label')));
 		assert.deepEqual(groups, ['In this element', 'Other formulas']);
-		await picker.fill('dam');
+		await picker.fill('longsword_d');
 		assert.deepEqual(
 			await inspector
 				.getByRole('option')
 				.evaluateAll((nodes) => nodes.map((node) => node.id.split('-').at(-1))),
-			['DAMAGE']
+			['LONGSWORD_DMG']
 		);
 		await page.keyboard.press('Enter');
 		assert.equal(
@@ -115,7 +115,7 @@ export async function testClickToRoll(page) {
 				(element, pos) => element.editor.state.doc.nodeAt(pos).attrs.rollField,
 				elementPos
 			),
-			'DAMAGE'
+			'LONGSWORD_DMG'
 		);
 		await page.keyboard.press('Escape');
 
@@ -161,7 +161,7 @@ export async function testClickToRoll(page) {
 		// Elements: roll with a Details way out, or open the details on the chosen tab.
 		const elements = canvas.locator('.rbb-element-block');
 		await elements.nth(0).click();
-		const elementRoll = page.getByRole('dialog', { name: 'Roll result for DAMAGE' });
+		const elementRoll = page.getByRole('dialog', { name: 'Roll result for LONGSWORD_DMG' });
 		await elementRoll.waitFor({ state: 'visible' });
 		await elementRoll.getByRole('button', { name: 'Details', exact: true }).click();
 		const details = page.locator('dialog.rbb-dialog');
@@ -189,7 +189,7 @@ export async function testClickToRoll(page) {
 		await innerRoll.waitFor({ state: 'detached' });
 
 		// On click: Nothing turns the value back into plain text.
-		await setField('DAMAGE', { onClick: 'nothing' });
+		await setField('LONGSWORD_DMG', { onClick: 'nothing' });
 		await rollButton.waitFor({ state: 'detached' });
 		assert.equal(await damage.locator('.rbb-formula-value').count(), 1);
 
@@ -200,7 +200,7 @@ export async function testClickToRoll(page) {
 		for (let i = 0; i < 3 && (await page.locator('dialog[open]').count()) > 0; i++) {
 			await page.keyboard.press('Escape');
 		}
-		await setField('DAMAGE', { onClick: null });
+		await setField('LONGSWORD_DMG', { onClick: null });
 		await removeField('PERCEPTION');
 		if ((await editorMode.getByRole('button', { name: 'Design' }).count()) > 0) await play(false);
 		await canvas.evaluate(

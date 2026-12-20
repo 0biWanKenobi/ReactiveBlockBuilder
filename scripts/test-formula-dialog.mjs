@@ -115,7 +115,7 @@ export async function testFormulaDialog(page) {
 		// Edit: bonus to a base die, shown as dots.
 		await palette.getByRole('button', { name: 'Edit formula SAVE', exact: true }).click();
 		await choose('On click', 'Roll');
-		await choose('Base die', 'DAMAGE');
+		await choose('Base die', 'LONGSWORD_DMG');
 		await choose('View', 'Dots');
 		await dialog.getByRole('textbox', { name: 'Dot', exact: true }).fill('★');
 		await dialog.getByRole('button', { name: 'Save', exact: true }).click();
@@ -123,7 +123,7 @@ export async function testFormulaDialog(page) {
 		const save = (await sheetState()).SAVE;
 		check(
 			save.roll === 'bonus' &&
-				save.baseDie === 'DAMAGE' &&
+				save.baseDie === 'LONGSWORD_DMG' &&
 				save.view === 'dots' &&
 				save.dot === '★',
 			`SAVE stores its roll and view, got ${JSON.stringify(save)}`
@@ -136,19 +136,22 @@ export async function testFormulaDialog(page) {
 		);
 		const saveBlock = canvas.locator('.rbb-formula').nth(1);
 		check(
-			(await saveBlock.locator('.rbb-formula-value').innerText()).trim() === '★★★★★',
-			'The dots view shows the value (3 + 2) as five dots'
+			(await saveBlock.locator('.rbb-formula-value').innerText()).trim() === '★★★★★★',
+			'The dots view shows the value (4 + 2) as six dots'
 		);
 
 		// A formula with dice that should not roll stores onClick "nothing".
-		await palette.getByRole('button', { name: 'Edit formula DAMAGE', exact: true }).click();
+		await palette.getByRole('button', { name: 'Edit formula LONGSWORD_DMG', exact: true }).click();
 		await choose('On click', 'Nothing');
 		await dialog
 			.getByRole('combobox', { name: 'Roll', exact: true })
 			.waitFor({ state: 'detached' });
 		await dialog.getByRole('button', { name: 'Save', exact: true }).click();
 		await dialog.waitFor({ state: 'detached' });
-		check((await sheetState()).DAMAGE.onClick === 'nothing', 'DAMAGE stores On click: Nothing');
+		check(
+			(await sheetState()).LONGSWORD_DMG.onClick === 'nothing',
+			'LONGSWORD_DMG stores On click: Nothing'
+		);
 
 		// Rename: expressions, base-die links and block references follow.
 		await palette.getByRole('button', { name: 'Edit formula STR_MOD', exact: true }).click();
@@ -163,7 +166,10 @@ export async function testFormulaDialog(page) {
 		const renamed = await sheetState();
 		check(!renamed.STR_MOD && !!renamed.STRENGTH_MOD, 'STR_MOD is renamed');
 		check(renamed.SAVE.formula === '{STRENGTH_MOD} + 2', 'References to it are rewritten');
-		check(renamed.DAMAGE.formula.includes('{STRENGTH_MOD}'), 'DAMAGE follows the rename');
+		check(
+			renamed.LONGSWORD_DMG.formula.includes('{STRENGTH_MOD}'),
+			'LONGSWORD_DMG follows the rename'
+		);
 		check((await blockField(0)) === 'STRENGTH_MOD', 'The block follows the rename');
 
 		// Right sidebar: same row, no delete.
@@ -181,14 +187,17 @@ export async function testFormulaDialog(page) {
 		);
 
 		// Delete arms first, then removes; SAVE loses its base die and reverts.
-		const remove = palette.getByRole('button', { name: 'Delete formula DAMAGE', exact: true });
+		const remove = palette.getByRole('button', {
+			name: 'Delete formula LONGSWORD_DMG',
+			exact: true
+		});
 		await remove.click();
-		check(!!(await sheetState()).DAMAGE, 'The first click only arms the delete');
+		check(!!(await sheetState()).LONGSWORD_DMG, 'The first click only arms the delete');
 		await palette
-			.getByRole('button', { name: 'Confirm: Delete formula DAMAGE', exact: true })
+			.getByRole('button', { name: 'Confirm: Delete formula LONGSWORD_DMG', exact: true })
 			.click();
 		const after = await sheetState();
-		check(!after.DAMAGE, 'The second click deletes DAMAGE');
+		check(!after.LONGSWORD_DMG, 'The second click deletes LONGSWORD_DMG');
 		check(!after.SAVE.roll && !after.SAVE.baseDie, 'SAVE drops its base die and reverts');
 		return 'Formula dialog: search, create, validate, roll/view, rename, delete passed';
 	} finally {

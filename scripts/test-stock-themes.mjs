@@ -121,7 +121,7 @@ export async function testStockThemes(page) {
 	// Stock styles also apply inside the definition preview.
 	await replace(css);
 	await page.locator('.slide-up').getByRole('button', { name: 'Close', exact: true }).click();
-	await canvas.locator('.sheet-footer').click({ button: 'right', position: { x: 4, y: 4 } });
+	await canvas.locator('.sheet-identity').click({ button: 'right', position: { x: 4, y: 4 } });
 	await page.getByRole('menuitem', { name: 'Save as custom block', exact: true }).click();
 	const modal = page.getByRole('dialog', { name: 'Custom block definition editor' });
 	await modal.waitFor();

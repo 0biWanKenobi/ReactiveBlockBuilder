@@ -10,7 +10,7 @@ export async function testContainerContextMenu(page) {
 			edge: 'top',
 			gap: true,
 			classes: 'stats-grid',
-			children: ['stat-card', 'stat-card', 'stat-card', 'stat-card']
+			children: Array(6).fill('stat-card')
 		},
 		{
 			selector: '.stats-grid',
@@ -18,7 +18,7 @@ export async function testContainerContextMenu(page) {
 			edge: 'bottom',
 			gap: true,
 			classes: 'stats-grid',
-			children: ['stat-card', 'stat-card', 'stat-card', 'stat-card']
+			children: Array(6).fill('stat-card')
 		},
 		{
 			selector: '.stat-card',

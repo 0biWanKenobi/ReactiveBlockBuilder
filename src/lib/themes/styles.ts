@@ -66,10 +66,23 @@ export const themeSections = {
   border-bottom: 1px solid var(--sheet-border-divider);
   padding-bottom: 18px;
 }
-.sheet-content .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
+.sheet-content .sheet-identity { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin-bottom: 24px; }
+.sheet-content .identity-details { flex: 1 1 280px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 24px; }
+.sheet-content .stats-grid { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 14px; }
 .sheet-content .stat-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--sheet-border); border-radius: var(--sheet-radius-lg); background: var(--sheet-surface); padding: 18px 8px; min-height: 125px; }
+.sheet-content .vitals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 14px; }
+.sheet-content .vital-card { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 1px solid var(--sheet-border); border-radius: var(--sheet-radius-md); background: var(--sheet-surface); padding: 10px 6px; text-align: center; }
+.sheet-content .sheet-section { margin-top: 26px; display: flex; flex-direction: column; gap: 10px; }
+.sheet-content .check-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 24px; }
+.sheet-content .check-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px dotted var(--sheet-border-divider); }
+.sheet-content .slot-row { display: flex; align-items: center; gap: 8px; }
+.sheet-content .element-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.sheet-content .diary-entry { display: flex; flex-direction: column; gap: 6px; }
 .sheet-content .sheet-footer { margin-top: 26px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-@media (max-width: 720px) {
+@media (max-width: 900px) {
+  .sheet-content .stats-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@media (max-width: 620px) {
   .sheet-content .stats-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
 `
@@ -81,6 +94,10 @@ export const themeSections = {
 .sheet-content .sheet-subtitle { display: block; color: var(--sheet-text-muted); font-size: .9rem; margin-top: 4px; }
 .sheet-content .stat-label { font-size: .68rem; letter-spacing: .12em; color: var(--sheet-text-control); font-weight: bold; }
 .sheet-content .sheet-note { font-size: .85rem; color: var(--sheet-text-muted); }
+.sheet-content .sheet-heading { display: block; border-bottom: 1px solid var(--sheet-border-divider); padding-bottom: 4px; font-size: .78rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; color: var(--sheet-accent-strong); }
+.sheet-content .row-label { font-size: .85rem; color: var(--sheet-text-control); }
+.sheet-content .slot-row .row-label { min-width: 140px; }
+.sheet-content .diary-title { font-size: .92rem; font-weight: 700; }
 `
 	},
 	formula: {
@@ -109,6 +126,7 @@ export const themeSections = {
 .sheet-content .rbb-roll-popover button:focus-visible { outline: 2px solid var(--sheet-surface); outline-offset: 2px; }
 .sheet-content .stat-number { font-size: 1.4rem; font-weight: 750; }
 .sheet-content .stat-mod { font-size: .85rem; color: var(--sheet-text-control); }
+.sheet-content .row-value { font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 `
 	},
 	image: {
@@ -117,6 +135,7 @@ export const themeSections = {
 .sheet-content .rbb-image { display: block; max-width: 100%; height: auto; }
 .sheet-content .rbb-empty-image { display: inline-block; border: 1px dashed var(--sheet-accent-soft); padding: 16px; color: var(--sheet-text-muted); font-size: .8rem; }
 .sheet-content .sheet-image img { max-width: 100%; border-radius: var(--sheet-radius-md); }
+.sheet-content .sheet-avatar img { width: 132px; aspect-ratio: 1; object-fit: cover; }
 `
 	},
 	checkmark: {
@@ -129,6 +148,7 @@ export const themeSections = {
 .custom-cb:focus-visible { outline: 2px solid var(--sheet-focus); outline-offset: 2px; }
 .rbb-checkmark-label { display: flex; align-items: center; column-gap: 8px; }
 .rbb-checkmark-text { font-size: .85rem; color: var(--sheet-text-control);}
+.sheet-content .prof-check .custom-cb { order: -1; }
 `
 	},
 	element: {
