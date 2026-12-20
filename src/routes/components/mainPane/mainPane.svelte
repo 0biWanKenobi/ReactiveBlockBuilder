@@ -243,5 +243,14 @@
 			width: 100%;
 			overflow: visible;
 		}
+		/* Play mode on mobile: the sheet takes the whole width, unframed. */
+		.main-pane.playing {
+			padding: 0;
+		}
+		.playing .sheet-frame {
+			border: 0;
+			border-radius: 0;
+			box-shadow: none;
+		}
 	}
 </style>
