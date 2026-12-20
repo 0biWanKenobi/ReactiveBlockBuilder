@@ -160,9 +160,8 @@
 		gap: 6px;
 	}
 	/* While one note is open, the others shrink to their title and one line. */
-	.notes-list:has(:global(details[open])) :global(details:not([open]) .rbb-element-note-preview) {
-		line-clamp: 1;
-		-webkit-line-clamp: 1;
+	.notes-list:has(:global(details[open])) :global(details:not([open]) .rbb-element-note-content) {
+		--preview-lines: 1;
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.panel {

@@ -193,7 +193,7 @@ export const themeSections = {
 .rbb-dialog .rbb-element-note summary:focus-visible { outline: 2px solid var(--sheet-focus); outline-offset: 2px; }
 .rbb-dialog .rbb-element-note-title { font-weight: 700; font-size: .88rem; }
 .rbb-dialog .rbb-element-note-chevron { color: var(--sheet-text-muted); }
-.rbb-dialog .rbb-element-note-preview, .rbb-dialog .rbb-element-note-content { font-size: .8rem; line-height: 1.55; color: var(--sheet-text-control); }
+.rbb-dialog .rbb-element-note-content { font-size: .8rem; line-height: 1.55; color: var(--sheet-text-control); }
 .rbb-dialog .rbb-element-empty { font-size: .82rem; font-style: italic; color: var(--sheet-text-muted); }
 `
 	},
