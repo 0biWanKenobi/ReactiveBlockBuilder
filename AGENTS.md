@@ -15,6 +15,11 @@ Tests live in `scripts/`, not next to the source.
   Chromium at 1440x900, a fresh context per scenario, and its own Vite on
   port 5189. Set `BASE_URL` to use an app that is already running.
   Navigate with relative URLs (`page.goto('/')`), never a fixed host.
+- Vite often misses edits made in quick succession (several edits to one file,
+  or edits by shell commands) and keeps serving a stale module. When done
+  editing, `touch` every changed file before checking a running app or
+  running browser scenarios. If the app still behaves as before the change,
+  compare `curl -s localhost:5173/src/<file>` with the file on disk.
 - Type and Svelte checks: `bun run check`. Formatting and lint: `bun run lint`.
 
 ## Agent skills
