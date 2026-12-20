@@ -113,7 +113,9 @@
 
 <style>
 	.center-header-actions {
-		transition: transform var(--ui-animation);
+		transition:
+			transform,
+			height var(--ui-animation);
 		transform: translateX(0);
 
 		:global(.switch button:nth-child(2)) {
@@ -124,7 +126,9 @@
 
 	.topbar {
 		--ui-animation: 460ms cubic-bezier(0.2, 0.7, 0.2, 1);
-		transition: padding var(--ui-animation);
+		transition:
+			padding,
+			gap var(--ui-animation);
 		interpolate-size: allow-keywords;
 		:global(.switch:nth-child(2)) {
 			transition: all var(--ui-animation);
@@ -143,8 +147,11 @@
 
 	.topbar.playing {
 		padding: 5px 30px;
+		gap: 0;
 		.center-header-actions {
 			transform: translateY(-90px);
+			height: 0;
+			gap: 0;
 		}
 
 		:global(.switch:nth-child(2)) {
