@@ -250,7 +250,13 @@
 			/>
 		</SidePane>
 
-		<div class="tab-slider" style:--tab={activeTab}>
+		<!-- Switch tabs by scrolling, never by translating them: a transformed tab becomes the
+		     containing block of position: fixed descendants, which misplaces the context menu
+		     and the block drag handles. -->
+		<div
+			class="tab-slider"
+			{@attach (slider) => slider.scrollTo({ left: activeTab * slider.clientWidth })}
+		>
 			<div class="tab-element" inert={activeTab !== 0}>
 				<MainPane
 					{library}
@@ -378,15 +384,16 @@
 		display: flex;
 		min-width: 0;
 		min-height: 0;
+		/* Tabs sit side by side; the slider scrolls to the active one (see the markup note). */
 		overflow: hidden;
-		/* Tabs sit side by side; all shift together so the active one fills the column. */
+		scroll-snap-type: x mandatory; /* stays on the active tab when resized */
+		scroll-behavior: smooth;
 		.tab-element {
 			flex: 0 0 100%;
 			min-width: 0;
 			display: flex;
 			flex-direction: column; /* lets .main-pane scroll */
-			translate: calc(-100% * var(--tab));
-			transition: translate 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+			scroll-snap-align: start;
 		}
 	}
 
@@ -417,9 +424,11 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.editor-layout,
-		.tab-element {
+		.editor-layout {
 			transition-duration: 0ms;
+		}
+		.tab-slider {
+			scroll-behavior: auto;
 		}
 	}
 
