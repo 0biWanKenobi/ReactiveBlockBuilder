@@ -38,11 +38,7 @@
 	let definitionMenu: HTMLDivElement;
 </script>
 
-<header class="topbar">
-	<div>
-		<h1>Character Sheet Designer</h1>
-		<p>Build a sheet with your own style and reactive properties.</p>
-	</div>
+<header class="topbar" class:playing={mode == 'play'}>
 	<div class="center-header-actions">
 		<Switch
 			values={['sheet', 'JSON', 'CSS'] satisfies Tab[]}
@@ -59,7 +55,7 @@
 			}
 			aria-label="Tabs"
 		/>
-		<div>
+		<div class="sheet-actions">
 			<Button title="Save" onclick={save}>💾</Button>
 			<Button title="Export" onclick={() => workspace.exportArchive()}>📤</Button>
 			<input
@@ -117,9 +113,51 @@
 
 <style>
 	.center-header-actions {
+		transition: transform var(--ui-animation);
+		transform: translateX(0);
+
 		:global(.switch button:nth-child(2)) {
 			/** open the sheet JSON or the formulas one*/
 			anchor-name: --definition-kind-menu;
+		}
+	}
+
+	.topbar {
+		--ui-animation: 460ms cubic-bezier(0.2, 0.7, 0.2, 1);
+		transition: padding var(--ui-animation);
+		interpolate-size: allow-keywords;
+		:global(.switch:nth-child(2)) {
+			transition: all var(--ui-animation);
+			transition-property: gap, padding;
+
+			:global(button) {
+				white-space: nowrap;
+			}
+
+			:global(button:nth-child(2)) {
+				transition: all var(--ui-animation);
+				transition-property: width, padding, border-width, opacity;
+			}
+		}
+	}
+
+	.topbar.playing {
+		padding: 5px 30px;
+		.center-header-actions {
+			transform: translateY(-90px);
+		}
+
+		:global(.switch:nth-child(2)) {
+			padding: 0;
+			gap: 0px;
+		}
+
+		:global(.switch:nth-child(2) button:nth-child(2)) {
+			width: 0;
+			padding: 0;
+			border-width: 0;
+			opacity: 0;
+			overflow: hidden;
 		}
 	}
 
@@ -132,16 +170,20 @@
 		padding: 24px 30px;
 		background: var(--ui-header-bg);
 		color: var(--ui-header-text);
-		p {
-			margin: 0;
-			font-size: 0.87rem;
-			color: var(--ui-header-text-muted);
-		}
-	}
 
-	h1 {
-		margin: 5px 0 3px;
-		font-size: 1.7rem;
+		.sheet-actions {
+			:global(label),
+			:global(button) {
+				border: 1px solid var(--ui-border-control);
+				border-radius: var(--ui-radius-m);
+				background: var(--ui-bg-sunken);
+				color: var(--ui-text-muted);
+				padding: 8px 11px;
+				font: inherit;
+				font-size: 0.76rem;
+				cursor: pointer;
+			}
+		}
 	}
 
 	.center-header-actions {
@@ -150,17 +192,6 @@
 		align-items: center;
 		flex-wrap: wrap;
 		column-gap: 10px;
-	}
-
-	.topbar :global(#file-open-btn) {
-		border: 1px solid var(--ui-border-control);
-		border-radius: var(--ui-radius-m);
-		background: var(--ui-bg-panel);
-		color: var(--ui-text-muted);
-		padding: 8px 11px;
-		font: inherit;
-		font-size: 0.76rem;
-		cursor: pointer;
 	}
 
 	@media (max-width: 620px) {
