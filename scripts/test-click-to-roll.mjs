@@ -63,6 +63,16 @@ export async function testClickToRoll(page) {
 							notes: [{ title: 'Second Wind', content: 'Heal.' }],
 							clickAction: 'notes'
 						}
+					},
+					{
+						type: 'element',
+						attrs: { properties: [], notes: [], clickAction: 'nothing' },
+						content: [
+							{
+								type: 'formula',
+								attrs: { field: 'DAMAGE', label: 'Inner', showLabel: true }
+							}
+						]
 					}
 				]
 			})
@@ -165,6 +175,18 @@ export async function testClickToRoll(page) {
 		assert.equal(await details.getByRole('radio', { name: 'Notes' }).isChecked(), true);
 		await details.locator('.rbb-dialog-button').click();
 		await details.waitFor({ state: 'detached' });
+
+		// Do nothing: a plain block, while the formulas inside it still roll on their own.
+		const plain = elements.nth(2);
+		assert.equal(await plain.getAttribute('role'), null, 'A "do nothing" element is no button');
+		await plain.click({ position: { x: 4, y: 4 } });
+		await page.waitForTimeout(200);
+		assert.equal(await page.locator('dialog[open]').count(), 0, 'Tapping it opens nothing');
+		await plain.getByRole('button', { name: /^Roll Inner:/ }).click();
+		const innerRoll = page.getByRole('dialog', { name: 'Roll result for Inner' });
+		await innerRoll.waitFor({ state: 'visible' });
+		await page.keyboard.press('Escape');
+		await innerRoll.waitFor({ state: 'detached' });
 
 		// On click: Nothing turns the value back into plain text.
 		await setField('DAMAGE', { onClick: 'nothing' });

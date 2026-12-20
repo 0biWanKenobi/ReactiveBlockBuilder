@@ -22,7 +22,7 @@
 	};
 
 	/** What tapping the block does in Play mode. */
-	export type ElementClick = 'properties' | 'notes' | 'roll';
+	export type ElementClick = 'properties' | 'notes' | 'roll' | 'nothing';
 
 	type ElementBlockProps = {
 		properties: Property[];
@@ -52,8 +52,8 @@
 			? canRoll(sheet, rollField)
 				? 'roll'
 				: 'properties'
-			: clickAction === 'notes'
-				? 'notes'
+			: clickAction === 'notes' || clickAction === 'nothing'
+				? clickAction
 				: 'properties'
 	);
 	const expression = $derived.by(() => {
@@ -90,7 +90,7 @@
 		e.stopPropagation();
 
 		if (action === 'roll') rollOpen = !rollOpen;
-		else openDetails(action);
+		else if (action !== 'nothing') openDetails(action);
 	};
 
 	let detailsTab = $state<'properties' | 'notes'>('properties');
@@ -104,7 +104,9 @@
 	}
 </script>
 
-{#if isPlayMode}
+<!-- "nothing" keeps the plain block in Play mode too: no button role, tip or pointer, while
+     rollable formulas inside it still roll on their own. -->
+{#if isPlayMode && action !== 'nothing'}
 	<div class="anchor">
 		<Button
 			elemType="div"

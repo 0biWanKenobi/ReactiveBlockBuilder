@@ -24,7 +24,8 @@
 	const clickOptions = [
 		{ label: 'Show properties', value: 'properties' },
 		{ label: 'Show notes', value: 'notes' },
-		{ label: 'Roll formula', value: 'roll' }
+		{ label: 'Roll formula', value: 'roll' },
+		{ label: 'Do nothing', value: 'nothing' }
 	] as const satisfies readonly { label: string; value: ElementClick }[];
 
 	const expression = (id: string) => {
@@ -51,7 +52,9 @@
 				: 'Pick the formula to roll. Until then, tapping shows the properties.'
 			: clickAction === 'notes'
 				? 'Tapping opens the details on the Notes tab.'
-				: 'Tapping opens the details on the Properties tab.'
+				: clickAction === 'nothing'
+					? 'Tapping does nothing. Rollable formulas inside the element still roll on their own.'
+					: 'Tapping opens the details on the Properties tab.'
 	);
 </script>
 
