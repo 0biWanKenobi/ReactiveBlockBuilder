@@ -27,6 +27,7 @@
 	import { createWorkspace, setWorkspace } from '#lib/workspace/workspace.svelte.ts';
 	import { dialogState } from '#lib/blocks/ElementBlock/ElementBlock.Dialog.svelte.ts';
 	import Dialog from '#lib/components/Dialog.svelte';
+	import NavTabs from './components/navigation/navTabs.svelte';
 
 	const viewState = new ViewState();
 	setViewState(viewState);
@@ -75,6 +76,8 @@
 			editor.destroy();
 		};
 	});
+
+	let activeTab = $state(0);
 
 	function startNewDefinition(pos: number) {
 		const node = editor.state.doc.nodeAt(pos);
@@ -247,16 +250,31 @@
 			/>
 		</SidePane>
 
-		<MainPane
-			{library}
-			{themeStyles}
-			bind:activeStylesheet
-			bind:message
-			onSaveAsCustomBlock={startNewDefinition}
-			onViewProperties={() => {
-				rightCollapsed = false;
-				rightDismissed = false;
-			}}
+		<div class="tab-slider" style:--tab={activeTab}>
+			<div class="tab-element" inert={activeTab !== 0}>
+				<MainPane
+					{library}
+					{themeStyles}
+					bind:activeStylesheet
+					bind:message
+					onSaveAsCustomBlock={startNewDefinition}
+					onViewProperties={() => {
+						rightCollapsed = false;
+						rightDismissed = false;
+					}}
+				/>
+			</div>
+			<div class="tab-element" inert={activeTab !== 1}>
+				<div class="mock_tab">Mock contents</div>
+			</div>
+		</div>
+
+		<NavTabs
+			bind:activeTab
+			items={[
+				{ pos: 1, title: 'Tab 2' },
+				{ pos: 0, title: 'Tab 1' }
+			]}
 		/>
 
 		{#if dialogState.open}
@@ -348,10 +366,28 @@
 	:global(textarea) {
 		font: inherit;
 	}
+
 	.workspace {
 		display: flex;
 		flex-direction: column;
 		height: 100dvh;
+	}
+
+	.tab-slider {
+		grid-area: 1 / 2;
+		display: flex;
+		min-width: 0;
+		min-height: 0;
+		overflow: hidden;
+		/* Tabs sit side by side; all shift together so the active one fills the column. */
+		.tab-element {
+			flex: 0 0 100%;
+			min-width: 0;
+			display: flex;
+			flex-direction: column; /* lets .main-pane scroll */
+			translate: calc(-100% * var(--tab));
+			transition: translate 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+		}
 	}
 
 	.editor-layout {
@@ -362,6 +398,7 @@
 		grid-template-columns: var(--left-pane-width) minmax(0, 1fr) var(--right-pane-width);
 		align-items: stretch;
 		min-height: 0;
+		overflow-x: clip;
 		transition: grid-template-columns 460ms cubic-bezier(0.2, 0.7, 0.2, 1);
 	}
 
@@ -380,7 +417,8 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.editor-layout {
+		.editor-layout,
+		.tab-element {
 			transition-duration: 0ms;
 		}
 	}

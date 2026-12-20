@@ -116,7 +116,6 @@
 		outline-offset: 2px;
 	}
 	.main-pane {
-		grid-area: 1 / 2;
 		display: flex;
 		flex-direction: column;
 		padding: 23px;
