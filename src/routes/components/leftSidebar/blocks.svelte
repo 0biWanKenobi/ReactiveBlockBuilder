@@ -29,41 +29,43 @@
 	let customBlocksTitle: HTMLElement;
 </script>
 
-<details bind:open={stockOpen}>
-	<summary class="panel-heading">
-		Stock
-		{@render HelpIcon('stock-help', headerBlocksTitle)}
-	</summary>
-	<div class="section-body">
-		{@render stockBlockPalette()}
-	</div>
-</details>
-<details bind:open={customOpen}>
-	<summary class="panel-heading">
-		Custom <span class="count">{customBlockNr}</span>
-		{@render HelpIcon('custom-help', customBlocksTitle)}
-	</summary>
-	<div class="section-body">
-		<div class="property">
-			<span>After saving a custom block</span>
-			<Dropdown
-				label="After saving a custom block"
-				bind:value={saveBehavior}
-				options={[
-					{ value: 'ask', label: 'Ask every time' },
-					{ value: 'replace', label: 'Replace original with custom block' },
-					{ value: 'keep', label: 'Keep original unchanged' }
-				]}
-				fullWidth
-			/>
+<div class="blocks-section">
+	{@render HelpIcon('stock-help', 'Stock Blocks: help', headerBlocksTitle)}
+	<details bind:open={stockOpen}>
+		<summary class="panel-heading">Stock </summary>
+		<div class="section-body">
+			{@render stockBlockPalette()}
 		</div>
-		{#if customBlockNr}
-			{@render customBlockPalette()}
-		{:else}
-			<p class="muted">Custom blocks you save will appear here.</p>
-		{/if}
-	</div>
-</details>
+	</details>
+</div>
+<div class="blocks-section">
+	{@render HelpIcon('custom-help', 'Custom Blocks: help', customBlocksTitle)}
+	<details bind:open={customOpen}>
+		<summary class="panel-heading">
+			Custom <span class="count">{customBlockNr}</span>
+		</summary>
+		<div class="section-body">
+			<div class="property">
+				<span>After saving a custom block</span>
+				<Dropdown
+					label="After saving a custom block"
+					bind:value={saveBehavior}
+					options={[
+						{ value: 'ask', label: 'Ask every time' },
+						{ value: 'replace', label: 'Replace original with custom block' },
+						{ value: 'keep', label: 'Keep original unchanged' }
+					]}
+					fullWidth
+				/>
+			</div>
+			{#if customBlockNr}
+				{@render customBlockPalette()}
+			{:else}
+				<p class="muted">Custom blocks you save will appear here.</p>
+			{/if}
+		</div>
+	</details>
+</div>
 
 <PopoverMenu bind:to={headerBlocksTitle} ariaLabel="Help" positionAnchor="--block-palette-help">
 	<p class="muted">
@@ -81,12 +83,14 @@
 	</p>
 </PopoverMenu>
 
-{#snippet HelpIcon(className: string, trigger: HTMLElement)}
+{#snippet HelpIcon(className: string, label: string, trigger: HTMLElement)}
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<span
 		class={['help', className]}
 		tabindex="0"
-		role="link"
-		aria-label="Help"
+		role="tooltip"
+		aria-label={label}
 		onclick={(event) => event.preventDefault()}
 		onkeydown={(event) => event.key === 'Enter' && event.preventDefault()}
 		{@attach popoverTrigger(() => trigger)}
@@ -96,6 +100,17 @@
 {/snippet}
 
 <style>
+	.blocks-section {
+		position: relative;
+		.panel-heading {
+			margin-left: 20px;
+		}
+		.help {
+			position: absolute;
+			top: 12px;
+		}
+	}
+
 	details {
 		border-bottom: 1px solid var(--ui-border);
 		interpolate-size: allow-keywords;
