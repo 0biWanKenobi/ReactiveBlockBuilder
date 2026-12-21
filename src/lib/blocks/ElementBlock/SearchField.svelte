@@ -10,7 +10,7 @@
 <label class="rbb-element-search">
 	<span class="visually-hidden">{label}</span>
 	<svg inline-src="search" class="rbb-element-search-icon" />
-	<input type="search" placeholder={label} bind:value />
+	<input name={label} type="search" placeholder={label} bind:value />
 </label>
 
 <style>
