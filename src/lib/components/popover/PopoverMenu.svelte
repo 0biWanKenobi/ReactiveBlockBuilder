@@ -5,11 +5,11 @@
 	type DivProps = Partial<NativeProps<'div'>>;
 
 	type PopoverMenuProps = {
-		to: HTMLElement;
+		to?: HTMLElement;
 		ariaLabel: string;
 		positionAnchor: string;
 		children: Snippet;
-	} & Omit<DivProps, 'class' | 'popover' | 'role' | 'aria-label'>;
+	} & Omit<DivProps, 'class' | 'popover' | 'aria-label'>;
 
 	let {
 		to = $bindable(),

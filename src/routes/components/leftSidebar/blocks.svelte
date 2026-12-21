@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { popoverTrigger } from '#lib/attachments/popoverTrigger.ts';
 	import Dropdown from '#lib/components/Dropdown.svelte';
 	import PopoverMenu from '#lib/components/popover/PopoverMenu.svelte';
 	import type { SaveBehavior } from './leftSidebar.svelte';
@@ -22,27 +21,22 @@
 		stockBlockPalette,
 		customBlockPalette
 	}: BlocksProps = $props();
-
-	// svelte-ignore non_reactive_update
-	let headerBlocksTitle: HTMLElement;
-	// svelte-ignore non_reactive_update
-	let customBlocksTitle: HTMLElement;
 </script>
 
 <div class="blocks-section">
-	{@render HelpIcon('stock-help', 'Stock Blocks: help', headerBlocksTitle)}
+	{@render HelpIcon('stock-help', 'Stock Blocks: help', 'stock-help-popover')}
 	<details bind:open={stockOpen}>
-		<summary class="panel-heading">Stock </summary>
+		<summary class="panel-heading"><span>Stock </span></summary>
 		<div class="section-body">
 			{@render stockBlockPalette()}
 		</div>
 	</details>
 </div>
 <div class="blocks-section">
-	{@render HelpIcon('custom-help', 'Custom Blocks: help', customBlocksTitle)}
+	{@render HelpIcon('custom-help', 'Custom Blocks: help', 'custom-help-popover')}
 	<details bind:open={customOpen}>
 		<summary class="panel-heading">
-			Custom <span class="count">{customBlockNr}</span>
+			<span>Custom <span class="count">{customBlockNr}</span></span>
 		</summary>
 		<div class="section-body">
 			<div class="property">
@@ -67,14 +61,20 @@
 	</details>
 </div>
 
-<PopoverMenu bind:to={headerBlocksTitle} ariaLabel="Help" positionAnchor="--block-palette-help">
+<PopoverMenu
+	id="stock-help-popover"
+	role="tooltip"
+	ariaLabel="Help"
+	positionAnchor="--block-palette-help"
+>
 	<p class="muted">
 		Drag blocks onto the sheet, inside containers or between blocks.<br />Use the canvas gutters for
 		top-level placement.
 	</p>
 </PopoverMenu>
 <PopoverMenu
-	bind:to={customBlocksTitle}
+	id="custom-help-popover"
+	role="tooltip"
 	ariaLabel="Help"
 	positionAnchor="--customblock-palette-help"
 >
@@ -83,31 +83,28 @@
 	</p>
 </PopoverMenu>
 
-{#snippet HelpIcon(className: string, label: string, trigger: HTMLElement)}
-	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-	<span
-		class={['help', className]}
-		tabindex="0"
-		role="tooltip"
-		aria-label={label}
-		onclick={(event) => event.preventDefault()}
-		onkeydown={(event) => event.key === 'Enter' && event.preventDefault()}
-		{@attach popoverTrigger(() => trigger)}
-	>
+{#snippet HelpIcon(className: string, label: string, popoverId: string)}
+	<button type="button" class={['help', className]} aria-label={label} popovertarget={popoverId}>
 		<svg inline-src="help" />
-	</span>
+	</button>
 {/snippet}
 
 <style>
 	.blocks-section {
 		position: relative;
-		.panel-heading {
-			margin-left: 20px;
+		anchor-scope: --section-heading;
+		.panel-heading > span {
+			anchor-name: --section-heading;
 		}
 		.help {
 			position: absolute;
-			top: 12px;
+			position-anchor: --section-heading;
+			top: anchor(top);
+			bottom: anchor(bottom);
+			right: calc(anchor(right) - 20px);
+			border: none;
+			padding: 0;
+			background-color: buttonface;
 		}
 	}
 
