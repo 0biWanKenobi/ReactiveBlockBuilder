@@ -56,7 +56,6 @@
 	}
 
 	function save() {
-		if (!name || nameError || !rollDraft.baseDieValid) return;
 		if (status !== 'confirmed' && !check()) return;
 		const field: Field = { id: name, formula: formula.trim() };
 		rollDraft.applyTo(field);
