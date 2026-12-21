@@ -23,7 +23,6 @@
 	import Header from './components/header.svelte';
 	import { initEditor } from '#lib/editor/editor.svelte';
 	import { formulaSelector } from '#lib/editor/formulaSelectorState.svelte.ts';
-	import FormulaSelector from './components/formula/formulaSelector.svelte';
 	import { createWorkspace, setWorkspace } from '#lib/workspace/workspace.svelte.ts';
 	import { dialogState } from '#lib/blocks/ElementBlock/ElementBlock.Dialog.svelte.ts';
 	import Dialog from '#lib/components/Dialog.svelte';
@@ -306,7 +305,9 @@
 		{/if}
 
 		{#if formulaSelector.current}
-			<FormulaSelector {editor} {...formulaSelector.current} />
+			{#await import('./components/formula/formulaSelector.svelte') then { default: FormulaSelector }}
+				<FormulaSelector {editor} {...formulaSelector.current} />
+			{/await}
 		{/if}
 
 		<SidePane
