@@ -10,7 +10,6 @@ import {
 	isBlockDragMode,
 	outermostCustomBlock
 } from './blockInteraction';
-import { allowedNodeTypes as blockTypes, type SheetNodeType } from '#lib/editor/nodeTypes.ts';
 import type { TypedNode } from '#lib/custom-blocks/types.ts';
 
 /**
@@ -192,7 +191,8 @@ function calculatePreview(view: EditorView, event: DragEvent): DragPreview | nul
 		(!palette && (!source || !dragging))
 	)
 		return null;
-	if (source && !blockTypes.has(source.node.type.name as SheetNodeType)) return null;
+	// source && !blockTypes.has(node.type.name as SheetNodeType) not needed as of now
+	// if blockBoundary fails, evaluate if that is the cause
 	const slice = palette ? new Slice(Fragment.from(palette), 0, 0) : dragging?.slice;
 	if (!slice || slice.openStart !== 0 || slice.openEnd !== 0) return null;
 
@@ -398,7 +398,9 @@ function dropBlock(view: EditorView, event: DragEvent, slice: Slice, moved: bool
 		return false;
 
 	const node = palette ?? slice.content.firstChild;
-	if (!node || !blockTypes.has(node.type.name as SheetNodeType)) return false;
+	// !blockTypes.has(node.type.name as SheetNodeType) not needed as of now
+	// if blockBoundary fails, evaluate if that is the cause
+	if (!node) return false;
 
 	// Use the placeholder's exact boundary, including after removing a source.
 	const transaction = view.state.tr;

@@ -1,15 +1,10 @@
+import type { SelectedBlock } from '../../routes/components/rightSidebar/types';
 import type { Editor } from '@tiptap/core';
 import { NodeSelection } from '@tiptap/pm/state';
-
-export interface SelectedEditorBlock {
-	pos: number;
-	type: string;
-	attrs: Record<string, unknown>;
-	customParent?: number;
-}
+import type { SheetNodeType } from './nodeTypes';
 
 /** Shared block identity and position resolution for both editor surfaces. */
-export function selectedBlock(editor: Pick<Editor, 'state'>): SelectedEditorBlock | null {
+export function selectedBlock(editor: Pick<Editor, 'state'>): SelectedBlock | null {
 	const selection = editor.state.selection;
 	const node =
 		selection instanceof NodeSelection
@@ -21,6 +16,11 @@ export function selectedBlock(editor: Pick<Editor, 'state'>): SelectedEditorBloc
 					}
 				: null;
 	if (!node) return null;
+
+	const nodeType = node.block.type.name as SheetNodeType;
+	// if (!allowedNodeTypes.has(nodeType)) return null; not needed as of now
+	// if selectedBlock fails, evaluate if that is the cause;
+
 	let customParent: number | undefined;
 	const resolved = editor.state.doc.resolve(node.pos);
 	for (let depth = resolved.depth; depth > 0; depth--) {
@@ -31,7 +31,7 @@ export function selectedBlock(editor: Pick<Editor, 'state'>): SelectedEditorBloc
 	}
 	return {
 		pos: node.pos,
-		type: node.block.type.name,
+		type: nodeType,
 		attrs: { ...node.block.attrs },
 		customParent
 	};

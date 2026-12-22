@@ -47,6 +47,15 @@ function nodeViewClasses(dom: HTMLElement): (value: unknown) => void {
 /**
  * Creates the intentionally small sheet schema. The custom atom nodes mount Svelte 5
  * components directly, avoiding both runtime compilation and a third-party bridge.
+ *
+ * What is safe to add here (see the rule in nodeTypes.ts):
+ * - Extensions without nodes (plugins, keymaps, commands): always.
+ * - A new sheet block: add its name to SheetNodeType and allowedNodeTypes, give it an
+ *   insertionSamples entry, and put `data-sheet-block="<name>"` on its root DOM
+ *   element only (renderHTML root or node view `dom`), never on inner elements.
+ * - Any other node, block or inline (a hard break, a mention, a list item): not
+ *   without first restoring type checks in the selection and drag code that relies
+ *   on the rule. scripts/test-node-type-assumptions.mjs checks all of the above.
  */
 export function createSheetExtensions(fields: Sheet, viewState: ViewState): Extensions {
 	const Container = Node.create({
