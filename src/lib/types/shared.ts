@@ -1,3 +1,4 @@
+import type { SheetNodeType } from '#lib/editor/nodeTypes.ts';
 import type { SvelteHTMLElements } from 'svelte/elements';
 
 export type OpResult = { success: true; message?: string } | { success: false; message: string };
@@ -16,3 +17,10 @@ export type Tab = 'sheet' | 'JSON' | 'CSS';
 export type JsonPanel = 'Document' | 'Formulas' | null;
 
 export type ViewMode = 'design' | 'play';
+
+export type SelectedBlock = {
+	type: SheetNodeType;
+	pos: number;
+	attrs: Record<string, unknown>;
+	customParent?: number;
+};

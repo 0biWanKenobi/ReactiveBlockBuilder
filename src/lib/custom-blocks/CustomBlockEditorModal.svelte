@@ -11,12 +11,13 @@
 	import CodeEditor from '../editor/CodeEditor.svelte';
 	import { prepareDocument, ensureNodeIds, resetLeafDefaults, validateDefinition } from './model';
 	import type { CustomBlockDefinition, BlockLibrary, PopulatedNode, TypedNode } from './types';
-	import Inspector, { type SelectedBlock } from './modal-editor/Inspector.svelte';
+	import Inspector from './modal-editor/Inspector.svelte';
 	import Switch from '#lib/components/Switch.svelte';
 	import type { DialogMode } from './modal-editor/ConfirmDialog.svelte';
 	import ConfirmDialog from './modal-editor/ConfirmDialog.svelte';
 	import { sheet } from '#lib/editor/editor.svelte';
 	import { getViewState } from '#lib/viewState.svelte.ts';
+	import type { SelectedBlock } from '#lib/types/shared.ts';
 
 	let {
 		initial,
@@ -94,7 +95,7 @@
 			content: [prepareDocument($state.snapshot(initial.structure), library)]
 		},
 		editorProps: { attributes: { class: 'sheet-document' } },
-		onTransaction: ({ editor }) => synchronizeSelection(editor),
+		onTransaction: ({ editor }) => (selected = selectedBlock(editor)),
 		onUpdate() {
 			needsSync = true;
 			// jsonDraftEdited is set to true when the user edits the JSON directly, so we only sync structure if they haven't done that.
@@ -105,10 +106,6 @@
 	let previewStyle: HTMLStyleElement | null = null;
 	let initialStructure = '';
 	let synchronizedDocument: Editor['state']['doc'] | undefined;
-
-	function synchronizeSelection(instance: Editor) {
-		selected = selectedBlock(instance);
-	}
 
 	function currentStructure(): PopulatedNode<'container'> {
 		const doc = editor.getJSON();

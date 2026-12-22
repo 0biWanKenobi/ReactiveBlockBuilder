@@ -2,13 +2,7 @@
 	import { updateBlockAttribute } from '#lib/editor/selection.ts';
 	import type { Editor } from '@tiptap/core';
 	import Checkbox from '#lib/components/Checkbox.svelte';
-
-	export type SelectedBlock = {
-		pos: number;
-		type: string;
-		attrs: Record<string, unknown>;
-		customParent?: number;
-	};
+	import type { SelectedBlock } from '#lib/types/shared.ts';
 
 	let {
 		block,

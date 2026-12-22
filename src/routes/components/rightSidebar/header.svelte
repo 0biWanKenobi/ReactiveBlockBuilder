@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { SelectedBlock } from './types';
 	import type { SheetNodeType } from '#lib';
+	import type { SelectedBlock } from '#lib/types/shared.ts';
 
 	export type HeaderProps = {
 		selected: SelectedBlock;

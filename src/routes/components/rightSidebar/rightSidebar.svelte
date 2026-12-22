@@ -1,11 +1,9 @@
 <script lang="ts">
 	import '../../../styles/shared.css';
-	import { allowedNodeTypes, type SheetNodeType } from '#lib';
-	import { selectedBlock, updateBlockAttribute } from '#lib/editor/selection';
+	import { updateBlockAttribute as editAttribute, selectedBlock } from '#lib/editor/selection';
 	import type { StockBlockType } from '#lib/themes/styles';
 	import { isBlockDragMode } from '#lib/editor/blockInteraction';
 	import { getEditor, sheet } from '#lib/editor/editor.svelte';
-	import type { SelectedBlock } from './types';
 	import Header from './header.svelte';
 	import Formula from './formula.svelte';
 	import Image from './image.svelte';
@@ -13,79 +11,65 @@
 	import type { ElementClick, Note, Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
 	import Element from './element/element.svelte';
 	import { getViewState } from '#lib/viewState.svelte.ts';
+	import { createSubscriber } from 'svelte/reactivity';
 
-	let {
-		onEditThemeCSS
-	}: {
+	type RightSidebarProps = {
 		onEditThemeCSS: (type: StockBlockType) => void;
-	} = $props();
+	};
 
-	let selected = $state<SelectedBlock | null>(null);
+	let { onEditThemeCSS }: RightSidebarProps = $props();
+
+	const editor = getEditor();
+
+	const subscribe = createSubscriber((update) => {
+		editor.on('transaction', update);
+		return () => editor.off('transaction', update);
+	});
+	const selected = $derived.by(() => {
+		subscribe();
+		return selectedBlock(editor);
+	});
+
+	// 0 is a placeholder: only read inside {#if selected}.
+	const selectedPos = $derived(selected?.pos ?? 0);
+	const selectedProps = $derived((selected?.attrs.properties as Property[]) ?? []);
 
 	const fieldId = $derived(String(selected?.attrs.field));
 
 	const mode = $derived(getViewState().mode);
-	const editor = getEditor();
-
-	$effect(() => {
-		const synchronizeSelection = () => {
-			const found = selectedBlock(editor);
-			selected =
-				found && allowedNodeTypes.has(found.type as SheetNodeType)
-					? { ...found, type: found.type as SheetNodeType }
-					: null;
-		};
-
-		synchronizeSelection();
-		editor.on('transaction', synchronizeSelection);
-		return () => {
-			editor.off('transaction', synchronizeSelection);
-		};
-	});
-
-	function editAttribute(attribute: string, value: unknown) {
-		if (!selected) return;
-		const node = editor.state.doc.nodeAt(selected.pos);
-		if (!node || node.type.name !== selected.type) return;
-		updateBlockAttribute(editor, selected.pos, attribute, value);
-	}
 
 	function setBlockFormula(formulaId: string) {
 		if (!sheet[formulaId]) return;
-		editAttribute('field', formulaId);
+		editAttribute(editor, selectedPos, 'field', formulaId);
 	}
 
 	function removeSelected() {
-		if (!selected) return;
-		const position = selected.pos;
-		const node = editor.state.doc.nodeAt(position);
+		const node = editor.state.doc.nodeAt(selectedPos);
 		if (!node) return;
-		editor.commands.deleteRange({ from: position, to: position + node.nodeSize });
-		selected = null;
+		editor.commands.deleteRange({ from: selectedPos, to: selectedPos + node.nodeSize });
 	}
 
 	function propertyAdded(property: Property) {
-		if (!selected) return;
-		editAttribute('properties', [...((selected.attrs.properties as Property[]) ?? []), property]);
+		editAttribute(editor, selectedPos, 'properties', [...selectedProps, property]);
 	}
 
 	function propertyRemoved(label: string) {
-		if (!selected) return;
-		const properties = (selected.attrs.properties as Property[]) ?? [];
 		editAttribute(
+			editor,
+			selectedPos,
 			'properties',
-			properties.filter((p) => p.label !== label)
+			selectedProps.filter((p) => p.label !== label)
 		);
 	}
 
 	function propertyChanged(oldLabel: string, property: Property) {
-		if (!selected) return;
-		const properties = (selected.attrs.properties as Property[]) ?? [];
-		if (!properties.length) return;
+		if (!selectedProps.length) return;
 
-		var index = properties.findIndex((p) => p.label == oldLabel);
-		properties.splice(index, 1, property);
-		editAttribute('properties', properties);
+		var index = selectedProps.findIndex((p) => p.label == oldLabel);
+		if (index < 0) return;
+
+		const properties = selectedProps.toSpliced(index, 1, property);
+		editAttribute(editor, selectedPos, 'properties', properties);
 	}
 </script>
 
@@ -105,7 +89,8 @@
 					name="Selected block CSS classes"
 					aria-label="Selected block CSS classes"
 					value={String(selected.attrs.class ?? '')}
-					oninput={(event) => editAttribute('class', event.currentTarget.value)}
+					oninput={(event) =>
+						editAttribute(editor, selectedPos, 'class', event.currentTarget.value)}
 				/>
 			</label>
 		{/if}
@@ -117,12 +102,20 @@
 				onFieldChange={setBlockFormula}
 				label={String(selected.attrs.label ?? '')}
 				showLabel={!!selected.attrs.showLabel}
-				{editAttribute}
+				editAttribute={(...params) => editAttribute(editor, selectedPos, ...params)}
 			/>
 		{:else if selected.type === 'image'}
-			<Image url={selected.attrs.src} imgAlt={selected.attrs.alt} {editAttribute} />
+			<Image
+				url={selected.attrs.src}
+				imgAlt={selected.attrs.alt}
+				editAttribute={(...params) => editAttribute(editor, selectedPos, ...params)}
+			/>
 		{:else if selected.type === 'checkmark'}
-			<Checkmark label={selected.attrs.label} field={selected.attrs.field} {editAttribute} />
+			<Checkmark
+				label={selected.attrs.label}
+				field={selected.attrs.field}
+				editAttribute={(...params) => editAttribute(editor, selectedPos, ...params)}
+			/>
 		{:else if selected.type === 'textBlock'}
 			<p class="muted">Edit the text directly on the canvas.</p>
 		{:else if selected.type === 'element'}
@@ -132,11 +125,11 @@
 				onPropertyRemoved={propertyRemoved}
 				onPropertyChanged={propertyChanged}
 				notes={(selected.attrs.notes as Note[]) ?? []}
-				onNotesChange={(notes) => editAttribute('notes', notes)}
+				onNotesChange={(notes) => editAttribute(editor, selectedPos, 'notes', notes)}
 				clickAction={(selected.attrs.clickAction as ElementClick) ?? 'properties'}
 				rollField={String(selected.attrs.rollField ?? '')}
-				onClickChange={(action) => editAttribute('clickAction', action)}
-				onRollFieldChange={(id) => editAttribute('rollField', id)}
+				onClickChange={(action) => editAttribute(editor, selectedPos, 'clickAction', action)}
+				onRollFieldChange={(id) => editAttribute(editor, selectedPos, 'rollField', id)}
 			/>
 		{:else}
 			<p class="muted">

@@ -1,4 +1,4 @@
-import type { SelectedBlock } from '../../routes/components/rightSidebar/types';
+import type { SelectedBlock } from '#lib/types/shared.ts';
 import type { Editor } from '@tiptap/core';
 import { NodeSelection } from '@tiptap/pm/state';
 import type { SheetNodeType } from './nodeTypes';
