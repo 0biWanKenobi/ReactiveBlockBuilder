@@ -47,9 +47,9 @@
 <PropertiesEditor
 	bind:open={propertiesOpen}
 	{properties}
-	onadd={onPropertyAdded}
-	onremove={onPropertyRemoved}
-	onedit={onPropertyChanged}
+	onAdd={onPropertyAdded}
+	onRemove={onPropertyRemoved}
+	onEdit={onPropertyChanged}
 />
 <NotesEditor bind:open={notesOpen} {notes} onchange={onNotesChange} />
 

@@ -12,14 +12,14 @@
 	type PropertiesEditorProps = {
 		open: boolean;
 		properties: Property[];
-		onadd: (property: Property) => void;
-		onedit: (oldLabel: string, property: Property) => void;
-		onremove: (label: string) => void;
+		onAdd: (property: Property) => void;
+		onEdit: (oldLabel: string, property: Property) => void;
+		onRemove: (label: string) => void;
 	};
 
 	type FormMode = 'add' | 'edit';
 
-	let { open = $bindable(), properties, onadd, onedit, onremove }: PropertiesEditorProps = $props();
+	let { open = $bindable(), properties, onAdd, onEdit, onRemove }: PropertiesEditorProps = $props();
 
 	const id = $props.id();
 	let query = $state('');
@@ -52,13 +52,13 @@
 	function add(event: SubmitEvent) {
 		event.preventDefault();
 		if (!label.trim() || !field.trim() || duplicate) return;
-		onadd({ label: label.trim(), field: field.trim() });
+		onAdd({ label: label.trim(), field: field.trim() });
 		closeForm();
 	}
 
 	function remove(name: string) {
 		removedLabel = name;
-		onremove(name);
+		onRemove(name);
 	}
 
 	function openFormToEdit(e: MouseEvent, property: Property) {
@@ -69,7 +69,7 @@
 
 	function edit(e: SubmitEvent) {
 		e.preventDefault();
-		onedit(oldLabel, { label: label.trim(), field: field.trim() });
+		onEdit(oldLabel, { label: label.trim(), field: field.trim() });
 		closeForm();
 	}
 </script>
