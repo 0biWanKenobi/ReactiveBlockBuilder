@@ -2,6 +2,11 @@
 - code changes must pass existing tests (see Tests below)
 - use bun, not npm
 - Breaking changes target the current design only. Do not maintain backward compatibility or add migrations, legacy fallbacks, or compatibility shims.
+- When arguing that code guards against a risk, name the concrete trigger: the
+  user-action sequence or code path (file:line) that produces it in the current
+  code. If none exists, say so and treat the guard as removable. Never justify
+  code with unspecified sources ("something", "external transactions", "async
+  changes") that do not exist in the codebase.
 - After refactoring, remove temporary files created for the task before declaring the work complete.
 - semantic commits: 50 chars for message, list of changes w/ every line max 72 chars
 
