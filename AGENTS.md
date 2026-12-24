@@ -2,11 +2,20 @@
 - code changes must pass existing tests (see Tests below)
 - use bun, not npm
 - Breaking changes target the current design only. Do not maintain backward compatibility or add migrations, legacy fallbacks, or compatibility shims.
-- When arguing that code guards against a risk, name the concrete trigger: the
-  user-action sequence or code path (file:line) that produces it in the current
-  code. If none exists, say so and treat the guard as removable. Never justify
-  code with unspecified sources ("something", "external transactions", "async
-  changes") that do not exist in the codebase.
+- When arguing that code guards against a risk, name the concrete trigger,
+  either:
+  - current: a user-action sequence or code path (file:line) that produces
+    it today, or
+  - future: a specific code change that would produce it (e.g. adding a node
+    type to the schema in nodes.ts without adding it to allowedNodeTypes).
+    In this scenario, also evaluate if the code change makes sense or would
+    be a footgun.
+    Label future triggers as such: they warrant a cautionary note, and the
+    guard is a judgement call, not a requirement. Prefer catching them at
+    compile time or in a test over a runtime check. If no trigger of either
+    kind can be named, say so and treat the guard as removable. Never justify
+    code with unspecified sources ("something", "external transactions",
+    "async changes").
 - After refactoring, remove temporary files created for the task before declaring the work complete.
 - semantic commits: 50 chars for message, list of changes w/ every line max 72 chars
 
