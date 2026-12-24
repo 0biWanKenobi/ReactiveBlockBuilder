@@ -32,7 +32,6 @@
 
 	// 0 is a placeholder: only read inside {#if selected}.
 	const selectedPos = $derived(selected?.pos ?? 0);
-	const selectedProps = $derived((selected?.attrs.properties as Property[]) ?? []);
 
 	const fieldId = $derived(String(selected?.attrs.field));
 
@@ -47,29 +46,6 @@
 		const node = editor.state.doc.nodeAt(selectedPos);
 		if (!node) return;
 		editor.commands.deleteRange({ from: selectedPos, to: selectedPos + node.nodeSize });
-	}
-
-	function propertyAdded(property: Property) {
-		editAttribute(editor, selectedPos, 'properties', [...selectedProps, property]);
-	}
-
-	function propertyRemoved(label: string) {
-		editAttribute(
-			editor,
-			selectedPos,
-			'properties',
-			selectedProps.filter((p) => p.label !== label)
-		);
-	}
-
-	function propertyChanged(oldLabel: string, property: Property) {
-		if (!selectedProps.length) return;
-
-		var index = selectedProps.findIndex((p) => p.label == oldLabel);
-		if (index < 0) return;
-
-		const properties = selectedProps.toSpliced(index, 1, property);
-		editAttribute(editor, selectedPos, 'properties', properties);
 	}
 </script>
 
@@ -120,10 +96,9 @@
 			<p class="muted">Edit the text directly on the canvas.</p>
 		{:else if selected.type === 'element'}
 			<Element
-				properties={selected.attrs.properties as Property[]}
-				onPropertyAdded={propertyAdded}
-				onPropertyRemoved={propertyRemoved}
-				onPropertyChanged={propertyChanged}
+				properties={(selected.attrs.properties as Property[]) ?? []}
+				onPropertiesChange={(properties) =>
+					editAttribute(editor, selectedPos, 'properties', properties)}
 				notes={(selected.attrs.notes as Note[]) ?? []}
 				onNotesChange={(notes) => editAttribute(editor, selectedPos, 'notes', notes)}
 				clickAction={(selected.attrs.clickAction as ElementClick) ?? 'properties'}

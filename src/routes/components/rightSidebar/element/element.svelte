@@ -1,8 +1,10 @@
 <script lang="ts">
 	import type { ElementClick, Note, Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
+	import type { DetailsTab } from '#lib/blocks/ElementBlock/detailsRequest.svelte.ts';
+	import ElementDialog from '#lib/blocks/ElementBlock/ElementDialog.svelte';
+	import { showDialog } from '#lib/components/dialogState.svelte.ts';
+	import { sheet } from '#lib/editor/editor.svelte';
 	import ClickSettings from './clickSettings.svelte';
-	import NotesEditor from './notesEditor.svelte';
-	import PropertiesEditor from './propertiesEditor.svelte';
 
 	type ElementProps = {
 		properties: Property[];
@@ -11,9 +13,7 @@
 		rollField: string;
 		onClickChange: (action: ElementClick) => void;
 		onRollFieldChange: (id: string) => void;
-		onPropertyAdded: (property: Property) => void;
-		onPropertyRemoved: (label: string) => void;
-		onPropertyChanged: (oldLabel: string, property: Property) => void;
+		onPropertiesChange: (properties: Property[]) => void;
 		onNotesChange: (notes: Note[]) => void;
 	};
 
@@ -24,34 +24,42 @@
 		rollField,
 		onClickChange,
 		onRollFieldChange,
-		onPropertyAdded,
-		onPropertyRemoved,
-		onPropertyChanged,
+		onPropertiesChange,
 		onNotesChange
 	}: ElementProps = $props();
 
-	let propertiesOpen = $state(false);
-	let notesOpen = $state(false);
+	/** The same details dialog as in Play mode, with edit and remove on every row. */
+	let tab = $state<DetailsTab>('properties');
+	let closeDetails = $state(() => {});
+
+	function openDetails(next: DetailsTab) {
+		tab = next;
+		closeDetails = showDialog(details);
+	}
 </script>
 
 <p class="muted">Shown in the details popup in Play mode.</p>
 <div class="panel-heading">Play mode content</div>
 
 <div class="open-buttons">
-	{@render openButton('Properties', properties.length, 'list', () => (propertiesOpen = true))}
-	{@render openButton('Notes', notes.length, 'note', () => (notesOpen = true))}
+	{@render openButton('Properties', properties.length, 'list', () => openDetails('properties'))}
+	{@render openButton('Notes', notes.length, 'note', () => openDetails('notes'))}
 </div>
 
 <ClickSettings {properties} {clickAction} {rollField} {onClickChange} {onRollFieldChange} />
 
-<PropertiesEditor
-	bind:open={propertiesOpen}
-	{properties}
-	onAdd={onPropertyAdded}
-	onRemove={onPropertyRemoved}
-	onEdit={onPropertyChanged}
-/>
-<NotesEditor bind:open={notesOpen} {notes} onchange={onNotesChange} />
+{#snippet details()}
+	<ElementDialog
+		{sheet}
+		mode="design"
+		{properties}
+		{notes}
+		bind:tab
+		onpropertieschange={onPropertiesChange}
+		onnoteschange={onNotesChange}
+		onclose={closeDetails}
+	/>
+{/snippet}
 
 <!-- Opens an editor modal; the counter tells how many entries it holds. -->
 {#snippet openButton(name: string, count: number, icon: 'list' | 'note', onclick: () => void)}
