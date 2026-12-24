@@ -47,7 +47,12 @@
 	aria-labelledby={labelledBy}
 	aria-describedby={describedBy}
 	onclose={() => (open = false)}
+	onclick={(event) => {
+		// close on click outside
+		if (event.target == event.currentTarget) close();
+	}}
 	onkeydown={(event) => {
+		// close on esc
 		if (event.key === 'Escape') {
 			event.preventDefault();
 			close();
