@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
 	import { cubicIn } from 'svelte/easing';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { fly, slide, type TransitionConfig } from 'svelte/transition';
@@ -11,9 +11,12 @@
 	type ElementPropertyProps = {
 		property: Property;
 		sheet: Sheet;
+		/** Controls placed at the chip's end, e.g. the edit and remove menu. They get
+		 * `closeRolls`, so a menu opening there can make room by closing the results. */
+		actions?: Snippet<[{ closeRolls: () => void }]>;
 	};
 
-	let { property, sheet }: ElementPropertyProps = $props();
+	let { property, sheet, actions }: ElementPropertyProps = $props();
 
 	type Roll = { id: number; total: number; detail: string };
 	/** Only the latest rolls stay; older ones are dropped first. */
@@ -60,6 +63,10 @@
 		root.scrollIntoView({ block: 'nearest', behavior: motion ? 'smooth' : 'auto' });
 	}
 
+	function closeRolls() {
+		rolls = [];
+	}
+
 	/** The dropped roll flashes the error colour, then collapses and fades. */
 	function drop(node: HTMLElement): TransitionConfig {
 		const height = node.offsetHeight;
@@ -77,6 +84,7 @@
 	<span class="rbb-element-property-label" title={property.label}>{property.label}</span>
 	{#if resolved.error}
 		<span class="rbb-element-property-error" title={resolved.error}>⚠ {resolved.error}</span>
+		{@render actions?.({ closeRolls })}
 	{:else if rollable}
 		{#if long && expanded}
 			<!-- Expanded: the formula drops onto its own full-width line and wraps. -->
@@ -115,6 +123,8 @@
 		>
 			<svg inline-src="dice" />
 		</button>
+		<!-- Before the results: they hang beside the chip, the actions stay inside it. -->
+		{@render actions?.({ closeRolls })}
 		{#if rolled}
 			<div
 				class="rbb-element-rolls"
@@ -139,7 +149,7 @@
 					type="button"
 					aria-label={`Clear ${property.label} rolls`}
 					title="Clear rolls"
-					onclick={() => (rolls = [])}
+					onclick={closeRolls}
 				>
 					<svg inline-src="close" />
 				</button>
@@ -150,6 +160,7 @@
 		{/if}
 	{:else}
 		<span class="rbb-element-property-value">{String(resolved.value?.value ?? '—')}</span>
+		{@render actions?.({ closeRolls })}
 	{/if}
 </div>
 
@@ -165,7 +176,7 @@
 		padding: 4px 4px 4px 12px;
 		box-sizing: border-box;
 	}
-	.rbb-element-property:not(:has(.rbb-element-roll)) {
+	.rbb-element-property:not(:has(> button)) {
 		padding-right: 12px;
 	}
 	.rbb-element-property > * {
@@ -237,6 +248,11 @@
 		width: 32px;
 		height: 32px;
 		padding: 0;
+	}
+
+	/* The actions belong to the dice: sit closer than the chip's gap. */
+	.rbb-element-roll + :global(button) {
+		margin-left: -6px;
 	}
 
 	/* Rolled: only the top 40px strip keeps the chip fill (::before, coloured by the theme);

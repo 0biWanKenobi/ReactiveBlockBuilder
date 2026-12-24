@@ -187,10 +187,10 @@ export const themeSections = {
 .rbb-dialog .rbb-element-rolls-clear { border: 0; border-radius: 6px; background: var(--sheet-surface); color: var(--sheet-accent-strong); cursor: pointer; }
 .rbb-dialog .rbb-element-rolls-clear:hover { background: var(--sheet-surface-sunken); color: var(--sheet-text); }
 .rbb-dialog .rbb-element-note { border-radius: var(--sheet-radius-md); }
-.rbb-dialog .rbb-element-note:hover, .rbb-dialog .rbb-element-note[open] { background: var(--sheet-surface); }
-.rbb-dialog .rbb-element-note[open] { box-shadow: inset 0 0 0 1px var(--sheet-border); }
-.rbb-dialog .rbb-element-note summary { border-radius: var(--sheet-radius-md); }
-.rbb-dialog .rbb-element-note summary:focus-visible { outline: 2px solid var(--sheet-focus); outline-offset: 2px; }
+.rbb-dialog .rbb-element-note:hover, .rbb-dialog .rbb-element-note.open { background: var(--sheet-surface); }
+.rbb-dialog .rbb-element-note.open { box-shadow: inset 0 0 0 1px var(--sheet-border); }
+.rbb-dialog .rbb-element-note-title { border-radius: var(--sheet-radius-sm); color: var(--sheet-text); }
+.rbb-dialog .rbb-element-note-title:focus-visible { outline: 2px solid var(--sheet-focus); outline-offset: 2px; }
 .rbb-dialog .rbb-element-note-title { font-weight: 700; font-size: .88rem; }
 .rbb-dialog .rbb-element-note-chevron { color: var(--sheet-text-muted); }
 .rbb-dialog .rbb-element-note-content { font-size: .8rem; line-height: 1.55; color: var(--sheet-text-control); }

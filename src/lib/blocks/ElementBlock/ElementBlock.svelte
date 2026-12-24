@@ -1,13 +1,16 @@
 <script lang="ts">
 	import Button from '#lib/components/Button.svelte';
+	import { showDialog as showPageDialog } from '#lib/components/dialogState.svelte.ts';
+	import { updateBlockAttribute } from '#lib/editor/selection.ts';
 	import type { Sheet } from '#lib/formula/engine.ts';
 	import { canRoll, rollField as rollSheetField } from '#lib/formula/fields.ts';
 	import { resolveFormula } from '#lib/formula/resolver.ts';
 	import RollPopover from '../FormulaBlock/RollPopover.svelte';
 	import RollTip from '../FormulaBlock/RollTip.svelte';
 	import type { ViewState } from '#lib/viewState.svelte.ts';
-	import { dialogState } from './ElementBlock.Dialog.svelte';
+	import { detailsRequest, type DetailsTab } from './detailsRequest.svelte.ts';
 	import ElementDialog from './ElementDialog.svelte';
+	import type { Editor } from '@tiptap/core';
 
 	/** A named reference to a sheet field; the field decides its value and rollability. */
 	export type Property = {
@@ -30,9 +33,11 @@
 		clickAction: string;
 		/** With clickAction "roll": the formula that is rolled. */
 		rollField: string;
+		editor: Editor;
 		sheet: Sheet;
 		contentDOM: HTMLElement;
 		viewState: ViewState;
+		getPos: () => number | undefined;
 	};
 
 	let {
@@ -40,9 +45,11 @@
 		notes,
 		clickAction,
 		rollField,
+		editor,
 		sheet,
 		contentDOM,
-		viewState
+		viewState,
+		getPos
 	}: ElementBlockProps = $props();
 
 	const isPlayMode = $derived(viewState.mode == 'play');
@@ -93,14 +100,27 @@
 		else if (action !== 'nothing') openDetails(action);
 	};
 
-	let detailsTab = $state<'properties' | 'notes'>('properties');
+	let detailsTab = $state<DetailsTab>('properties');
+	let closeDetails = $state(() => {});
 
-	function openDetails(tab: 'properties' | 'notes') {
+	function openDetails(tab: DetailsTab) {
 		rollOpen = false;
 		detailsTab = tab;
-		dialogState.body = dialogContents;
-		dialogState.title = 'Details';
-		dialogState.open = true;
+		closeDetails = showPageDialog(details);
+	}
+
+	/** The context menu asks by position; the block at that position answers. */
+	$effect(() => {
+		const request = detailsRequest.current;
+		if (!request || request.pos !== getPos()) return;
+		detailsRequest.current = undefined;
+		openDetails(request.tab);
+	});
+
+	/** Every edit made in the details dialog lands on this block's node. */
+	function update(attribute: 'properties' | 'notes', value: Property[] | Note[]) {
+		const pos = getPos();
+		if (pos !== undefined) updateBlockAttribute(editor, pos, attribute, value);
 	}
 </script>
 
@@ -146,8 +166,17 @@
 	</div>
 {/snippet}
 
-{#snippet dialogContents()}
-	<ElementDialog {properties} {notes} {sheet} tab={detailsTab} />
+{#snippet details()}
+	<ElementDialog
+		{sheet}
+		mode="play"
+		{properties}
+		{notes}
+		tab={detailsTab}
+		onpropertieschange={(next) => update('properties', next)}
+		onnoteschange={(next) => update('notes', next)}
+		onclose={closeDetails}
+	/>
 {/snippet}
 
 <style>

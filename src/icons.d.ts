@@ -17,6 +17,7 @@ declare module 'svelte/elements' {
 			| 'maximize'
 			| 'menu'
 			| 'minimize'
+			| 'more'
 			| 'note'
 			| 'palette'
 			| 'pane-tab'

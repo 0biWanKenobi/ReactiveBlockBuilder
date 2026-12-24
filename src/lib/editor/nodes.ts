@@ -96,7 +96,7 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 		parseHTML: () => [{ tag: 'cs-element' }],
 		renderHTML: ({ HTMLAttributes }) => ['cs-element', HTMLAttributes, 0], // 0 = content hole
 		addNodeView() {
-			return ({ node }) => {
+			return ({ node, getPos }) => {
 				const dom = document.createElement('div');
 				const contentDOM = document.createElement('div');
 				contentDOM.dataset.sheetContent = '';
@@ -107,6 +107,8 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 					clickAction: String(node.attrs.clickAction ?? 'properties'),
 					rollField: String(node.attrs.rollField ?? ''),
 					sheet: fields,
+					editor: this.editor,
+					getPos,
 					contentDOM,
 					viewState
 				});

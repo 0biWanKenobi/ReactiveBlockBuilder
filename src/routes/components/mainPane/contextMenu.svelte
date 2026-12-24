@@ -5,10 +5,10 @@
 	import PopoverMenu from '#lib/components/popover/PopoverMenu.svelte';
 	import PopoverMenuItem from '#lib/components/popover/PopoverMenuItem.svelte';
 	import { getViewState } from '#lib/viewState.svelte.ts';
-	import type { Note, Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
-	import ElementDialog from '#lib/blocks/ElementBlock/ElementDialog.svelte';
-	import { dialogState } from '#lib/blocks/ElementBlock/ElementBlock.Dialog.svelte.ts';
-	import { sheet } from '#lib/editor/editor.svelte';
+	import {
+		detailsRequest,
+		type DetailsTab
+	} from '#lib/blocks/ElementBlock/detailsRequest.svelte.ts';
 
 	type ContextMenuProps = {
 		editor: Editor;
@@ -35,8 +35,7 @@
 	let contextCoords = $state({ x: 0, y: 0 });
 	const editorMode = $derived(getViewState().mode);
 	/** Play mode: the element whose details the menu opens. */
-	let playElement = $state<{ properties: Property[]; notes: Note[] } | null>(null);
-	let detailsTab = $state<'properties' | 'notes'>('properties');
+	let element = $state<{ pos: number; hasProperties: boolean; hasNotes: boolean } | null>(null);
 
 	function showMenu(event: MouseEvent, source: HTMLElement) {
 		event.preventDefault();
@@ -53,25 +52,25 @@
 
 	/** Play mode: any element offers its details, whatever tapping it does. */
 	function openPlay(event: MouseEvent) {
-		const dom = (event.target as Element | null)?.closest<HTMLElement>(
-			'[data-sheet-block="element"]'
-		);
+		const dom = (event.target as Element).closest<HTMLElement>('[data-sheet-block="element"]');
 		const boundary = dom && blockBoundary(editor.view, dom);
 		const node = boundary && editor.state.doc.nodeAt(boundary.from);
-		if (!dom || node?.type.name !== 'element') {
+		if (!dom || !boundary || node?.type.name !== 'element') {
 			closeMenu();
 			return; // elsewhere the browser's own menu stays
 		}
-		playElement = { properties: node.attrs.properties ?? [], notes: node.attrs.notes ?? [] };
+		element = {
+			pos: boundary.from,
+			hasProperties: (node.attrs.properties ?? []).length > 0,
+			hasNotes: (node.attrs.notes ?? []).length > 0
+		};
 		showMenu(event, dom);
 	}
 
-	function showDetails(tab: 'properties' | 'notes') {
+	/** The element itself opens and owns its details dialog. */
+	function showDetails(pos: number, tab: DetailsTab) {
 		closeMenu();
-		detailsTab = tab;
-		dialogState.body = playDetails;
-		dialogState.title = 'Details';
-		dialogState.open = true;
+		detailsRequest.current = { pos, tab };
 	}
 
 	export function open(event: MouseEvent) {
@@ -117,9 +116,8 @@
 	onbeforetoggle={(event) => event.newState === 'closed' && clearSaveTarget()}
 >
 	{#if editorMode === 'play'}
-		{#if playElement}
-			{@const hasProperties = playElement.properties.length > 0}
-			{@const hasNotes = playElement.notes.length > 0}
+		{#if element}
+			{@const { pos, hasProperties, hasNotes } = element}
 			<PopoverMenuItem
 				label="Show properties"
 				disabled={!hasProperties}
@@ -127,7 +125,7 @@
 				onclick={(event) => {
 					// The opening click must not immediately dismiss the details dialog.
 					event.stopPropagation();
-					showDetails('properties');
+					showDetails(pos, 'properties');
 				}}
 			/>
 			<PopoverMenuItem
@@ -136,7 +134,7 @@
 				autofocus={!hasProperties && hasNotes}
 				onclick={(event) => {
 					event.stopPropagation();
-					showDetails('notes');
+					showDetails(pos, 'notes');
 				}}
 			/>
 		{/if}
@@ -173,17 +171,6 @@
 		/>
 	{/if}
 </PopoverMenu>
-
-{#snippet playDetails()}
-	{#if playElement}
-		<ElementDialog
-			properties={playElement.properties}
-			notes={playElement.notes}
-			{sheet}
-			tab={detailsTab}
-		/>
-	{/if}
-{/snippet}
 
 <style>
 	.context-anchor {

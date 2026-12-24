@@ -24,8 +24,7 @@
 	import { initEditor } from '#lib/editor/editor.svelte';
 	import { formulaSelector } from '#lib/editor/formulaSelectorState.svelte.ts';
 	import { createWorkspace, setWorkspace } from '#lib/workspace/workspace.svelte.ts';
-	import { dialogState } from '#lib/blocks/ElementBlock/ElementBlock.Dialog.svelte.ts';
-	import Dialog from '#lib/components/Dialog.svelte';
+	import { dialogState } from '#lib/components/dialogState.svelte.ts';
 	import NavTabs from './components/navigation/navTabs.svelte';
 	import { page } from '$app/state';
 
@@ -286,23 +285,8 @@
 			]}
 		/>
 
-		{#if dialogState.open}
-			<Dialog bind:open={dialogState.open} variant="sheet">
-				{#snippet header()}
-					<h2>{dialogState.title}</h2>
-				{/snippet}
-				{@render dialogState.body?.()}
-				{#snippet actions()}
-					<button
-						type="button"
-						class="rbb-dialog-button"
-						onclick={() => (dialogState.open = false)}
-					>
-						Close
-					</button>
-				{/snippet}
-			</Dialog>
-		{/if}
+		<!-- Whoever shows a dialog provides all of it; see dialogState.svelte.ts. -->
+		{@render dialogState.ui?.()}
 
 		{#if formulaSelector.current}
 			{#await import('./components/formula/formulaSelector.svelte') then { default: FormulaSelector }}
