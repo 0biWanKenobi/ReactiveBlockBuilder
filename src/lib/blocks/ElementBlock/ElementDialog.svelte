@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { DetailsTab } from './detailsRequest.svelte.ts';
+	import type { DetailsTab } from './ElementTabs.svelte';
 	import type { Note, Property } from './ElementBlock.svelte';
 	import PropertiesPanel from './Properties/Panel.svelte';
 	import NotesPanel from './Notes/Panel.svelte';

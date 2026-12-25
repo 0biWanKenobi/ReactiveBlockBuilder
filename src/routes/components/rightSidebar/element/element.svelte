@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { ElementClick, Note, Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
-	import type { DetailsTab } from '#lib/blocks/ElementBlock/detailsRequest.svelte.ts';
+	import type { DetailsTab } from '#lib/blocks/ElementBlock/ElementTabs.svelte';
 	import ElementDialog from '#lib/blocks/ElementBlock/ElementDialog.svelte';
 	import { showDialog } from '#lib/components/dialogState.svelte.ts';
 	import { sheet } from '#lib/editor/editor.svelte';

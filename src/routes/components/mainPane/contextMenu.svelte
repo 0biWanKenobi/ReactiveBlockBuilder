@@ -5,10 +5,7 @@
 	import PopoverMenu from '#lib/components/popover/PopoverMenu.svelte';
 	import PopoverMenuItem from '#lib/components/popover/PopoverMenuItem.svelte';
 	import { getViewState } from '#lib/viewState.svelte.ts';
-	import {
-		detailsRequest,
-		type DetailsTab
-	} from '#lib/blocks/ElementBlock/detailsRequest.svelte.ts';
+	import { type DetailsTab } from '#lib/blocks/ElementBlock/ElementTabs.svelte';
 
 	type ContextMenuProps = {
 		editor: Editor;
@@ -35,7 +32,11 @@
 	let contextCoords = $state({ x: 0, y: 0 });
 	const editorMode = $derived(getViewState().mode);
 	/** Play mode: the element whose details the menu opens. */
-	let element = $state<{ pos: number; hasProperties: boolean; hasNotes: boolean } | null>(null);
+	let element = $state<{
+		element: HTMLElement;
+		hasProperties: boolean;
+		hasNotes: boolean;
+	} | null>(null);
 
 	function showMenu(event: MouseEvent, source: HTMLElement) {
 		event.preventDefault();
@@ -60,7 +61,7 @@
 			return; // elsewhere the browser's own menu stays
 		}
 		element = {
-			pos: boundary.from,
+			element: dom,
 			hasProperties: (node.attrs.properties ?? []).length > 0,
 			hasNotes: (node.attrs.notes ?? []).length > 0
 		};
@@ -68,9 +69,11 @@
 	}
 
 	/** The element itself opens and owns its details dialog. */
-	function showDetails(pos: number, tab: DetailsTab) {
+	function showDetails(element: HTMLElement, tab: DetailsTab) {
 		closeMenu();
-		detailsRequest.current = { pos, tab };
+		// uses the exported openDetails method from ElementBlock,
+		// which is set into storage when configuring ElementNode in nodes.ts
+		editor.storage.element.action.get(element)?.(tab);
 	}
 
 	export function open(event: MouseEvent) {
@@ -117,7 +120,7 @@
 >
 	{#if editorMode === 'play'}
 		{#if element}
-			{@const { pos, hasProperties, hasNotes } = element}
+			{@const { element: node, hasProperties, hasNotes } = element}
 			<PopoverMenuItem
 				label="Show properties"
 				disabled={!hasProperties}
@@ -125,7 +128,7 @@
 				onclick={(event) => {
 					// The opening click must not immediately dismiss the details dialog.
 					event.stopPropagation();
-					showDetails(pos, 'properties');
+					showDetails(node, 'properties');
 				}}
 			/>
 			<PopoverMenuItem
@@ -134,7 +137,7 @@
 				autofocus={!hasProperties && hasNotes}
 				onclick={(event) => {
 					event.stopPropagation();
-					showDetails(pos, 'notes');
+					showDetails(node, 'notes');
 				}}
 			/>
 		{/if}

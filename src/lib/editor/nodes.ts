@@ -17,6 +17,18 @@ import type { SheetNodeType } from './nodeTypes';
 import { type ViewState } from '#lib/viewState.svelte.ts';
 import { NodeSelection } from '@tiptap/pm/state';
 import { formulaSelector } from './formulaSelectorState.svelte.ts';
+import type { DetailsTab } from '#lib/blocks/ElementBlock/ElementTabs.svelte';
+
+/** Storage of the `element` node: opens an element's details dialog by its id. */
+export type ElementStorage = {
+	action: WeakMap<HTMLElement, (tab: DetailsTab) => void>;
+};
+
+declare module '@tiptap/core' {
+	interface Storage {
+		element: ElementStorage;
+	}
+}
 
 const classes = (defaultClass: string) => ({
 	class: { default: defaultClass },
@@ -79,7 +91,7 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 		]
 	});
 
-	const ElementNode = Node.create({
+	const ElementNode = Node.create<Record<string, never>, ElementStorage>({
 		name: 'element',
 		group: 'block',
 		content: 'block*', // may be empty: ElementBlock shows a drop placeholder
@@ -95,6 +107,9 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 		}),
 		parseHTML: () => [{ tag: 'cs-element' }],
 		renderHTML: ({ HTMLAttributes }) => ['cs-element', HTMLAttributes, 0], // 0 = content hole
+		addStorage() {
+			return { action: new WeakMap() };
+		},
 		addNodeView() {
 			return ({ node, getPos }) => {
 				const dom = document.createElement('div');
@@ -108,9 +123,9 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 					rollField: String(node.attrs.rollField ?? ''),
 					sheet: fields,
 					editor: this.editor,
-					getPos,
 					contentDOM,
-					viewState
+					viewState,
+					getPos
 				});
 				const updateClasses = nodeViewClasses(dom);
 				updateClasses(node.attrs.class);
@@ -118,6 +133,8 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 
 				const component = mount(ElementBlock, { target: dom, props: attrs });
 				flushSync(); // place contentDOM before ProseMirror measures or targets it
+
+				this.storage.action.set(dom, component.openDetails);
 
 				return {
 					dom,

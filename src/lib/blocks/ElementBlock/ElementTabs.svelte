@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Pill from '#lib/components/Pill.svelte';
-	import type { DetailsTab } from './detailsRequest.svelte.ts';
+	export type DetailsTab = 'properties' | 'notes';
 
 	let { tab = $bindable() }: { tab: DetailsTab } = $props();
 </script>

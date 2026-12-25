@@ -8,9 +8,9 @@
 	import RollPopover from '../FormulaBlock/RollPopover.svelte';
 	import RollTip from '../FormulaBlock/RollTip.svelte';
 	import type { ViewState } from '#lib/viewState.svelte.ts';
-	import { detailsRequest, type DetailsTab } from './detailsRequest.svelte.ts';
 	import ElementDialog from './ElementDialog.svelte';
 	import type { Editor } from '@tiptap/core';
+	import type { DetailsTab } from './ElementTabs.svelte';
 
 	/** A named reference to a sheet field; the field decides its value and rollability. */
 	export type Property = {
@@ -103,19 +103,11 @@
 	let detailsTab = $state<DetailsTab>('properties');
 	let closeDetails = $state(() => {});
 
-	function openDetails(tab: DetailsTab) {
+	export function openDetails(tab: DetailsTab) {
 		rollOpen = false;
 		detailsTab = tab;
 		closeDetails = showPageDialog(details);
 	}
-
-	/** The context menu asks by position; the block at that position answers. */
-	$effect(() => {
-		const request = detailsRequest.current;
-		if (!request || request.pos !== getPos()) return;
-		detailsRequest.current = undefined;
-		openDetails(request.tab);
-	});
 
 	/** Every edit made in the details dialog lands on this block's node. */
 	function update(attribute: 'properties' | 'notes', value: Property[] | Note[]) {
