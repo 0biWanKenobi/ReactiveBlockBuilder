@@ -27,6 +27,9 @@
 	import { dialogState } from '#lib/components/dialogState.svelte';
 	import NavTabs from './components/navigation/navTabs.svelte';
 	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
+	import type { ViewMode } from '#lib/types/shared';
+	import { goto } from '$app/navigation';
 
 	const viewState = new ViewState();
 	const mode = page.url.searchParams.get('mode') == 'play' ? 'play' : 'design';
@@ -210,6 +213,16 @@
 			message = `Save failed: ${error instanceof Error ? error.message : String(error)}`;
 		}
 	}
+
+	const setViewMode = (next: ViewMode) => {
+		if (viewState.mode == next) return;
+		viewState.mode = next;
+		void goto(resolve(`?mode=${next}`), {
+			shallow: true,
+			replace: true,
+			state: page.state
+		});
+	};
 </script>
 
 <svelte:head>
@@ -218,7 +231,7 @@
 </svelte:head>
 
 <div class="workspace" class:playing={viewState.mode === 'play'}>
-	<Header bind:mode={() => viewState.mode, viewState.setMode} />
+	<Header bind:mode={() => viewState.mode, setViewMode} />
 
 	<div
 		class="editor-layout"
