@@ -29,6 +29,9 @@ Tests live in `scripts/`, not next to the source.
   Chromium at 1440x900, a fresh context per scenario, and its own Vite on
   port 5189. Set `BASE_URL` to use an app that is already running.
   Navigate with relative URLs (`page.goto('/')`), never a fixed host.
+- Never sleep in a scenario: wait for a state, or call `settle(page)` to finish
+  animations. Fill code editors with `pasteOver(page, text)`, not
+  `keyboard.insertText`, which takes seconds on large JSON.
 - Vite often misses edits made in quick succession (several edits to one file,
   or edits by shell commands) and keeps serving a stale module. When done
   editing, `touch` every changed file before checking a running app or

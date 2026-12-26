@@ -1,9 +1,9 @@
+import { settle } from './browser-helpers.mjs';
 import assert from 'node:assert/strict';
 
 export async function testPlayMode(page) {
 	const errors = [];
 	page.on('pageerror', (error) => errors.push(error.message));
-	await page.goto('/', { waitUntil: 'networkidle' });
 
 	const workspace = page.locator('.workspace');
 	const header = page.locator('.topbar');
@@ -36,7 +36,7 @@ export async function testPlayMode(page) {
 	assert.equal(await page.locator('.sheet-content [data-rbb-hovered]').count(), 0);
 	assert.notEqual(await title.evaluate((el) => getComputedStyle(el).outlineStyle), 'none');
 	await editorMode.getByRole('button', { name: 'Play' }).click();
-	await page.waitForTimeout(650);
+	await settle(page);
 	assert.equal(await header.isVisible(), true);
 	assert.equal(await title.isVisible(), true);
 	assert.equal(await workspace.evaluate((node) => node.classList.contains('playing')), true);
@@ -62,7 +62,7 @@ export async function testPlayMode(page) {
 	);
 
 	await editorMode.getByRole('button', { name: 'Design' }).click();
-	await page.waitForTimeout(650);
+	await settle(page);
 	assert.equal(await sidebar.isVisible(), true);
 	assert.equal(await inspector.isVisible(), true);
 	assert.equal(await tools.isVisible(), true);

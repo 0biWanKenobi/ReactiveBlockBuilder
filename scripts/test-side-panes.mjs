@@ -1,15 +1,15 @@
-import { clickOutside } from './browser-helpers.mjs';
+import { clickOutside, settle } from './browser-helpers.mjs';
 import assert from 'node:assert/strict';
 
 export async function testSidePanes(runnerPage) {
 	// Each width gets its own page and storage, on the server the runner started.
 	const browser = runnerPage.context().browser();
 	const baseURL = new URL(runnerPage.url()).origin;
-	for (const width of [1440, 1001, 1000, 900, 621, 620, 600]) {
+	async function checkWidth(width) {
 		const page = await browser.newPage({ baseURL, viewport: { width, height: 700 } });
 		const errors = [];
 		page.on('pageerror', (error) => errors.push(error.message));
-		await page.goto('/', { waitUntil: 'networkidle' });
+		await page.goto('/', { waitUntil: 'load' });
 		await page.locator('.sheet-title').first().waitFor({ state: 'visible' });
 
 		const left = page.locator('.side-pane').first();
@@ -27,7 +27,7 @@ export async function testSidePanes(runnerPage) {
 			const menu = page.getByRole('menu', { name: 'Block actions' });
 			assert.equal(await menu.getByRole('separator').count(), 1);
 			await menu.getByRole('menuitem', { name: 'View properties', exact: true }).click();
-			await page.waitForTimeout(550);
+			await settle(page);
 			assert.equal(await right.isVisible(), true, 'Context menu opens properties at every width');
 			assert.equal(
 				await page.locator('#inspector-pane .selection-heading strong').innerText(),
@@ -51,7 +51,7 @@ export async function testSidePanes(runnerPage) {
 		await openInspector();
 		const initialMain = await main.boundingBox();
 		await page.getByRole('button', { name: 'Hide inspector', exact: true }).click();
-		await page.waitForTimeout(550);
+		await settle(page);
 		if (compact) {
 			assert.equal(await right.isVisible(), false, 'Burger closes the drawer completely');
 			assert.equal(
@@ -71,7 +71,7 @@ export async function testSidePanes(runnerPage) {
 		await openInspector();
 
 		await page.getByRole('button', { name: 'Hide block palette', exact: true }).click();
-		await page.waitForTimeout(550);
+		await settle(page);
 		assert.equal(await page.locator('#block-palette-pane').getAttribute('inert'), '');
 		assert.equal(
 			await page
@@ -85,7 +85,7 @@ export async function testSidePanes(runnerPage) {
 
 		if (compact) await openInspector();
 		await page.getByRole('button', { name: 'Hide inspector', exact: true }).click();
-		await page.waitForTimeout(550);
+		await settle(page);
 		assert.equal(await page.locator('#inspector-pane').getAttribute('inert'), '');
 		assert.equal(
 			await page.getByRole('button', { name: 'Show inspector', exact: true }).isVisible(),
@@ -141,7 +141,7 @@ export async function testSidePanes(runnerPage) {
 		}
 
 		await page.getByRole('button', { name: 'Show block palette', exact: true }).click();
-		await page.waitForTimeout(550);
+		await settle(page);
 		assert.equal(
 			await page.getByLabel('Search formula..', { exact: true }).inputValue(),
 			'UNSAVED_DRAFT'
@@ -150,12 +150,12 @@ export async function testSidePanes(runnerPage) {
 		assert.equal(await page.locator('#inspector-pane').getAttribute('inert'), '');
 
 		await page.getByRole('button', { name: '▶ Play', exact: true }).click();
-		await page.waitForTimeout(550);
+		await settle(page);
 		assert.equal(await left.isVisible(), false);
 		assert.equal(await right.isVisible(), false);
 
 		await page.getByRole('button', { name: '✎ Design', exact: true }).click();
-		await page.waitForTimeout(550);
+		await settle(page);
 		assert.equal(
 			await page.getByRole('button', { name: 'Hide block palette', exact: true }).isVisible(),
 			true
@@ -171,7 +171,7 @@ export async function testSidePanes(runnerPage) {
 
 		await openInspector();
 		await clickOutside(page);
-		await page.waitForTimeout(550);
+		await settle(page);
 		assert.equal(
 			await right.isVisible(),
 			!compact,
@@ -198,12 +198,13 @@ export async function testSidePanes(runnerPage) {
 		console.log(`Independent pane collapse, restoration, and Play mode passed at ${width}px`);
 		await page.close();
 	}
+	await Promise.all([1440, 1001, 1000, 900, 621, 620, 600].map(checkWidth));
 
 	// Shrinking a wide window into the drawer layout closes the open inspector.
 	const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 700 } });
-	await page.goto('/', { waitUntil: 'networkidle' });
+	await page.goto('/', { waitUntil: 'load' });
 	const inspector = page.locator('#inspector-pane aside');
-	assert.equal(await inspector.isVisible(), true);
+	await inspector.waitFor({ state: 'visible' });
 	await page.setViewportSize({ width: 900, height: 700 });
 	await inspector.waitFor({ state: 'hidden' });
 	await page.close();

@@ -4,9 +4,11 @@
  *
  *   node scripts/browser.mjs [filter...]   run scenarios whose file or name contains a filter
  *   BASE_URL=http://localhost:5173 ...     use a running app instead of starting Vite
+ *   JOBS=1 ...                             scenarios at a time; defaults to the CPU count
  */
 import { spawn } from 'node:child_process';
 import { readdir, readFile } from 'node:fs/promises';
+import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
@@ -75,35 +77,48 @@ if (!list.length) {
 }
 
 const server = process.env.BASE_URL ? { url: process.env.BASE_URL, stop() {} } : await startVite();
-const browser = await chromium.launch({ headless: true });
 let failed = 0;
-try {
-	for (const { file, name, run } of list) {
-		const context = await browser.newContext({
-			baseURL: server.url,
-			viewport: { width: 1440, height: 900 },
-			permissions: ['clipboard-read', 'clipboard-write']
-		});
-		const page = await context.newPage();
-		const pageErrors = [];
-		page.on('pageerror', (error) => pageErrors.push(error.message));
-		const started = performance.now();
-		try {
-			await page.goto('/', { waitUntil: 'networkidle' });
-			await page.locator('.main-pane .sheet-document').waitFor();
-			const result = await run(page);
-			if (pageErrors.length) throw new Error(`Page errors:\n  ${pageErrors.join('\n  ')}`);
-			const seconds = ((performance.now() - started) / 1000).toFixed(1);
-			console.log(`✓ ${file} › ${name} (${seconds}s)${result ? ` — ${result}` : ''}`);
-		} catch (error) {
-			failed++;
-			console.log(`✗ ${file} › ${name}\n  ${String(error?.stack ?? error).replace(/\n/g, '\n  ')}`);
-		} finally {
-			await context.close();
-		}
+
+async function runScenario(browser, { file, name, run }) {
+	const context = await browser.newContext({
+		baseURL: server.url,
+		viewport: { width: 1440, height: 900 },
+		permissions: ['clipboard-read', 'clipboard-write']
+	});
+	const page = await context.newPage();
+	const pageErrors = [];
+	page.on('pageerror', (error) => pageErrors.push(error.message));
+	const started = performance.now();
+	try {
+		await page.goto('/', { waitUntil: 'networkidle' });
+		await page.locator('.main-pane .sheet-document').waitFor();
+		const result = await run(page);
+		if (pageErrors.length) throw new Error(`Page errors:\n  ${pageErrors.join('\n  ')}`);
+		const seconds = ((performance.now() - started) / 1000).toFixed(1);
+		console.log(`✓ ${file} › ${name} (${seconds}s)${result ? ` — ${result}` : ''}`);
+	} catch (error) {
+		failed++;
+		console.log(`✗ ${file} › ${name}\n  ${String(error?.stack ?? error).replace(/\n/g, '\n  ')}`);
+	} finally {
+		await context.close();
 	}
+}
+
+/** Runs queued scenarios one by one. Its own browser means its own clipboard and focus. */
+async function worker(queue) {
+	const browser = await chromium.launch({ headless: true });
+	try {
+		for (let next = queue.shift(); next; next = queue.shift()) await runScenario(browser, next);
+	} finally {
+		await browser.close();
+	}
+}
+
+try {
+	const queue = [...list];
+	const jobs = Math.min(Number(process.env.JOBS) || availableParallelism(), queue.length);
+	await Promise.all(Array.from({ length: jobs }, () => worker(queue)));
 } finally {
-	await browser.close();
 	server.stop();
 }
 if (failed && server.log) console.log(`\nVite log:\n${server.log()}`);

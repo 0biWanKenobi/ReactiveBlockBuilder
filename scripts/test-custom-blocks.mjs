@@ -1,4 +1,4 @@
-import { clickOutside } from './browser-helpers.mjs';
+import { clickOutside, pasteOver } from './browser-helpers.mjs';
 import assert from 'node:assert/strict';
 
 export async function testCustomBlocks(page) {
@@ -137,8 +137,7 @@ export async function testCustomBlocks(page) {
 		);
 		await openDefinition();
 		await source.click();
-		await page.keyboard.press('ControlOrMeta+A');
-		await page.keyboard.insertText(JSON.stringify(serialized));
+		await pasteOver(page, JSON.stringify(serialized));
 		await page.locator('#apply-sheet-json').click();
 		await closeSources();
 		await instance.waitFor({ state: 'visible' });
@@ -149,8 +148,7 @@ export async function testCustomBlocks(page) {
 	const importSource = page.locator('.source-panel').first().locator('.cm-content');
 	await openDefinition();
 	await importSource.click();
-	await page.keyboard.press('ControlOrMeta+A');
-	await page.keyboard.insertText(JSON.stringify(serialized));
+	await pasteOver(page, JSON.stringify(serialized));
 	await page.locator('#apply-sheet-json').click();
 	assert.match(
 		await page
@@ -163,8 +161,7 @@ export async function testCustomBlocks(page) {
 	const missing = structuredClone(serialized);
 	missing.document.content[0].attrs.typeId = 'not-installed';
 	await importSource.click();
-	await page.keyboard.press('ControlOrMeta+A');
-	await page.keyboard.insertText(JSON.stringify(missing));
+	await pasteOver(page, JSON.stringify(missing));
 	await page.locator('#apply-sheet-json').click();
 	assert.match(
 		await page.locator('[role="status"]').innerText(),
@@ -203,8 +200,7 @@ export async function testCustomBlocks(page) {
 	};
 
 	await formulaSource.click();
-	await page.keyboard.press('ControlOrMeta+A');
-	await page.keyboard.insertText(JSON.stringify(invalidFormulas));
+	await pasteOver(page, JSON.stringify(invalidFormulas));
 	await page.locator('#apply-sheet-json').click();
 
 	assert.match(
@@ -273,8 +269,7 @@ export async function testCustomBlocks(page) {
 	await editModal.getByRole('button', { name: 'CSS', exact: true }).click();
 	const cssSource = editModal.getByRole('textbox', { name: 'Custom block CSS', exact: true });
 	await cssSource.click();
-	await page.keyboard.press('ControlOrMeta+A');
-	await page.keyboard.insertText('.sheet-title { color: rgb(1, 2, 3) !important; }');
+	await pasteOver(page, '.sheet-title { color: rgb(1, 2, 3) !important; }');
 	const sheetColor = await page
 		.locator('.sheet-content [data-custom-block-type="sheet-header"] .sheet-title')
 		.first()
@@ -361,8 +356,7 @@ export async function testCustomBlocks(page) {
 	const nestedSource = page.locator('.source-panel').first().locator('.cm-content');
 	await openDefinition();
 	await nestedSource.click();
-	await page.keyboard.press('ControlOrMeta+A');
-	await page.keyboard.insertText(JSON.stringify(nestedSheet));
+	await pasteOver(page, JSON.stringify(nestedSheet));
 	await page.locator('#apply-sheet-json').click();
 	await closeSources();
 	assert.equal(
@@ -408,8 +402,7 @@ export async function testCustomBlocks(page) {
 		content: [{ type: 'text', text: 'Added later' }]
 	});
 	await definitionJSON.click();
-	await page.keyboard.press('ControlOrMeta+A');
-	await page.keyboard.insertText(JSON.stringify(structure));
+	await pasteOver(page, JSON.stringify(structure));
 	await evolutionModal.getByRole('button', { name: 'Apply JSON' }).click();
 	await evolutionModal.getByRole('button', { name: 'Save definition' }).click();
 	await evolutionModal.waitFor({ state: 'hidden' });

@@ -42,9 +42,7 @@ function installLoader() {
 }
 
 async function openApp(page) {
-	await page.addInitScript(installLoader);
-	await page.goto('/', { waitUntil: 'networkidle' });
-	await page.locator('.main-pane .sheet-document').waitFor({ state: 'visible' });
+	await page.evaluate(installLoader);
 }
 
 /** Runs `body` in the page with the real editor and the modules the checks need. */

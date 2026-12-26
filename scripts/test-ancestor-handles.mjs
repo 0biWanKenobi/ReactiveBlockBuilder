@@ -1,3 +1,4 @@
+import { pasteOver } from './browser-helpers.mjs';
 import assert from 'node:assert/strict';
 
 export async function testAncestorHandles(page) {
@@ -263,8 +264,7 @@ export async function testAncestorHandles(page) {
 		.click();
 
 	await source.click();
-	await page.keyboard.press('ControlOrMeta+A');
-	await page.keyboard.insertText(JSON.stringify(original));
+	await pasteOver(page, JSON.stringify(original));
 	await page.locator('#apply-sheet-json').click();
 	await page.locator('.slide-up').getByRole('button', { name: 'Close', exact: true }).click();
 	const rootTitle = page.locator('.sheet-content .sheet-title').first();
