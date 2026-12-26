@@ -1,0 +1,39 @@
+name: Release library
+# Attaches the packed library to a GitHub release, so other projects can depend on its URL.
+# The same tag also triggers deploy.yml.
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - name: Verify tag matches package version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Package version $version must have three parts, like 0.2.0"
+            exit 1
+          fi
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package version v$version"
+            exit 1
+          fi
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun test scripts
+      # Runs the prepack script: svelte-package and publint.
+      - run: bun pm pack
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: reactiveblockbuilder-*.tgz
+          fail_on_unmatched_files: true
+          generate_release_notes: true
