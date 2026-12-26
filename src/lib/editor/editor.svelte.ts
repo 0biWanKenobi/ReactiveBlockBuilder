@@ -1,15 +1,18 @@
-import { initialFields, sampleDocument } from '#lib/sample';
-import { Editor } from '@tiptap/core';
+import { Editor, type Content } from '@tiptap/core';
 import { createContext } from 'svelte';
 import { createSheetExtensions } from './nodes';
 import type { Sheet } from '#lib';
 import type { ViewState } from '#lib/viewState.svelte';
 
-const sheet = $state<Sheet>(structuredClone(initialFields));
+const sheet: Sheet = $state<Sheet>({});
+
+const initSheet = (newSheet: Sheet) => {
+	Object.assign(sheet, newSheet);
+};
 
 const [getEditor, setSheetEditor] = createContext<Editor>();
 /** Creates the editor for one sheet view; its owner destroys it on unmount. */
-const initEditor = (viewState: ViewState) =>
+const initEditor = (viewState: ViewState, content?: Content) =>
 	setSheetEditor(
 		new Editor({
 			// No view until the canvas mounts it: node views run flushSync, which must not
@@ -17,7 +20,7 @@ const initEditor = (viewState: ViewState) =>
 			element: null,
 			editable: true,
 			extensions: createSheetExtensions(sheet, viewState),
-			content: sampleDocument,
+			content: content,
 			autofocus: false,
 			editorProps: {
 				attributes: { class: 'sheet-document', 'aria-label': 'Character sheet block editor' }
@@ -25,4 +28,4 @@ const initEditor = (viewState: ViewState) =>
 		})
 	);
 
-export { getEditor, initEditor, sheet };
+export { getEditor, initEditor, initSheet, sheet };

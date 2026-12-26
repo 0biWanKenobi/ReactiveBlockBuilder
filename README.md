@@ -40,7 +40,7 @@ stored separately at `themes/<theme>/stock-blocks/<type>.css`, while Shared uses
 - `src/lib/editor/nodes.ts`: Tiptap schema, dynamic Svelte node views.
 - `src/lib/blocks/`: live Svelte formula and image components.
 - `src/lib/formula/engine.ts`: copied from [ts_reactive_character_sheet_test](https://github.com/0biWanKenobi/ts_reactive_character_sheet_test), including math.js AST caching, recursive resolution, boolean comparisons, dice, dl and kh.
-- `src/lib/sample.ts`: sample document, character fields and combined default CSS.
+- `src/sample/index.ts`: demo-only sample document and character fields, not part of the packaged library.
 - `src/lib/themes/styles.ts`: shared defaults and full CSS owned by each stock block type.
 - `src/routes/+page.svelte`: demo WYSIWYG editor, properties panel, JSON and CSS source panels.
 

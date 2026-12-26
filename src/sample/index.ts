@@ -1,6 +1,5 @@
-import { composeThemeCSS, defaultThemeStylesheets } from './themes/styles';
 import type { JSONContent } from '@tiptap/core';
-import type { Field, Sheet } from './formula/engine';
+import type { Field, Sheet } from '#lib/formula/engine';
 // Avatar: crop of Albert Lynch, "Jeanne d'Arc" (1901), public domain (PD-old, CC PDM 1.0).
 // https://commons.wikimedia.org/wiki/File:Albert_Lynch_-_Jeanne_d'Arc.png
 import avatar from './assets/sample-avatar.png';
@@ -647,6 +646,3 @@ export const sampleDocument: JSONContent = {
 		])
 	]
 };
-
-/** Complete default theme for consumers that inject a single stylesheet. */
-export const defaultCSS = composeThemeCSS(defaultThemeStylesheets);

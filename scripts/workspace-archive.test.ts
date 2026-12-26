@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import JSZip from 'jszip';
 import { createDefinition } from '../src/lib/custom-blocks/model';
 import type { CustomBlockDefinition, PopulatedNode } from '../src/lib/custom-blocks/types';
-import { initialFields, sampleDocument } from '../src/lib/sample';
 import { defaultThemeStylesheets } from '../src/lib/themes/styles';
 import { CustomBlockRepository } from '../src/lib/custom-blocks/repository';
+import { sampleDocument, initialFields } from '../src/sample';
 import {
 	parseDocument,
 	parseFormulas,

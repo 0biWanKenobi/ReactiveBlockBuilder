@@ -21,15 +21,18 @@
 	import type { ThemeStylesheet } from '#lib/themes/styles';
 	import { ViewState, setViewState } from '#lib/viewState.svelte';
 	import Header from './components/header.svelte';
-	import { initEditor } from '#lib/editor/editor.svelte';
+	import { initEditor, initSheet } from '#lib/editor/editor.svelte';
 	import { formulaSelector } from '#lib/editor/formulaSelectorState.svelte';
 	import { createWorkspace, setWorkspace } from '#lib/workspace/workspace.svelte';
 	import { dialogState } from '#lib/components/dialogState.svelte';
 	import NavTabs from './components/navigation/navTabs.svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import type { ViewMode } from '#lib/types/shared';
+	import type { ViewMode } from '#lib/types/shared.ts';
 	import { goto } from '$app/navigation';
+	import { initialFields, sampleDocument } from '../sample';
+
+	initSheet(structuredClone(initialFields));
 
 	const viewState = new ViewState();
 	const mode = page.url.searchParams.get('mode') == 'play' ? 'play' : 'design';
@@ -58,7 +61,7 @@
 	let rememberChoice = $state(false);
 	let message = $state('');
 	let activeStylesheet = $state<ThemeStylesheet>('base');
-	const editor = initEditor(viewState);
+	const editor = initEditor(viewState, sampleDocument);
 	const workspace = setWorkspace(createWorkspace(editor, (next) => (message = next)));
 	const { library, repository, themeStore: themeStyles } = workspace;
 
