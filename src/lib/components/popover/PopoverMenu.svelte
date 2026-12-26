@@ -22,7 +22,7 @@
 
 <div
 	bind:this={to}
-	class="popover"
+	class="popover-menu"
 	popover="auto"
 	role="menu"
 	aria-label={ariaLabel}
@@ -33,7 +33,7 @@
 </div>
 
 <style>
-	.popover {
+	.popover-menu {
 		position: fixed;
 		position-area: block-end span-inline-end;
 		position-try-fallbacks:
@@ -52,7 +52,7 @@
 		color: var(--ui-text-muted);
 	}
 
-	.popover :global(hr) {
+	.popover-menu :global(hr) {
 		margin: 4px;
 		border: 0;
 		border-top: 1px solid var(--ui-border);

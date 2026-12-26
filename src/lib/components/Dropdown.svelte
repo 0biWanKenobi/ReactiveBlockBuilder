@@ -95,7 +95,7 @@
 	});
 </script>
 
-<div class="dropdown" class:full-width={fullWidth}>
+<div class="dropdown-menu" class:full-width={fullWidth}>
 	<button
 		bind:this={trigger}
 		class="trigger"
@@ -144,7 +144,7 @@
 </div>
 
 <style>
-	.dropdown {
+	.dropdown-menu {
 		display: inline-flex;
 		min-width: 0;
 		anchor-scope: --dropdown-trigger;

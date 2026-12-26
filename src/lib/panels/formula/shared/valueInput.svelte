@@ -22,6 +22,7 @@
 
 <div class={['formula', status]}>
 	<input
+		type="text"
 		name="Formula value"
 		aria-label="Formula"
 		placeholder="FORMULA.."

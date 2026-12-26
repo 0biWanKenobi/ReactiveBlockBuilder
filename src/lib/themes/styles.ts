@@ -141,11 +141,11 @@ export const themeSections = {
 	checkmark: {
 		label: 'Checkmark',
 		css: `
-.custom-cb { appearance: none; width: 24px; height: 24px; border: 1px solid var(--sheet-accent-soft); border-radius: var(--sheet-radius-sm); background: var(--sheet-bg); margin: 0; box-sizing: border-box; padding: 3px }		
-.custom-cb:disabled { opacity: .5; cursor: not-allowed; }
-.custom-cb:checked { background-color: var(--sheet-accent-soft); border-color: var(--sheet-accent-soft); }
-.custom-cb:checked::before { content: ''; background-color: var(--sheet-surface); display: block; width: 100%; height: 100%; clip-path: polygon(14% 44%, 0% 65%, 50% 100%, 100% 20%, 80% 0%, 43% 62%); }
-.custom-cb:focus-visible { outline: 2px solid var(--sheet-focus); outline-offset: 2px; }
+.sheet-content .custom-cb { appearance: none; width: 24px; height: 24px; border: 1px solid var(--sheet-accent-soft); border-radius: var(--sheet-radius-sm); background: var(--sheet-bg); margin: 0; box-sizing: border-box; padding: 3px }		
+.sheet-content .custom-cb:disabled { opacity: .5; cursor: not-allowed; }
+.sheet-content .custom-cb:checked { background-color: var(--sheet-accent-soft); border-color: var(--sheet-accent-soft); }
+.sheet-content .custom-cb:checked::before { content: ''; background-color: var(--sheet-surface); display: block; width: 100%; height: 100%; clip-path: polygon(14% 44%, 0% 65%, 50% 100%, 100% 20%, 80% 0%, 43% 62%); }
+.sheet-content .custom-cb:focus-visible { outline: 2px solid var(--sheet-focus); outline-offset: 2px; }
 .rbb-checkmark-label { display: flex; align-items: center; column-gap: 8px; }
 .rbb-checkmark-text { font-size: .85rem; color: var(--sheet-text-control);}
 .sheet-content .prof-check .custom-cb { order: -1; }

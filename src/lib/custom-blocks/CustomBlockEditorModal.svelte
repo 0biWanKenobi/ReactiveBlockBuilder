@@ -271,9 +271,10 @@
 			</div>
 		</header>
 		<div class="properties">
-			<label>Name <input aria-label="Custom block name" bind:value={name} /></label>
+			<label>Name <input type="text" aria-label="Custom block name" bind:value={name} /></label>
 			<label>
 				Root CSS class <input
+					type="text"
 					aria-label="Root CSS class"
 					bind:value={rootClass}
 					placeholder="Optional class"

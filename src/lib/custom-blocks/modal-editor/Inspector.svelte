@@ -29,12 +29,14 @@
 {:else if block.type === 'formula'}
 	<label>
 		Field <input
+			type="text"
 			value={String(block.attrs.field ?? '')}
 			oninput={(e) => updateAttr('field', e.currentTarget.value)}
 		/>
 	</label>
 	<label>
 		Label <input
+			type="text"
 			aria-label="Selected formula label"
 			value={String(block.attrs.label ?? '')}
 			oninput={(e) => updateAttr('label', e.currentTarget.value)}
@@ -47,6 +49,7 @@
 {:else if block.type === 'image'}
 	<label>
 		Source <input
+			type="text"
 			value={String(block.attrs.src ?? '')}
 			oninput={(e) => updateAttr('src', e.currentTarget.value)}
 		/>
@@ -55,6 +58,7 @@
 {#if !block.attrs.customNode && block.customParent === undefined}
 	<label>
 		Classes <input
+			type="text"
 			value={String(block.attrs.class ?? '')}
 			oninput={(e) => updateAttr('class', e.currentTarget.value)}
 		/>

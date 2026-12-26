@@ -26,6 +26,7 @@
 	<div class="row" transition:slide={{ duration }}>
 		<label class="label" for={`${id}-dot`}>Dot</label>
 		<input
+			type="text"
 			id={`${id}-dot`}
 			class="dot"
 			placeholder={DEFAULT_DOT}

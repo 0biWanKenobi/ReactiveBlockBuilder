@@ -28,6 +28,7 @@
 	}
 	input {
 		width: 100%;
+		height: 40px; /* same as the AddToggle beside it */
 		box-sizing: border-box;
 		padding-left: 34px;
 	}

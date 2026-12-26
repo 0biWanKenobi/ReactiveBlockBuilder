@@ -36,6 +36,7 @@
 <label class="property">
 	<span>Formula Name</span>
 	<input
+		type="text"
 		aria-label="Selected formula field"
 		value={fieldId}
 		oninput={(event) => onFieldChange(event.currentTarget.value)}
@@ -46,6 +47,7 @@
 	<span>Label</span>
 	<div class={['label-input', { off: !showLabel }]}>
 		<input
+			type="text"
 			aria-label="Selected formula label"
 			value={label}
 			disabled={!showLabel}

@@ -47,6 +47,7 @@
 </script>
 
 <input
+	type="text"
 	name="Formula name"
 	aria-label="Formula id"
 	placeholder="FORMULA_NAME.."

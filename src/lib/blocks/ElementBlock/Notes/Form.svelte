@@ -57,7 +57,7 @@
 >
 	<label class="field">
 		Title
-		<input placeholder="e.g. Rivals" bind:value={title} />
+		<input type="text" placeholder="e.g. Rivals" bind:value={title} />
 	</label>
 	<div class="field grow">
 		<label for={`${id}-content`}>Contents</label>

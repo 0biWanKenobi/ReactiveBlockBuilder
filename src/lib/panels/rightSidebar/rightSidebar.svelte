@@ -63,6 +63,7 @@
 			<label class="property">
 				<span>CSS classes</span>
 				<input
+					type="text"
 					name="Selected block CSS classes"
 					aria-label="Selected block CSS classes"
 					value={String(selected.attrs.class ?? '')}

@@ -102,9 +102,11 @@
 			top: anchor(top);
 			bottom: anchor(bottom);
 			right: calc(anchor(right) - 20px);
+			height: auto;
 			border: none;
 			padding: 0;
-			background-color: buttonface;
+			background: none;
+			color: var(--ui-text-faint);
 		}
 	}
 

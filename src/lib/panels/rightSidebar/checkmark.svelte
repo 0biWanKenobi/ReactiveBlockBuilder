@@ -11,6 +11,7 @@
 <label class="property">
 	<span>Label</span>
 	<input
+		type="text"
 		aria-label="Selected checkmark label"
 		value={String(label ?? '')}
 		oninput={(event) => editAttribute('label', event.currentTarget.value)}
@@ -19,6 +20,7 @@
 <label class="property">
 	<span>Formula</span>
 	<input
+		type="text"
 		aria-label="Selected checkmark formula"
 		value={String(field ?? '')}
 		oninput={(event) => editAttribute('field', event.currentTarget.value)}

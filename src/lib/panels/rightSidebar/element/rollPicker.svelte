@@ -66,6 +66,7 @@
 	<div class="field">
 		<svg inline-src="search" class="icon" />
 		<input
+			type="text"
 			bind:this={input}
 			class="mono"
 			role="combobox"

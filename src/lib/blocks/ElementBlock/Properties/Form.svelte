@@ -59,11 +59,11 @@
 >
 	<label>
 		Name
-		<input placeholder="e.g. Stealth" bind:value={label} />
+		<input type="text" placeholder="e.g. Stealth" bind:value={label} />
 	</label>
 	<label>
 		Field
-		<input placeholder="e.g. DEX_MOD" bind:value={field} />
+		<input type="text" placeholder="e.g. DEX_MOD" bind:value={field} />
 	</label>
 	{#if duplicate}
 		<p class="hint" role="status">A property named “{label.trim()}” already exists.</p>
