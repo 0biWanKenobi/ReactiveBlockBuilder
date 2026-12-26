@@ -1,20 +1,21 @@
-name: Release library
-# Attaches the packed library to a GitHub release, so other projects can depend on its URL.
-# The same tag also triggers deploy.yml.
+name: Release
+# A version tag publishes the library and deploys the demo, once "Prototype checks" (check.yml)
+# passes for the same commit. Push both at once: git push --atomic origin dev v0.2.0
 on:
   push:
     tags: ['v*.*.*']
 permissions:
-  contents: write
+  contents: read
 jobs:
-  release:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+      checks: read
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-      - uses: oven-sh/setup-bun@v2
       - name: Verify tag matches package version
         run: |
           version="$(node -p "require('./package.json').version")"
@@ -26,9 +27,36 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match package version v$version"
             exit 1
           fi
+      - name: Wait for the checks of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The run can show up a little after the push.
+          for attempt in $(seq 1 12); do
+            run="$(gh run list --workflow check.yml --commit "$GITHUB_SHA" --event push \
+              --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+            [ -n "$run" ] && break
+            sleep 10
+          done
+          if [ -z "$run" ]; then
+            echo "::error::No checks ran for $GITHUB_SHA; the tag must be on the last commit pushed to dev"
+            exit 1
+          fi
+          gh run watch "$run" --exit-status --interval 15
+
+  # Attaches the packed library to a GitHub release, so other projects can depend on it.
+  library:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      - run: bun run check
-      - run: bun test scripts
       # Runs the prepack script: svelte-package and publint.
       - run: bun pm pack
       - name: Create GitHub release
@@ -37,3 +65,29 @@ jobs:
           files: reactiveblockbuilder-*.tgz
           fail_on_unmatched_files: true
           generate_release_notes: true
+
+  # Cloudflare Pages has automatic deployments off; this fast-forwards main to the
+  # tagged commit and triggers the deploy hook.
+  demo:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Fast-forward main to tag
+        run: |
+          if ! git merge-base --is-ancestor origin/main "$GITHUB_SHA"; then
+            echo "::error::$GITHUB_REF_NAME is not ahead of main; merge main first"
+            exit 1
+          fi
+          git push origin "$GITHUB_SHA:refs/heads/main"
+      - name: Trigger Cloudflare Pages build
+        env:
+          DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error -X POST "$DEPLOY_HOOK"

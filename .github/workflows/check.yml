@@ -13,7 +13,7 @@ jobs:
           node-version: '22'
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      - run: bun test scripts/custom-model.test.ts
+      - run: bun test scripts
       - run: bun run check
       - run: bun run build
       - name: Smoke test dev server
