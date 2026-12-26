@@ -29,6 +29,12 @@ Tests live in `scripts/`, not next to the source.
   Chromium at 1440x900, a fresh context per scenario, and its own Vite on
   port 5189. Set `BASE_URL` to use an app that is already running.
   Navigate with relative URLs (`page.goto('/')`), never a fixed host.
+- While working, run `bun run test:changed`: all unit tests, plus the browser
+  scenarios of the areas the uncommitted changes touch. Add `--changed=<ref>`
+  to `scripts/browser.mjs` to compare with another commit. Run the full
+  `bun run test:browser` before a release; CI always does.
+- A new scenario needs an area in `scripts/browser-areas.mjs`. When a new source
+  file clearly belongs to one area, add a rule; without one it runs everything.
 - Never sleep in a scenario: wait for a state, or call `settle(page)` to finish
   animations. Fill code editors with `pasteOver(page, text)`, not
   `keyboard.insertText`, which takes seconds on large JSON.

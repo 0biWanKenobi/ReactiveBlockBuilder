@@ -3,18 +3,22 @@
  * headless Chromium. Every scenario gets a fresh context: same viewport, empty storage.
  *
  *   node scripts/browser.mjs [filter...]   run scenarios whose file or name contains a filter
+ *   node scripts/browser.mjs --changed[=ref]   run what the changes since ref (default: HEAD)
+ *                                          need, including new files; see browser-areas.mjs
  *   BASE_URL=http://localhost:5173 ...     use a running app instead of starting Vite
  *   JOBS=1 ...                             scenarios at a time; defaults to the CPU count
  */
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { readdir, readFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { scenariosFor } from './browser-areas.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const filters = process.argv.slice(2);
+const changed = process.argv.find((arg) => /^--changed(=|$)/.test(arg));
+const filters = process.argv.slice(2).filter((arg) => arg !== changed);
 const PORT = 5189;
 
 async function scenarios() {
@@ -70,7 +74,27 @@ async function startVite() {
 	throw new Error(`Vite did not start on ${url}:\n${log}`);
 }
 
-const list = await scenarios();
+/** Files changed since `ref`: committed, uncommitted and new. A move counts at both paths. */
+function changedFiles(ref) {
+	const git = (...args) =>
+		execFileSync('git', args, { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+	return [
+		...git('diff', '--name-only', '--no-renames', ref),
+		...git('ls-files', '--others', '--exclude-standard')
+	];
+}
+
+let list = await scenarios();
+if (changed) {
+	const { names, everything } = scenariosFor(changedFiles(changed.split('=')[1] || 'HEAD'));
+	if (everything.length) console.log(`Running everything, for: ${everything.join(', ')}`);
+	list = list.filter(({ file }) => names.includes(file.slice('test-'.length, -'.mjs'.length)));
+	if (!list.length) {
+		console.log('No browser scenario covers these changes');
+		process.exit(0);
+	}
+	console.log(`${list.length} scenarios: ${names.join(', ')}\n`);
+}
 if (!list.length) {
 	console.error(`No scenario matches ${filters.join(', ')}`);
 	process.exit(1);
