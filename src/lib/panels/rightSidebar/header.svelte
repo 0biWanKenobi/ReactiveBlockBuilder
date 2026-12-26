@@ -5,7 +5,7 @@
 	export type HeaderProps = {
 		selected: SelectedBlock;
 		deleteLabel: string;
-		onEditThemeCSS: (type: SheetNodeType) => void;
+		onEditThemeCSS?: (type: SheetNodeType) => void;
 		removeSelected: () => void;
 	};
 
@@ -15,7 +15,7 @@
 <div class="selection-heading">
 	<strong>{selected.type}</strong>
 	<div class="selection-actions">
-		{#if !selected.attrs.customNode && selected.customParent === undefined}
+		{#if onEditThemeCSS && !selected.attrs.customNode && selected.customParent === undefined}
 			<button
 				type="button"
 				aria-label="Edit Style"

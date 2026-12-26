@@ -14,7 +14,8 @@
 	import { createSubscriber } from 'svelte/reactivity';
 
 	type RightSidebarProps = {
-		onEditThemeCSS: (type: StockBlockType) => void;
+		/** Without it, blocks offer no style button. */
+		onEditThemeCSS?: (type: StockBlockType) => void;
 	};
 
 	let { onEditThemeCSS }: RightSidebarProps = $props();
