@@ -146,6 +146,38 @@
 		overflow: hidden;
 	}
 
+	/* 
+	This dialog is used both by the sheet and by the host (a web page, Obsidian, etc.),
+	so uses a different theme based on the situation. The same happens for subcomponents 
+	the dialog uses, so many variables below are here for those.	
+	*/
+	.rbb-dialog {
+		--ui-bg: var(--sheet-bg);
+		--ui-bg-panel: var(--sheet-surface);
+		--ui-bg-sunken: var(--sheet-surface-sunken);
+		--ui-bg-hover: color-mix(in srgb, var(--sheet-accent) 35%, var(--sheet-surface));
+
+		--ui-text: var(--sheet-text);
+		--ui-text-muted: var(--sheet-text-control);
+		--ui-text-faint: var(--sheet-text-muted);
+		--ui-text-accent: var(--sheet-accent-strong);
+
+		--ui-accent: var(--sheet-accent);
+		--ui-text-on-accent: var(--sheet-text);
+		--ui-focus: var(--sheet-focus);
+		--ui-highlight: var(--sheet-accent-soft);
+		--ui-border: var(--sheet-border-control);
+		--ui-border-control: var(--sheet-border-control);
+
+		--ui-danger: var(--sheet-error);
+		--ui-danger-bg: color-mix(in srgb, var(--sheet-error) 8%, var(--sheet-surface));
+		--ui-danger-border: color-mix(in srgb, var(--sheet-error) 35%, var(--sheet-surface));
+
+		--ui-radius-s: var(--sheet-radius-sm);
+		--ui-radius-m: var(--sheet-radius-md);
+		--ui-radius-l: var(--sheet-radius-lg);
+	}
+
 	.ui-dialog {
 		width: min(480px, calc(100vw - 32px));
 		border: 1px solid var(--ui-border-control);

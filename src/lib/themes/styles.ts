@@ -49,11 +49,11 @@ const defaultDialogCSS = `
 .rbb-dialog-body { padding: 24px 20px; }
 .rbb-dialog-message { margin: 0; color: var(--sheet-text-muted); font-size: .85rem; line-height: 1.6; white-space: pre-line; }
 .rbb-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--sheet-border-divider); background: var(--sheet-surface); }
-.rbb-dialog-button { border: 1px solid var(--sheet-border-control); border-radius: var(--sheet-radius-md); background: var(--sheet-bg); color: var(--sheet-text-control); padding: 8px 12px; font: inherit; font-size: .8rem; cursor: pointer; }
-.rbb-dialog-button:hover { filter: brightness(.97); }
-.rbb-dialog-button:focus-visible { outline: 2px solid var(--sheet-focus); outline-offset: 2px; }
-.rbb-dialog-button.primary { border-color: var(--sheet-accent-soft); background: var(--sheet-accent-soft); color: var(--sheet-surface); }
-.rbb-dialog-button.danger { border-color: var(--sheet-error); color: var(--sheet-error); }
+.rbb-dialog .rbb-dialog-button { border: 1px solid var(--sheet-border-control); border-radius: var(--sheet-radius-md); background: var(--sheet-bg); color: var(--sheet-text-control); padding: 8px 12px; font: inherit; font-size: .8rem; cursor: pointer; }
+.rbb-dialog .rbb-dialog-button:hover { filter: brightness(.97); }
+.rbb-dialog .rbb-dialog-button:focus-visible { outline: 2px solid var(--sheet-focus); outline-offset: 2px; }
+.rbb-dialog .rbb-dialog-button.primary { border-color: var(--sheet-accent-soft); background: var(--sheet-accent-soft); color: var(--sheet-surface); }
+.rbb-dialog .rbb-dialog-button.danger { border-color: var(--sheet-error); color: var(--sheet-error); }
 `;
 
 /** Every theme stylesheet; key order is the editor dropdown order. */
