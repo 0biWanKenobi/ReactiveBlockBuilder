@@ -14,7 +14,7 @@ import type { TypedNode } from '#lib/custom-blocks/types';
 import CheckmarkBlock from '#lib/blocks/CheckmarkBlock.svelte';
 import ElementBlock from '#lib/blocks/ElementBlock/ElementBlock.svelte';
 import type { SheetNodeType } from './nodeTypes';
-import { type ViewState } from '#lib/viewState.svelte';
+import type { ViewState } from '#lib/viewState.svelte';
 import { NodeSelection } from '@tiptap/pm/state';
 import { formulaSelector } from './formulaSelectorState.svelte';
 import type { DetailsTab } from '#lib/blocks/ElementBlock/ElementTabs.svelte';
