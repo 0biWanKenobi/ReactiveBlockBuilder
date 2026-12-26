@@ -20,7 +20,7 @@ import { formulaSelector } from './formulaSelectorState.svelte.ts';
 import type { DetailsTab } from '#lib/blocks/ElementBlock/ElementTabs.svelte';
 
 /** Storage of the `element` node: opens an element's details dialog by its id. */
-export type ElementStorage = {
+type ElementStorage = {
 	action: WeakMap<HTMLElement, (tab: DetailsTab) => void>;
 };
 

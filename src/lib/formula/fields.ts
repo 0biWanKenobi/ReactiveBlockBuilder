@@ -18,7 +18,7 @@ export * from './fieldModel';
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** Whether a sheet formula rolls dice, its own or through the formulas it references. */
-export function isRollable(sheet: Sheet, id: string): boolean {
+function isRollable(sheet: Sheet, id: string): boolean {
 	try {
 		return resolve(sheet, id).rollable;
 	} catch {
