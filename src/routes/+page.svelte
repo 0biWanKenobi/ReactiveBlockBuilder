@@ -21,10 +21,8 @@
 	import type { ThemeStylesheet } from '#lib/themes/styles';
 	import { ViewState, setViewState } from '#lib/viewState.svelte';
 	import Header from './components/header.svelte';
-	import { initEditor, initSheet } from '#lib/editor/editor.svelte';
-	import { formulaSelector } from '#lib/editor/formulaSelectorState.svelte';
+	import { createSheet, initEditor, setSheet } from '#lib/editor/editor.svelte';
 	import { createWorkspace, setWorkspace } from '#lib/workspace/workspace.svelte';
-	import { dialogState } from '#lib/components/dialogState.svelte';
 	import NavTabs from './components/navigation/navTabs.svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -32,7 +30,9 @@
 	import { goto } from '$app/navigation';
 	import { initialFields, sampleDocument } from '../sample';
 
-	initSheet(structuredClone(initialFields));
+	const sheet = setSheet(createSheet(structuredClone(initialFields)));
+	// The browser scenarios read and edit formulas through this.
+	if (import.meta.env.DEV) Object.assign(window, { sheet });
 
 	const viewState = new ViewState();
 	const mode = page.url.searchParams.get('mode') == 'play' ? 'play' : 'design';
@@ -61,8 +61,8 @@
 	let rememberChoice = $state(false);
 	let message = $state('');
 	let activeStylesheet = $state<ThemeStylesheet>('base');
-	const editor = initEditor(viewState, sampleDocument);
-	const workspace = setWorkspace(createWorkspace(editor, (next) => (message = next)));
+	const editor = initEditor(sheet, viewState, sampleDocument);
+	const workspace = setWorkspace(createWorkspace(editor, sheet, (next) => (message = next)));
 	const { library, repository, themeStore: themeStyles } = workspace;
 
 	$effect(() => {
@@ -301,12 +301,12 @@
 			]}
 		/>
 
-		<!-- Whoever shows a dialog provides all of it; see dialogState.svelte.ts. -->
-		{@render dialogState.ui?.()}
+		<!-- Whoever shows a dialog provides all of it; see ViewState. -->
+		{@render viewState.dialog?.()}
 
-		{#if formulaSelector.current}
+		{#if viewState.formulaRequest}
 			{#await import('#lib/panels/formula/formulaSelector.svelte') then { default: FormulaSelector }}
-				<FormulaSelector {editor} {...formulaSelector.current} />
+				<FormulaSelector {editor} {...viewState.formulaRequest} />
 			{/await}
 		{/if}
 

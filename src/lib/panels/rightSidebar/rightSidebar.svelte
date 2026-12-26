@@ -3,7 +3,7 @@
 	import { updateBlockAttribute as editAttribute, selectedBlock } from '#lib/editor/selection';
 	import type { StockBlockType } from '#lib/themes/styles';
 	import { isBlockDragMode } from '#lib/editor/blockInteraction';
-	import { getEditor, sheet } from '#lib/editor/editor.svelte';
+	import { getEditor, getSheet } from '#lib/editor/editor.svelte';
 	import Header from './header.svelte';
 	import Formula from './formula.svelte';
 	import Image from './image.svelte';
@@ -21,6 +21,7 @@
 	let { onEditThemeCSS }: RightSidebarProps = $props();
 
 	const editor = getEditor();
+	const sheet = getSheet();
 
 	const subscribe = createSubscriber((update) => {
 		editor.on('transaction', update);

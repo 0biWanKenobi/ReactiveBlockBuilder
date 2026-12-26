@@ -15,7 +15,7 @@
 	import SlideUp from '#lib/components/SlideUp.svelte';
 	import { getViewState } from '#lib/viewState.svelte';
 	import type { ThemeStyleStore } from '#lib/themes/store';
-	import { getEditor, sheet } from '#lib/editor/editor.svelte';
+	import { getEditor, getSheet } from '#lib/editor/editor.svelte';
 	import { getWorkspace, type DraftStatus } from '#lib/workspace/workspace.svelte';
 	import { treeNodeTypes, type TreeNodeType } from '#lib/editor/nodeTypes';
 
@@ -34,6 +34,7 @@
 	const workspace = getWorkspace();
 	const mode = $derived(viewState.mode);
 	const editor = getEditor();
+	const sheet = getSheet();
 
 	type SavedSheet = {
 		version: 1;

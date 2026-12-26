@@ -32,7 +32,7 @@ export async function testWizardFixture(page) {
 				.getEntriesByType('resource')
 				.map((entry) => entry.name)
 				.find((name) => name.includes(path)) ?? path;
-		const { sheet } = await import(loaded('/src/lib/editor/editor.svelte.ts'));
+		const { sheet } = window;
 		const { resolve } = await import(loaded('/src/lib/formula/engine.ts'));
 		for (const id of Object.keys(sheet)) delete sheet[id];
 		Object.assign(sheet, formulas);

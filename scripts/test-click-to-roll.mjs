@@ -7,22 +7,14 @@ export async function testClickToRoll(page) {
 
 	const canvas = page.locator('.main-pane .sheet-document');
 	const editorMode = page.getByRole('group', { name: 'Editor mode', exact: true });
-	// Import the editor module through the URL the app loaded (see test-formula-dialog.mjs).
-	const appSheet = `(async () => {
-		const url = performance
-			.getEntriesByType('resource')
-			.map((entry) => entry.name)
-			.find((name) => name.includes('/src/lib/editor/editor.svelte.ts'));
-		return (await import(url ?? '/src/lib/editor/editor.svelte.ts')).sheet;
-	})()`;
 	const setField = (id, patch) =>
 		page.evaluate(
-			async ({ appSheet, id, patch }) => {
-				const sheet = await eval(appSheet);
+			({ id, patch }) => {
+				const { sheet } = window;
 				sheet[id] = { ...sheet[id], ...patch };
 				for (const key of Object.keys(patch)) if (patch[key] === null) delete sheet[id][key];
 			},
-			{ appSheet, id, patch }
+			{ id, patch }
 		);
 	const play = async (on) => {
 		await editorMode.getByRole('button', { name: on ? 'Play' : 'Design' }).click();
@@ -32,12 +24,9 @@ export async function testClickToRoll(page) {
 	await canvas.waitFor({ state: 'visible' });
 	const original = await canvas.evaluate((element) => element.editor.getJSON());
 	const removeField = (id) =>
-		page.evaluate(
-			async ({ appSheet, id }) => {
-				delete (await eval(appSheet))[id];
-			},
-			{ appSheet, id }
-		);
+		page.evaluate((id) => {
+			delete window.sheet[id];
+		}, id);
 	try {
 		// A second rollable formula, outside the element, for the picker's other group.
 		await setField('PERCEPTION', { id: 'PERCEPTION', formula: '1d20 + 1' });

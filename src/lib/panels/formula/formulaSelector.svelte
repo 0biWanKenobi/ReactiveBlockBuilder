@@ -2,7 +2,7 @@
 	import FieldReadout from '#lib/blocks/ElementBlock/FieldReadout.svelte';
 	import SearchField from '#lib/blocks/ElementBlock/SearchField.svelte';
 	import AddToggle from '#lib/components/AddToggle.svelte';
-	import { sheet } from '#lib/editor/editor.svelte';
+	import { getSheet } from '#lib/editor/editor.svelte';
 	import type { Field, FormulaView } from '#lib/formula/engine';
 	import {
 		baseDieCandidates,
@@ -11,7 +11,7 @@
 		formulaProblem
 	} from '#lib/formula/fields';
 	import Dialog from '#lib/components/Dialog.svelte';
-	import type { FormulaSelectorRequest } from '#lib/editor/formulaSelectorState.svelte';
+	import type { FormulaSelectorRequest } from '#lib/viewState.svelte';
 	import NameInput from './shared/nameInput.svelte';
 	import { RollDraft } from './shared/rollDraft.svelte';
 	import RollSettings from './shared/rollSettings.svelte';
@@ -27,6 +27,7 @@
 	};
 
 	let { editor, onconfirm, oncancel }: FormulaSelectorProps = $props();
+	const sheet = getSheet();
 	const id = $props.id();
 
 	const duration = $derived(prefersReducedMotion.current ? 0 : 200);
@@ -149,7 +150,7 @@
 					{#each matches as matchId (matchId)}
 						<label class="choice">
 							<input type="radio" name={`${id}-formula`} value={matchId} bind:group={selected} />
-							<FieldReadout field={matchId} />
+							<FieldReadout {sheet} field={matchId} />
 						</label>
 					{:else}
 						<p class="empty">No formula starts with “{query.trim()}”.</p>

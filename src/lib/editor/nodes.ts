@@ -16,7 +16,6 @@ import ElementBlock from '#lib/blocks/ElementBlock/ElementBlock.svelte';
 import type { SheetNodeType } from './nodeTypes';
 import type { ViewState } from '#lib/viewState.svelte';
 import { NodeSelection } from '@tiptap/pm/state';
-import { formulaSelector } from './formulaSelectorState.svelte';
 import type { DetailsTab } from '#lib/blocks/ElementBlock/ElementTabs.svelte';
 
 /** Storage of the `element` node: opens an element's details dialog by its id. */
@@ -212,14 +211,14 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 			// Ask which formula the new block shows; keep it on confirm, remove it on cancel.
 			const editor = this.editor;
 			const pos = selection.from;
-			formulaSelector.current = {
+			viewState.formulaRequest = {
 				onconfirm: (formulaId) => {
 					editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, 'field', formulaId));
-					formulaSelector.current = null;
+					viewState.formulaRequest = undefined;
 				},
 				oncancel: () => {
 					editor.view.dispatch(editor.state.tr.delete(pos, pos + selection.node.nodeSize));
-					formulaSelector.current = null;
+					viewState.formulaRequest = undefined;
 				}
 			};
 		},

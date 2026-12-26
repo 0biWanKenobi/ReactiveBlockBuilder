@@ -98,7 +98,7 @@
 									onRemove={() => onRemove(property.label)}
 								>
 									{#snippet header()}
-										<FieldReadout field={property.field} />
+										<FieldReadout sheet={block.sheet} field={property.field} />
 									{/snippet}
 								</ItemMenu>
 							{/snippet}

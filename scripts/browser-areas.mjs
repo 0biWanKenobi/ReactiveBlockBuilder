@@ -41,7 +41,7 @@ const rules = [
 	[/^src\/lib\/blocks\/(Image|Checkmark)Block/, ['theme', 'drag', 'rolls']],
 
 	[/^src\/lib\/editor\/(blockDrag|BlockPalette)/, ['drag', 'customBlocks']],
-	[/^src\/lib\/editor\/(fieldRefs|formulaSelector)/, ['formulas', 'drag']],
+	[/^src\/lib\/editor\/fieldRefs/, ['formulas', 'drag']],
 	[/^src\/lib\/editor\/CodeEditor/, ['theme', 'customBlocks', 'drag', 'layout']],
 
 	[/^src\/lib\/panels\/(formula\/|leftSidebar\/formulas)/, ['formulas', 'layout']],
@@ -52,7 +52,6 @@ const rules = [
 
 	[/^src\/lib\/components\/(AddToggle|DeleteButton|FormulaRow)/, ['formulas', 'rolls', 'layout']],
 	[/^src\/lib\/components\/Dropdown/, ['layout', 'theme', 'formulas', 'rolls']],
-	[/^src\/lib\/components\/dialogState/, ['rolls']],
 
 	[/^src\/routes\/components\/(sidePane|navigation)\//, ['layout', 'drag']],
 	[/^src\/routes\/components\/mainPane\/themeCSS/, ['theme', 'customBlocks']]

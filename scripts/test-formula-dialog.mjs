@@ -4,17 +4,7 @@ export async function testFormulaDialog(page) {
 	};
 	const canvas = page.locator('.main-pane .sheet-document');
 	const dialog = page.getByRole('dialog');
-	// Import the editor module through the URL the app loaded: after a hot update Vite
-	// serves it as `editor.svelte.ts?t=…`, and a bare import would create a second sheet.
-	const appSheet = `(async () => {
-		const url = performance
-			.getEntriesByType('resource')
-			.map((entry) => entry.name)
-			.find((name) => name.includes('/src/lib/editor/editor.svelte.ts'));
-		return (await import(url ?? '/src/lib/editor/editor.svelte.ts')).sheet;
-	})()`;
-	const sheetState = () =>
-		page.evaluate(async (appSheet) => JSON.parse(JSON.stringify(await eval(appSheet))), appSheet);
+	const sheetState = () => page.evaluate(() => JSON.parse(JSON.stringify(window.sheet)));
 	const blockField = (position) =>
 		canvas.evaluate(
 			(element, position) => element.editor.state.doc.nodeAt(position).attrs.field,
@@ -201,14 +191,11 @@ export async function testFormulaDialog(page) {
 		check(!after.SAVE.roll && !after.SAVE.baseDie, 'SAVE drops its base die and reverts');
 		return 'Formula dialog: search, create, validate, roll/view, rename, delete passed';
 	} finally {
-		await page.evaluate(
-			async ({ appSheet, snapshot }) => {
-				const sheet = await eval(appSheet);
-				for (const key of Object.keys(sheet)) delete sheet[key];
-				Object.assign(sheet, snapshot);
-			},
-			{ appSheet, snapshot: originalSheet }
-		);
+		await page.evaluate((snapshot) => {
+			const { sheet } = window;
+			for (const key of Object.keys(sheet)) delete sheet[key];
+			Object.assign(sheet, snapshot);
+		}, originalSheet);
 		await page.evaluate((storage) => {
 			for (const key of Object.keys(localStorage))
 				if (!(key in storage)) localStorage.removeItem(key);

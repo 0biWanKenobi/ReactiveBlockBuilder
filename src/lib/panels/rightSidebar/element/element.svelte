@@ -2,8 +2,8 @@
 	import type { ElementClick, Note, Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
 	import type { DetailsTab } from '#lib/blocks/ElementBlock/ElementTabs.svelte';
 	import ElementDialog from '#lib/blocks/ElementBlock/ElementDialog.svelte';
-	import { showDialog } from '#lib/components/dialogState.svelte';
-	import { sheet } from '#lib/editor/editor.svelte';
+	import { getSheet } from '#lib/editor/editor.svelte';
+	import { getViewState } from '#lib/viewState.svelte';
 	import ClickSettings from './clickSettings.svelte';
 
 	type ElementProps = {
@@ -28,13 +28,16 @@
 		onNotesChange
 	}: ElementProps = $props();
 
+	const sheet = getSheet();
+	const viewState = getViewState();
+
 	/** The same details dialog as in Play mode, with edit and remove on every row. */
 	let tab = $state<DetailsTab>('properties');
 	let closeDetails = $state(() => {});
 
 	function openDetails(next: DetailsTab) {
 		tab = next;
-		closeDetails = showDialog(details);
+		closeDetails = viewState.showDialog(details);
 	}
 </script>
 

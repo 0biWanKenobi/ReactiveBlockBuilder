@@ -3,6 +3,7 @@
 	import { removeRow } from '#lib/components/transitions';
 	import FieldReadout from '../FieldReadout.svelte';
 	import type { Property } from '../ElementBlock.svelte';
+	import { getState } from '../state.svelte';
 
 	type PropertyRowProps = {
 		property: Property;
@@ -11,6 +12,8 @@
 	};
 
 	let { property, onEdit, onRemove }: PropertyRowProps = $props();
+
+	const block = getState();
 
 	let removed = $state(false);
 	function onPropertyRemoved() {
@@ -22,7 +25,7 @@
 <li class="row" out:removeRow={{ removed }}>
 	<div class="text">
 		<strong>{property.label}</strong>
-		<FieldReadout field={property.field} />
+		<FieldReadout sheet={block.sheet} field={property.field} />
 	</div>
 	<button
 		type="button"

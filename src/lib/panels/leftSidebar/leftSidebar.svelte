@@ -7,7 +7,7 @@
 	import { endPaletteDrag, startPaletteDrag } from '#lib/editor/blockDragPreview';
 	import BlockPalette from '#lib/editor/BlockPalette.svelte';
 	import type { OpResult } from '#lib/types/shared';
-	import { getEditor, sheet } from '#lib/editor/editor.svelte';
+	import { getEditor, getSheet } from '#lib/editor/editor.svelte';
 	import Switch from '#lib/components/Switch.svelte';
 	import Formulas from './formulas.svelte';
 	import Blocks from './blocks.svelte';
@@ -33,6 +33,7 @@
 
 	const mode = $derived(getViewState().mode);
 	const editor = getEditor();
+	const sheet = getSheet();
 
 	type SidebarTab = 'blocks' | 'formulas';
 	type SidebarUI = { tab: SidebarTab; stockOpen: boolean; customOpen: boolean };

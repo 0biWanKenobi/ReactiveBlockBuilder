@@ -1,6 +1,5 @@
 <script lang="ts">
 	import Button from '#lib/components/Button.svelte';
-	import { showDialog as showPageDialog } from '#lib/components/dialogState.svelte';
 	import { updateBlockAttribute } from '#lib/editor/selection';
 	import type { Sheet } from '#lib/formula/engine';
 	import { canRoll, rollField as rollSheetField } from '#lib/formula/fields';
@@ -106,7 +105,7 @@
 	export function openDetails(tab: DetailsTab) {
 		rollOpen = false;
 		detailsTab = tab;
-		closeDetails = showPageDialog(details);
+		closeDetails = viewState.showDialog(details);
 	}
 
 	/** Every edit made in the details dialog lands on this block's node. */

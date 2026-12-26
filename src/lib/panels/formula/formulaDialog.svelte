@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import Dialog from '#lib/components/Dialog.svelte';
-	import { getEditor, sheet } from '#lib/editor/editor.svelte';
+	import { getEditor, getSheet } from '#lib/editor/editor.svelte';
 	import { renameFieldRefs } from '#lib/editor/fieldRefs';
 	import type { Field, FormulaView } from '#lib/formula/engine';
 	import {
@@ -30,6 +30,7 @@
 
 	const id = $props.id();
 	const editor = getEditor();
+	const sheet = getSheet();
 	const original = untrack(() => formulaId);
 	const start: Field = untrack(() =>
 		original && sheet[original] ? { ...sheet[original] } : { id: '', formula: '' }

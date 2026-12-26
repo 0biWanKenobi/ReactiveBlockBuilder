@@ -1,5 +1,6 @@
 <script lang="ts">
 	import FieldReadout from '#lib/blocks/ElementBlock/FieldReadout.svelte';
+	import { getSheet } from '#lib/editor/editor.svelte';
 	import DeleteButton from './DeleteButton.svelte';
 
 	type FormulaRowProps = {
@@ -11,11 +12,13 @@
 	};
 
 	let { field, onedit, ondelete }: FormulaRowProps = $props();
+
+	const sheet = getSheet();
 </script>
 
 <!-- One formula as the sidebars list it: its id and value, then its actions. -->
 <div class="formula-row">
-	<span class="readout"><FieldReadout {field} /></span>
+	<span class="readout"><FieldReadout {sheet} {field} /></span>
 	<button
 		type="button"
 		class="edit"

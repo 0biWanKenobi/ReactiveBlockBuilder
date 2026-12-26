@@ -2,7 +2,7 @@
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { fade, slide } from 'svelte/transition';
 	import FormulaRow from '#lib/components/FormulaRow.svelte';
-	import { sheet } from '#lib/editor/editor.svelte';
+	import { getSheet } from '#lib/editor/editor.svelte';
 	import FormulaDialog from '../formula/formulaDialog.svelte';
 
 	type FormulaProps = {
@@ -14,6 +14,8 @@
 	};
 
 	let { fieldId, onFieldChange, label, showLabel, editAttribute }: FormulaProps = $props();
+
+	const sheet = getSheet();
 
 	let dialogOpen = $state(false);
 	let notice = $state('');

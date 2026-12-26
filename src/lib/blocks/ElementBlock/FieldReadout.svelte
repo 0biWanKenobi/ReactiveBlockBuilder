@@ -1,12 +1,13 @@
 <script lang="ts">
-	import { sheet } from '#lib/editor/editor.svelte';
+	import type { Sheet } from '#lib/formula/engine';
 	import { resolveFormula } from '#lib/formula/resolver';
 
 	type FieldReadoutProps = {
+		sheet: Sheet;
 		field: string;
 	};
 
-	let { field }: FieldReadoutProps = $props();
+	let { sheet, field }: FieldReadoutProps = $props();
 
 	const resolution = $derived(resolveFormula({ sheet, field }));
 	const shown = $derived(

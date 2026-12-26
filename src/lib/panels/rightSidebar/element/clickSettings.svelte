@@ -3,7 +3,7 @@
 	import { slide } from 'svelte/transition';
 	import type { ElementClick, Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
 	import Dropdown from '#lib/components/Dropdown.svelte';
-	import { sheet } from '#lib/editor/editor.svelte';
+	import { getSheet } from '#lib/editor/editor.svelte';
 	import { canRoll } from '#lib/formula/fields';
 	import { resolveFormula } from '#lib/formula/resolver';
 	import RollPicker from './rollPicker.svelte';
@@ -18,6 +18,8 @@
 
 	let { properties, clickAction, rollField, onClickChange, onRollFieldChange }: ClickSettingsProps =
 		$props();
+
+	const sheet = getSheet();
 
 	const duration = $derived(prefersReducedMotion.current ? 0 : 200);
 

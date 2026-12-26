@@ -15,7 +15,7 @@
 	import Switch from '#lib/components/Switch.svelte';
 	import type { DialogMode } from './modal-editor/ConfirmDialog.svelte';
 	import ConfirmDialog from './modal-editor/ConfirmDialog.svelte';
-	import { sheet } from '#lib/editor/editor.svelte';
+	import { getSheet } from '#lib/editor/editor.svelte';
 	import { getViewState } from '#lib/viewState.svelte';
 	import type { SelectedBlock } from '#lib/types/shared';
 
@@ -48,6 +48,7 @@
 	let name = $state(initial.name);
 	// svelte-ignore state_referenced_locally
 	let rootClass = $state(initial.rootClass);
+	const sheet = getSheet();
 	const viewState = getViewState();
 	const starterCSS = $derived(
 		initialCSS ||
