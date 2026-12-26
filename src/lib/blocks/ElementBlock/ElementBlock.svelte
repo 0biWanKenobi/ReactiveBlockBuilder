@@ -186,5 +186,7 @@
 	}
 	.anchor {
 		position: relative;
+		anchor-name: --rbb-roll-tip;
+		anchor-scope: --rbb-roll-tip;
 	}
 </style>

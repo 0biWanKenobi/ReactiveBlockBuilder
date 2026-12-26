@@ -80,6 +80,8 @@
 	   theme's Formula stylesheet. */
 	.anchor {
 		position: relative;
+		anchor-name: --rbb-roll-tip;
+		anchor-scope: --rbb-roll-tip;
 		display: inline-flex;
 	}
 </style>
