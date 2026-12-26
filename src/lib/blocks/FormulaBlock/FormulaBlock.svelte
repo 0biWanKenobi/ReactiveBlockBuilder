@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { Sheet } from '#lib/formula/engine.ts';
-	import { formatValue, rollField, rollsOnClick } from '#lib/formula/fields.ts';
-	import { resolveFormula } from '#lib/formula/resolver.ts';
-	import type { ViewState } from '#lib/viewState.svelte.ts';
+	import type { Sheet } from '#lib/formula/engine';
+	import { formatValue, rollField, rollsOnClick } from '#lib/formula/fields';
+	import { resolveFormula } from '#lib/formula/resolver';
+	import type { ViewState } from '#lib/viewState.svelte';
 	import RollPopover from './RollPopover.svelte';
 	import RollTip from './RollTip.svelte';
 

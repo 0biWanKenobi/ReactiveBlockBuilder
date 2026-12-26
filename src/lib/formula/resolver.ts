@@ -1,4 +1,4 @@
-import { resolve, type Sheet } from '#lib/formula/engine.ts';
+import { resolve, type Sheet } from '#lib/formula/engine';
 
 type Params = {
 	sheet: Sheet;

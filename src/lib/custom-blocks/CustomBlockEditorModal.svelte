@@ -16,8 +16,8 @@
 	import type { DialogMode } from './modal-editor/ConfirmDialog.svelte';
 	import ConfirmDialog from './modal-editor/ConfirmDialog.svelte';
 	import { sheet } from '#lib/editor/editor.svelte';
-	import { getViewState } from '#lib/viewState.svelte.ts';
-	import type { SelectedBlock } from '#lib/types/shared.ts';
+	import { getViewState } from '#lib/viewState.svelte';
+	import type { SelectedBlock } from '#lib/types/shared';
 
 	let {
 		initial,

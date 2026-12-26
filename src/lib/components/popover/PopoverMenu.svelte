@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { NativeProps } from '#lib/types/shared.ts';
+	import type { NativeProps } from '#lib/types/shared';
 	import type { Snippet } from 'svelte';
 
 	type DivProps = Partial<NativeProps<'div'>>;

@@ -3,7 +3,7 @@
 	import SearchField from '#lib/blocks/ElementBlock/SearchField.svelte';
 	import AddToggle from '#lib/components/AddToggle.svelte';
 	import { sheet } from '#lib/editor/editor.svelte';
-	import type { Field, FormulaView } from '#lib/formula/engine.ts';
+	import type { Field, FormulaView } from '#lib/formula/engine';
 	import {
 		baseDieCandidates,
 		DEFAULT_DOT,
@@ -11,7 +11,7 @@
 		formulaProblem
 	} from '#lib/formula/fields.ts';
 	import Dialog from '#lib/components/Dialog.svelte';
-	import type { FormulaSelectorRequest } from '#lib/editor/formulaSelectorState.svelte.ts';
+	import type { FormulaSelectorRequest } from '#lib/editor/formulaSelectorState.svelte';
 	import NameInput from './shared/nameInput.svelte';
 	import { RollDraft } from './shared/rollDraft.svelte';
 	import RollSettings from './shared/rollSettings.svelte';

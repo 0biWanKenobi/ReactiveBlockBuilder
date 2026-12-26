@@ -1,9 +1,9 @@
-import { initialFields, sampleDocument } from '#lib/sample.ts';
+import { initialFields, sampleDocument } from '#lib/sample';
 import { Editor } from '@tiptap/core';
 import { createContext } from 'svelte';
 import { createSheetExtensions } from './nodes';
 import type { Sheet } from '#lib';
-import type { ViewState } from '#lib/viewState.svelte.ts';
+import type { ViewState } from '#lib/viewState.svelte';
 
 const sheet = $state<Sheet>(structuredClone(initialFields));
 

@@ -9,7 +9,7 @@
 	import ContextMenu from './contextMenu.svelte';
 	import type { ThemeStyleStore } from '#lib/themes/store';
 	import { getEditor } from '#lib/editor/editor.svelte';
-	import { getViewState } from '#lib/viewState.svelte.ts';
+	import { getViewState } from '#lib/viewState.svelte';
 
 	let {
 		library,

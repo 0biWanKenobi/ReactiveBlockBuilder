@@ -1,5 +1,5 @@
-import type { Sheet } from '#lib/formula/engine.ts';
-import type { ViewMode } from '#lib/types/shared.ts';
+import type { Sheet } from '#lib/formula/engine';
+import type { ViewMode } from '#lib/types/shared';
 import { createContext } from 'svelte';
 
 /** What the details dialog shares with its panels. */

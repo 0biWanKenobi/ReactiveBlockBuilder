@@ -3,8 +3,8 @@
 	import { cubicInOut, cubicOut } from 'svelte/easing';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import type { TransitionConfig } from 'svelte/transition';
-	import type { RollOutcome } from '#lib/formula/engine.ts';
-	import { describeRoll } from '#lib/formula/fieldModel.ts';
+	import type { RollOutcome } from '#lib/formula/engine';
+	import { describeRoll } from '#lib/formula/fieldModel';
 
 	type RollPopoverProps = {
 		/** What was rolled, as the sheet names it. */

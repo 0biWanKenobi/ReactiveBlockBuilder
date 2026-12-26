@@ -3,10 +3,10 @@
 	import { cubicIn } from 'svelte/easing';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { fly, slide, type TransitionConfig } from 'svelte/transition';
-	import type { Sheet } from '#lib/formula/engine.ts';
-	import { canRoll, describeRoll, rollField } from '#lib/formula/fields.ts';
+	import type { Sheet } from '#lib/formula/engine';
+	import { canRoll, describeRoll, rollField } from '#lib/formula/fields';
 	import type { Property } from './ElementBlock.svelte';
-	import { resolveFormula } from '#lib/formula/resolver.ts';
+	import { resolveFormula } from '#lib/formula/resolver';
 
 	type ElementPropertyProps = {
 		property: Property;

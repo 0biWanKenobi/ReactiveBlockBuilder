@@ -10,7 +10,7 @@ import {
 	pointerBlock
 } from './blockInteraction';
 import { endPaletteDrag } from './blockDragPreview';
-import type { Listen } from '#lib/types/shared.ts';
+import type { Listen } from '#lib/types/shared';
 
 interface HandleTarget {
 	element: HTMLElement;

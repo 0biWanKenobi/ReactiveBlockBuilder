@@ -19,12 +19,12 @@
 	import RightSidebar from './components/rightSidebar/rightSidebar.svelte';
 	import SidePane from './components/sidePane/sidePane.svelte';
 	import type { ThemeStylesheet } from '#lib/themes/styles';
-	import { ViewState, setViewState } from '#lib/viewState.svelte.ts';
+	import { ViewState, setViewState } from '#lib/viewState.svelte';
 	import Header from './components/header.svelte';
 	import { initEditor } from '#lib/editor/editor.svelte';
-	import { formulaSelector } from '#lib/editor/formulaSelectorState.svelte.ts';
-	import { createWorkspace, setWorkspace } from '#lib/workspace/workspace.svelte.ts';
-	import { dialogState } from '#lib/components/dialogState.svelte.ts';
+	import { formulaSelector } from '#lib/editor/formulaSelectorState.svelte';
+	import { createWorkspace, setWorkspace } from '#lib/workspace/workspace.svelte';
+	import { dialogState } from '#lib/components/dialogState.svelte';
 	import NavTabs from './components/navigation/navTabs.svelte';
 	import { page } from '$app/state';
 

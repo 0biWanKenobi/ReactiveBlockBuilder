@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { updateBlockAttribute } from '#lib/editor/selection.ts';
+	import { updateBlockAttribute } from '#lib/editor/selection';
 	import type { Editor } from '@tiptap/core';
 	import Checkbox from '#lib/components/Checkbox.svelte';
-	import type { SelectedBlock } from '#lib/types/shared.ts';
+	import type { SelectedBlock } from '#lib/types/shared';
 
 	let {
 		block,

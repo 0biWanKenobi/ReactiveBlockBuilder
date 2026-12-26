@@ -1,13 +1,13 @@
 <script lang="ts">
 	import Button from '#lib/components/Button.svelte';
-	import { showDialog as showPageDialog } from '#lib/components/dialogState.svelte.ts';
-	import { updateBlockAttribute } from '#lib/editor/selection.ts';
-	import type { Sheet } from '#lib/formula/engine.ts';
-	import { canRoll, rollField as rollSheetField } from '#lib/formula/fields.ts';
-	import { resolveFormula } from '#lib/formula/resolver.ts';
+	import { showDialog as showPageDialog } from '#lib/components/dialogState.svelte';
+	import { updateBlockAttribute } from '#lib/editor/selection';
+	import type { Sheet } from '#lib/formula/engine';
+	import { canRoll, rollField as rollSheetField } from '#lib/formula/fields';
+	import { resolveFormula } from '#lib/formula/resolver';
 	import RollPopover from '../FormulaBlock/RollPopover.svelte';
 	import RollTip from '../FormulaBlock/RollTip.svelte';
-	import type { ViewState } from '#lib/viewState.svelte.ts';
+	import type { ViewState } from '#lib/viewState.svelte';
 	import ElementDialog from './ElementDialog.svelte';
 	import type { Editor } from '@tiptap/core';
 	import type { DetailsTab } from './ElementTabs.svelte';

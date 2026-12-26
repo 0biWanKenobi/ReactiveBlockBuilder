@@ -5,9 +5,9 @@
 	import NotesPanel from './Notes/Panel.svelte';
 	import Dialog from '#lib/components/Dialog.svelte';
 	import ElementTabs from './ElementTabs.svelte';
-	import type { Sheet } from '#lib/formula/engine.ts';
-	import type { ViewMode } from '#lib/types/shared.ts';
-	import { setState } from './state.svelte.ts';
+	import type { Sheet } from '#lib/formula/engine';
+	import type { ViewMode } from '#lib/types/shared';
+	import { setState } from './state.svelte';
 
 	/** The one details dialog: Play opens it from the element, Design from the sidebar. */
 	type ElementDialogProps = {

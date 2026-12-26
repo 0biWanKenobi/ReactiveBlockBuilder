@@ -10,7 +10,7 @@
 	import Checkmark from './checkmark.svelte';
 	import type { ElementClick, Note, Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
 	import Element from './element/element.svelte';
-	import { getViewState } from '#lib/viewState.svelte.ts';
+	import { getViewState } from '#lib/viewState.svelte';
 	import { createSubscriber } from 'svelte/reactivity';
 
 	type RightSidebarProps = {

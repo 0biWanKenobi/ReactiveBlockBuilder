@@ -1,6 +1,6 @@
 import type { JSONContent } from '@tiptap/core';
 import type { BlockLibrary, CustomBlockDefinition, PopulatedNode } from './types';
-import { treeNodeTypes, type TreeNodeType } from '#lib/editor/nodeTypes.ts';
+import { treeNodeTypes, type TreeNodeType } from '#lib/editor/nodeTypes';
 
 const id = () => crypto.randomUUID();
 const isCustomNode = (node: JSONContent): boolean => node.attrs?.customNode === true;

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { removeRow } from '#lib/components/transitions.ts';
+	import { removeRow } from '#lib/components/transitions';
 	import type { Note } from './ElementBlock.svelte';
 
 	type ElementNoteProps = {

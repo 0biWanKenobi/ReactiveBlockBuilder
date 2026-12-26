@@ -1,5 +1,5 @@
 <script lang="ts" generics="Element extends HtmlTag = 'button'">
-	import type { HtmlTag, NativeProps } from '#lib/types/shared.ts';
+	import type { HtmlTag, NativeProps } from '#lib/types/shared';
 	import type { Snippet } from 'svelte';
 
 	type ButtonProps = {

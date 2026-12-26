@@ -1,4 +1,4 @@
-import type { SheetNodeType } from '#lib/editor/nodeTypes.ts';
+import type { SheetNodeType } from '#lib/editor/nodeTypes';
 import type { SvelteHTMLElements } from 'svelte/elements';
 
 export type OpResult = { success: true; message?: string } | { success: false; message: string };

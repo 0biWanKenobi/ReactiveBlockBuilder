@@ -5,7 +5,7 @@
 	import FieldReadout from '../FieldReadout.svelte';
 	import ItemMenu from '../ItemMenu.svelte';
 	import SearchField from '../SearchField.svelte';
-	import { getState } from '../state.svelte.ts';
+	import { getState } from '../state.svelte';
 	import Form, { type FormMode } from './Form.svelte';
 	import PropertyRow from './PropertyRow.svelte';
 

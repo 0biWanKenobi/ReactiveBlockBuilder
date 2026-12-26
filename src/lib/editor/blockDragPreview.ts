@@ -10,7 +10,7 @@ import {
 	isBlockDragMode,
 	outermostCustomBlock
 } from './blockInteraction';
-import type { TypedNode } from '#lib/custom-blocks/types.ts';
+import type { TypedNode } from '#lib/custom-blocks/types';
 
 /**
  * A temporary, layout-participating drop placeholder. Unlike a thin drop
@@ -92,8 +92,8 @@ function draggedBlock(view: EditorView): NodeSelection | null {
 	// in EditorView.dragging's public type.
 	const dragging = view.dragging as
 		| (NonNullable<EditorView['dragging']> & {
-				node?: NodeSelection;
-		  })
+			node?: NodeSelection;
+		})
 		| null;
 	if (!dragging) return null;
 	return (
@@ -155,8 +155,8 @@ function targetPosition(view: EditorView, event: DragEvent): number | null {
 		rawTarget === view.dom
 			? view.dom
 			: block instanceof HTMLElement &&
-				  !block.matches('[data-custom-block-type]') &&
-				  rawTarget?.closest(blockSelector) === block
+				!block.matches('[data-custom-block-type]') &&
+				rawTarget?.closest(blockSelector) === block
 				? blockContent(view, block)
 				: null;
 	if (container) {
@@ -377,10 +377,10 @@ function decorations(preview: DragPreview, viewState: EditorView['state']): Deco
 		),
 		...(preview.source
 			? [
-					Decoration.node(preview.source.from, preview.source.to, {
-						class: 'rbb-drag-origin'
-					})
-				]
+				Decoration.node(preview.source.from, preview.source.to, {
+					class: 'rbb-drag-origin'
+				})
+			]
 			: [])
 	]);
 }

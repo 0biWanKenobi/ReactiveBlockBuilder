@@ -4,7 +4,7 @@
 	import type { Editor } from '@tiptap/core';
 	import PopoverMenu from '#lib/components/popover/PopoverMenu.svelte';
 	import PopoverMenuItem from '#lib/components/popover/PopoverMenuItem.svelte';
-	import { getViewState } from '#lib/viewState.svelte.ts';
+	import { getViewState } from '#lib/viewState.svelte';
 	import { type DetailsTab } from '#lib/blocks/ElementBlock/ElementTabs.svelte';
 
 	type ContextMenuProps = {

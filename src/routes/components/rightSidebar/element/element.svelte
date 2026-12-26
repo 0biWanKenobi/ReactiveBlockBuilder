@@ -2,7 +2,7 @@
 	import type { ElementClick, Note, Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
 	import type { DetailsTab } from '#lib/blocks/ElementBlock/ElementTabs.svelte';
 	import ElementDialog from '#lib/blocks/ElementBlock/ElementDialog.svelte';
-	import { showDialog } from '#lib/components/dialogState.svelte.ts';
+	import { showDialog } from '#lib/components/dialogState.svelte';
 	import { sheet } from '#lib/editor/editor.svelte';
 	import ClickSettings from './clickSettings.svelte';
 

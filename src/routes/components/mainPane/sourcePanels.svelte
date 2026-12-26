@@ -13,11 +13,11 @@
 	import type { Sheet } from '#lib';
 	import { parseSheet } from '#lib/formula/fieldModel';
 	import SlideUp from '#lib/components/SlideUp.svelte';
-	import { getViewState } from '#lib/viewState.svelte.ts';
+	import { getViewState } from '#lib/viewState.svelte';
 	import type { ThemeStyleStore } from '#lib/themes/store';
 	import { getEditor, sheet } from '#lib/editor/editor.svelte';
-	import { getWorkspace, type DraftStatus } from '#lib/workspace/workspace.svelte.ts';
-	import { treeNodeTypes, type TreeNodeType } from '#lib/editor/nodeTypes.ts';
+	import { getWorkspace, type DraftStatus } from '#lib/workspace/workspace.svelte';
+	import { treeNodeTypes, type TreeNodeType } from '#lib/editor/nodeTypes';
 
 	let {
 		library,

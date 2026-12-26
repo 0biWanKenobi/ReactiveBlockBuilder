@@ -1,17 +1,17 @@
 <script lang="ts">
 	import '../../../styles/shared.css';
-	import type { CustomBlockLibrary } from '#lib/custom-blocks/library.svelte.ts';
-	import { prepareDocument } from '#lib/custom-blocks/model.ts';
-	import type { CustomBlockRepository } from '#lib/custom-blocks/repository.ts';
-	import type { CustomBlockDefinition, TypedNode } from '#lib/custom-blocks/types.ts';
-	import { endPaletteDrag, startPaletteDrag } from '#lib/editor/blockDragPreview.ts';
+	import type { CustomBlockLibrary } from '#lib/custom-blocks/library.svelte';
+	import { prepareDocument } from '#lib/custom-blocks/model';
+	import type { CustomBlockRepository } from '#lib/custom-blocks/repository';
+	import type { CustomBlockDefinition, TypedNode } from '#lib/custom-blocks/types';
+	import { endPaletteDrag, startPaletteDrag } from '#lib/editor/blockDragPreview';
 	import BlockPalette from '#lib/editor/BlockPalette.svelte';
-	import type { OpResult } from '#lib/types/shared.ts';
+	import type { OpResult } from '#lib/types/shared';
 	import { getEditor, sheet } from '#lib/editor/editor.svelte';
 	import Switch from '#lib/components/Switch.svelte';
 	import Formulas from './formulas.svelte';
 	import Blocks from './blocks.svelte';
-	import { getViewState } from '#lib/viewState.svelte.ts';
+	import { getViewState } from '#lib/viewState.svelte';
 
 	export type SaveBehavior = 'ask' | 'replace' | 'keep';
 

@@ -4,9 +4,9 @@
 	import PopoverMenuItem from '#lib/components/popover/PopoverMenuItem.svelte';
 	import Switch from '#lib/components/Switch.svelte';
 	import UnappliedJsonDialog from '#lib/components/UnappliedJsonDialog.svelte';
-	import type { Tab } from '#lib/types/shared.ts';
-	import { getViewState } from '#lib/viewState.svelte.ts';
-	import { getWorkspace } from '#lib/workspace/workspace.svelte.ts';
+	import type { Tab } from '#lib/types/shared';
+	import { getViewState } from '#lib/viewState.svelte';
+	import { getWorkspace } from '#lib/workspace/workspace.svelte';
 
 	export type EditorMode = 'design' | 'play';
 

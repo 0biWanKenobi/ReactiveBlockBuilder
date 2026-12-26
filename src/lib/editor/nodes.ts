@@ -10,13 +10,13 @@ import FormulaBlock from '../blocks/FormulaBlock/FormulaBlock.svelte';
 import ImageBlock from '../blocks/ImageBlock.svelte';
 import { reactiveNodeAttrs } from './reactive.svelte';
 import type { Sheet } from '../formula/engine';
-import type { TypedNode } from '#lib/custom-blocks/types.ts';
+import type { TypedNode } from '#lib/custom-blocks/types';
 import CheckmarkBlock from '#lib/blocks/CheckmarkBlock.svelte';
 import ElementBlock from '#lib/blocks/ElementBlock/ElementBlock.svelte';
 import type { SheetNodeType } from './nodeTypes';
-import { type ViewState } from '#lib/viewState.svelte.ts';
+import { type ViewState } from '#lib/viewState.svelte';
 import { NodeSelection } from '@tiptap/pm/state';
-import { formulaSelector } from './formulaSelectorState.svelte.ts';
+import { formulaSelector } from './formulaSelectorState.svelte';
 import type { DetailsTab } from '#lib/blocks/ElementBlock/ElementTabs.svelte';
 
 /** Storage of the `element` node: opens an element's details dialog by its id. */

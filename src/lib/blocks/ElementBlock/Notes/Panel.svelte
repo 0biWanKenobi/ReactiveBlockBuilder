@@ -5,7 +5,7 @@
 	import ElementNote from '../ElementNote.svelte';
 	import ItemMenu from '../ItemMenu.svelte';
 	import SearchField from '../SearchField.svelte';
-	import { getState } from '../state.svelte.ts';
+	import { getState } from '../state.svelte';
 	import Form from './Form.svelte';
 
 	type PanelProps = {

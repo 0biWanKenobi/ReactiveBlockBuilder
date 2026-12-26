@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { sheet } from '#lib/editor/editor.svelte.ts';
-	import { resolveFormula } from '#lib/formula/resolver.ts';
+	import { sheet } from '#lib/editor/editor.svelte';
+	import { resolveFormula } from '#lib/formula/resolver';
 
 	type FieldReadoutProps = {
 		field: string;

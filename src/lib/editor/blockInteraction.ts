@@ -2,7 +2,7 @@ import { Extension } from '@tiptap/core';
 import { NodeSelection, Plugin, PluginKey, type EditorState } from '@tiptap/pm/state';
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import { selectedBlock } from './selection';
-import type { Listen } from '#lib/types/shared.ts';
+import type { Listen } from '#lib/types/shared';
 
 /** Every sheet block's DOM carries its node type name here. */
 export const blockSelector = '[data-sheet-block]';

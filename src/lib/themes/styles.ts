@@ -1,4 +1,4 @@
-import type { SheetNodeType } from '#lib/editor/nodeTypes.ts';
+import type { SheetNodeType } from '#lib/editor/nodeTypes';
 
 export type StockBlockType = SheetNodeType;
 export type ThemeStylesheet = 'base' | 'dialog' | StockBlockType;

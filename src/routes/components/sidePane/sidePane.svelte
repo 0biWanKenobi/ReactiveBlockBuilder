@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { clickOutside } from '#lib/directives/clickOutside';
 	import './style.css';
-	import { getViewState } from '#lib/viewState.svelte.ts';
+	import { getViewState } from '#lib/viewState.svelte';
 
 	let {
 		id,
