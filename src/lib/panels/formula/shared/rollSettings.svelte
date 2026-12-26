@@ -35,7 +35,7 @@
 		options={clickOptions}
 		bind:value={() => draft.onClick, (value) => (draft.clickChoice = value)}
 	/>
-	<p class="message hint">
+	<p class="field-message hint">
 		{draft.onClick === 'roll' ? 'Tapping the block rolls it.' : 'Tapping the block does nothing.'}
 	</p>
 </div>
@@ -62,7 +62,7 @@
 			disabled={draft.candidates.length === 0}
 			bind:value={draft.baseDie}
 		/>
-		<p class={['message', 'hint', { error: draft.candidates.length === 0 }]}>
+		<p class={['field-message', 'hint', { error: draft.candidates.length === 0 }]}>
 			{#if draft.candidates.length === 0}
 				No rollable formula can be a base die here yet.
 			{:else if !draft.baseDieValid}
@@ -86,12 +86,12 @@
 		font-weight: 700;
 		color: var(--ui-text-muted);
 	}
-	.message {
+	.field-message {
 		margin: 0;
 		font-size: 0.75rem;
 		color: var(--ui-text-faint);
 	}
-	.message.error {
+	.field-message.error {
 		color: var(--ui-danger);
 	}
 	.hint {

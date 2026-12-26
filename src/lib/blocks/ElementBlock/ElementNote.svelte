@@ -77,6 +77,7 @@
 		padding: 6px 6px 2px 12px;
 	}
 	.rbb-element-note-title {
+		display: block; /* a host may make buttons flex, which centers the text */
 		flex: 1;
 		min-width: 0;
 		padding: 4px 0;

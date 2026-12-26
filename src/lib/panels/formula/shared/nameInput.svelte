@@ -57,9 +57,9 @@
 	bind:value={() => name, onNameChange}
 />
 {#if nameError}
-	<p id={`${id}-name-message`} class="message error" role="status">{nameError}</p>
+	<p id={`${id}-name-message`} class="field-message error" role="status">{nameError}</p>
 {:else if renameNote}
-	<p id={`${id}-name-message`} class="message" role="status">{renameNote}</p>
+	<p id={`${id}-name-message`} class="field-message" role="status">{renameNote}</p>
 {/if}
 
 <style>
@@ -76,12 +76,12 @@
 	input[aria-invalid='true'] {
 		border-color: var(--ui-danger-border);
 	}
-	.message {
+	.field-message {
 		margin: 0;
 		font-size: 0.75rem;
 		color: var(--ui-text-faint);
 	}
-	.message.error {
+	.field-message.error {
 		color: var(--ui-danger);
 	}
 </style>

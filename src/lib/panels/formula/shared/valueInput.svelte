@@ -48,7 +48,7 @@
 		<svg inline-src="check" />
 	</button>
 </div>
-<p id={`${id}-formula-message`} class={['message', status]} role="status">
+<p id={`${id}-formula-message`} class={['field-message', status]} role="status">
 	{formulaMessage}
 </p>
 
@@ -106,15 +106,15 @@
 	.confirmed .confirm {
 		color: var(--ui-text-accent);
 	}
-	.message {
+	.field-message {
 		margin: 0;
 		font-size: 0.75rem;
 		color: var(--ui-text-faint);
 	}
-	.message.confirmed {
+	.field-message.confirmed {
 		color: var(--ui-text-accent);
 	}
-	.message.error {
+	.field-message.error {
 		color: var(--ui-danger);
 	}
 </style>

@@ -52,7 +52,7 @@
 <div
 	bind:this={menu}
 	id={`${id}-menu`}
-	class="menu"
+	class="item-menu"
 	popover="auto"
 	role="menu"
 	tabindex="-1"
@@ -126,7 +126,7 @@
 		outline-offset: 2px;
 	}
 
-	.menu {
+	.item-menu {
 		position: fixed;
 		position-area: block-end span-inline-end;
 		position-try-fallbacks:
@@ -154,6 +154,7 @@
 	[role='menuitem'] {
 		display: flex;
 		align-items: center;
+		justify-content: flex-start;
 		gap: 10px;
 		width: 100%;
 		padding: 8px 10px;

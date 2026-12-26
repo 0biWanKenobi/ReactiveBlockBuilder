@@ -73,7 +73,7 @@
 	     become an Obsidian toast (`new Notice(...)`) instead. -->
 	{#if noticeVisible}
 		<div transition:slide={{ duration }}>
-			<p class="notice" role="status" transition:fade={{ duration }}>{notice}</p>
+			<p class="label-notice" role="status" transition:fade={{ duration }}>{notice}</p>
 		</div>
 	{/if}
 </div>
@@ -129,7 +129,7 @@
 		background: transparent;
 		color: var(--ui-text-accent);
 	}
-	.notice {
+	.label-notice {
 		margin: 0;
 		font-size: 0.72rem;
 		line-height: 1.4;

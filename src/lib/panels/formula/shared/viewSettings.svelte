@@ -32,7 +32,7 @@
 			placeholder={DEFAULT_DOT}
 			bind:value={() => dot, (value) => (dot = graphemes(value).at(-1) ?? '')}
 		/>
-		<p class="message hint">
+		<p class="field-message hint">
 			One character. Preview: {(dot || DEFAULT_DOT).repeat(3)}
 		</p>
 	</div>
@@ -57,7 +57,7 @@
 		font-size: 1rem;
 		text-align: center;
 	}
-	.message {
+	.field-message {
 		margin: 0;
 		font-size: 0.75rem;
 		color: var(--ui-text-faint);
