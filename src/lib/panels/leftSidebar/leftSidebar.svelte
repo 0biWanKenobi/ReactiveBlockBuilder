@@ -1,5 +1,5 @@
 <script lang="ts">
-	import '../../../styles/shared.css';
+	import '../panels.css';
 	import type { CustomBlockLibrary } from '#lib/custom-blocks/library.svelte';
 	import { prepareDocument } from '#lib/custom-blocks/model';
 	import type { CustomBlockRepository } from '#lib/custom-blocks/repository';

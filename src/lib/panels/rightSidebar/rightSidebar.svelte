@@ -1,5 +1,5 @@
 <script lang="ts">
-	import '../../../styles/shared.css';
+	import '../panels.css';
 	import { updateBlockAttribute as editAttribute, selectedBlock } from '#lib/editor/selection';
 	import type { StockBlockType } from '#lib/themes/styles';
 	import { isBlockDragMode } from '#lib/editor/blockInteraction';

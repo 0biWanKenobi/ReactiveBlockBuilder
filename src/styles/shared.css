@@ -90,8 +90,7 @@ input {
 	outline-color: var(--ui-focus);
 }
 
-.confirmation input,
-.sidebar input {
+.confirmation input {
 	width: 100%;
 	min-width: 0;
 }

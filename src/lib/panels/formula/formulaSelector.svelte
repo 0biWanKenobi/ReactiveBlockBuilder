@@ -9,7 +9,7 @@
 		DEFAULT_DOT,
 		draftRollable,
 		formulaProblem
-	} from '#lib/formula/fields.ts';
+	} from '#lib/formula/fields';
 	import Dialog from '#lib/components/Dialog.svelte';
 	import type { FormulaSelectorRequest } from '#lib/editor/formulaSelectorState.svelte';
 	import NameInput from './shared/nameInput.svelte';

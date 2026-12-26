@@ -14,9 +14,9 @@
 	import { synchronizeCustomNodes } from '../lib/editor/customNodes';
 	import { type JSONContent } from '@tiptap/core';
 	import type { Transaction } from '@tiptap/pm/state';
-	import LeftSidebar from './components/leftSidebar/leftSidebar.svelte';
+	import LeftSidebar from '#lib/panels/leftSidebar/leftSidebar.svelte';
 	import MainPane from './components/mainPane/mainPane.svelte';
-	import RightSidebar from './components/rightSidebar/rightSidebar.svelte';
+	import RightSidebar from '#lib/panels/rightSidebar/rightSidebar.svelte';
 	import SidePane from './components/sidePane/sidePane.svelte';
 	import type { ThemeStylesheet } from '#lib/themes/styles';
 	import { ViewState, setViewState } from '#lib/viewState.svelte';
@@ -305,7 +305,7 @@
 		{@render dialogState.ui?.()}
 
 		{#if formulaSelector.current}
-			{#await import('./components/formula/formulaSelector.svelte') then { default: FormulaSelector }}
+			{#await import('#lib/panels/formula/formulaSelector.svelte') then { default: FormulaSelector }}
 				<FormulaSelector {editor} {...formulaSelector.current} />
 			{/await}
 		{/if}
