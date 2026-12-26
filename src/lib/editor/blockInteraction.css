@@ -1,4 +1,9 @@
 /* Shared by the sheet canvas and custom block definition previews. */
+/* Theme and block CSS size their narrow layouts with `@container rbb-sheet (...)`. */
+.sheet-content {
+	container: rbb-sheet / inline-size;
+}
+
 .sheet-content .tiptap[data-rbb-drag-mode='true'] {
 	user-select: none;
 	caret-color: transparent;

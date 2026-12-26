@@ -33,7 +33,8 @@ const defaultBaseCSS = `
 .sheet-content, .sheet-content *, .rbb-dialog, .rbb-dialog * { box-sizing: border-box; }
 /* Keep the sheet gutters inside the document so they receive drag events. */
 .sheet-content .sheet-document { padding: 28px; }
-@media (max-width: 620px) {
+/* Narrow layouts follow the sheet's own width, not the window's: use @container, not @media. */
+@container rbb-sheet (max-width: 480px) {
   .sheet-content .sheet-document { padding: 15px; }
 }
 `;
@@ -79,10 +80,10 @@ export const themeSections = {
 .sheet-content .element-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .sheet-content .diary-entry { display: flex; flex-direction: column; gap: 6px; }
 .sheet-content .sheet-footer { margin-top: 26px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-@media (max-width: 900px) {
+@container rbb-sheet (max-width: 760px) {
   .sheet-content .stats-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
 }
-@media (max-width: 620px) {
+@container rbb-sheet (max-width: 480px) {
   .sheet-content .stats-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
 `

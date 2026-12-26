@@ -35,6 +35,10 @@ stock styles in the cascade; custom-block CSS follows both. Stock styles are
 stored separately at `themes/<theme>/stock-blocks/<type>.css`, while Shared uses
 `themes/<theme>/base.css`. The demo uses local storage with the `rbb:` prefix.
 
+The sheet can be much narrower than the window, for example in an Obsidian tab. Write
+narrow layouts with `@container rbb-sheet (max-width: 480px)`, which follows the
+sheet's own width, instead of `@media`.
+
 ## Architecture
 
 - `src/lib/editor/nodes.ts`: Tiptap schema, dynamic Svelte node views.
