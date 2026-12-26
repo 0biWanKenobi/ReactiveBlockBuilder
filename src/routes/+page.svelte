@@ -20,6 +20,7 @@
 	import SidePane from './components/sidePane/sidePane.svelte';
 	import type { ThemeStylesheet } from '#lib/themes/styles';
 	import { ViewState, setViewState } from '#lib/viewState.svelte';
+	import { setDialogHost } from '#lib/components/dialogHost';
 	import Header from './components/header.svelte';
 	import { createSheet, initEditor, setSheet } from '#lib/editor/editor.svelte';
 	import { createWorkspace, setWorkspace } from '#lib/workspace/workspace.svelte';
@@ -38,6 +39,27 @@
 	const mode = page.url.searchParams.get('mode') == 'play' ? 'play' : 'design';
 	viewState.mode = mode;
 	setViewState(viewState);
+
+	// The browser scenarios open dialogs as a host such as Obsidian does.
+	if (import.meta.env.DEV && page.url.searchParams.get('dialogs') === 'hosted') {
+		setDialogHost((ondismiss) => {
+			const target = document.createElement('div');
+			target.className = 'test-dialog-host';
+			target.style.cssText = 'position:fixed;inset:10% 25%;z-index:1000;display:flex';
+			const dismiss = document.createElement('button');
+			dismiss.textContent = 'Dismiss';
+			// As a modal does: gone at once, then reported.
+			const close = () => {
+				if (!target.isConnected) return;
+				target.remove();
+				ondismiss();
+			};
+			dismiss.onclick = close;
+			target.append(dismiss);
+			document.body.append(target);
+			return { target, close };
+		});
+	}
 
 	let leftCollapsed = $state(false);
 	/* At this width the inspector becomes a bottom drawer (see sidePane.svelte); it starts

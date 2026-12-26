@@ -1,5 +1,7 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { getAllContexts, mount, unmount, untrack, type Snippet } from 'svelte';
+	import { getDialogHost } from './dialogHost';
+	import HostedDialog from './HostedDialog.svelte';
 
 	/** `ui` carries the workspace look; `sheet` exposes `rbb-dialog*` hooks styled by the theme. */
 	export type DialogVariant = 'ui' | 'sheet';
@@ -24,6 +26,9 @@
 		actions
 	}: DialogProps = $props();
 
+	const host = getDialogHost();
+	const context = getAllContexts();
+
 	let dialog = $state<HTMLDialogElement>();
 
 	const prefix = $derived(variant === 'sheet' ? 'rbb' : 'ui');
@@ -34,6 +39,26 @@
 		else if (!open && dialog.open) dialog.close();
 	});
 
+	$effect(() => {
+		if (!host || !open) return;
+		return untrack(() => {
+			let closing = false;
+			const container = host(() => {
+				if (!closing) open = false;
+			});
+			const mounted = mount(HostedDialog, {
+				target: container.target,
+				props: { content: hosted },
+				context
+			});
+			return () => {
+				closing = true;
+				void unmount(mounted);
+				container.close();
+			};
+		});
+	});
+
 	/* The native close event reports the change to `open`; setting it here too
 	   would report one close twice to bound setters. */
 	function close() {
@@ -41,24 +66,7 @@
 	}
 </script>
 
-<dialog
-	bind:this={dialog}
-	class={['dialog', `${prefix}-dialog`]}
-	aria-labelledby={labelledBy}
-	aria-describedby={describedBy}
-	onclose={() => (open = false)}
-	onclick={(event) => {
-		// close on click outside
-		if (event.target == event.currentTarget) close();
-	}}
-	onkeydown={(event) => {
-		// close on esc
-		if (event.key === 'Escape') {
-			event.preventDefault();
-			close();
-		}
-	}}
->
+{#snippet parts()}
 	<div class={['dialog-header', `${prefix}-dialog-header`]}>
 		{@render header?.()}
 	</div>
@@ -68,7 +76,42 @@
 	{#if actions}
 		<div class={['dialog-actions', `${prefix}-dialog-actions`]}>{@render actions()}</div>
 	{/if}
-</dialog>
+{/snippet}
+
+{#snippet hosted()}
+	<div
+		class={['dialog', 'hosted', `${prefix}-dialog`]}
+		role="dialog"
+		aria-modal="true"
+		aria-labelledby={labelledBy}
+		aria-describedby={describedBy}
+	>
+		{@render parts()}
+	</div>
+{/snippet}
+
+{#if !host}
+	<dialog
+		bind:this={dialog}
+		class={['dialog', `${prefix}-dialog`]}
+		aria-labelledby={labelledBy}
+		aria-describedby={describedBy}
+		onclose={() => (open = false)}
+		onclick={(event) => {
+			// close on click outside
+			if (event.target == event.currentTarget) close();
+		}}
+		onkeydown={(event) => {
+			// close on esc
+			if (event.key === 'Escape') {
+				event.preventDefault();
+				close();
+			}
+		}}
+	>
+		{@render parts()}
+	</dialog>
+{/if}
 
 <style>
 	/* Structure shared by both variants; appearance belongs to the variant. */
@@ -84,6 +127,19 @@
 	.dialog[open] {
 		display: flex;
 		flex-direction: column;
+	}
+	/* The host's container is the frame: fill it, whatever the variant or theme says. */
+	.dialog.hosted {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		width: 100%;
+		min-height: 0;
+		max-height: 100%;
+		margin: 0;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
 	}
 	.dialog-header,
 	.dialog-actions {

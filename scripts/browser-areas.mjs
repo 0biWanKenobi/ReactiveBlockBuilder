@@ -17,8 +17,8 @@ export const areas = {
 		'formula-label',
 		'text-spans'
 	],
-	formulas: ['formula-dialog', 'formula-label', 'wizard-fixture'],
-	rolls: ['click-to-roll', 'play-mode', 'roll-placement'],
+	formulas: ['dialog-host', 'formula-dialog', 'formula-label', 'wizard-fixture'],
+	rolls: ['click-to-roll', 'dialog-host', 'play-mode', 'roll-placement'],
 	layout: ['dropdowns', 'play-mode', 'side-panes'],
 	theme: ['dropdowns', 'source-panels', 'stock-themes']
 };

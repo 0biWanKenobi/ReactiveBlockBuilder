@@ -2,6 +2,7 @@ export { createSheetExtensions, insertionSamples } from './editor/nodes';
 export { allowedNodeTypes, type SheetNodeType } from './editor/nodeTypes';
 export { default as ConfirmationDialog } from './components/ConfirmationDialog.svelte';
 export type { DialogButton } from './components/ConfirmationDialog.svelte';
+export { setDialogHost, type DialogContainer, type DialogHost } from './components/dialogHost';
 
 export { default as SheetCanvas } from './canvas/SheetCanvas.svelte';
 export { default as LeftSidebar } from './panels/leftSidebar/leftSidebar.svelte';
