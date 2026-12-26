@@ -10,7 +10,8 @@
 	type ContextMenuProps = {
 		editor: Editor;
 		onViewProperties: () => void;
-		onSaveAsCustomBlock: (blockId: number) => void;
+		/** Without it, containers cannot be saved as custom blocks. */
+		onSaveAsCustomBlock?: (blockId: number) => void;
 	};
 
 	let { editor, onViewProperties, onSaveAsCustomBlock }: ContextMenuProps = $props();
@@ -153,7 +154,7 @@
 			}}
 		/>
 	{/if}
-	{#if editorMode === 'design' && contextContainer !== null}
+	{#if editorMode === 'design' && contextContainer !== null && onSaveAsCustomBlock}
 		{@const container = contextContainer}
 		<hr />
 		<PopoverMenuItem
