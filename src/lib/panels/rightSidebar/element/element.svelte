@@ -106,7 +106,7 @@
 		box-sizing: border-box;
 		border-radius: 999px;
 		background: var(--ui-accent);
-		color: var(--ui-text);
+		color: var(--ui-text-on-accent);
 		font-size: 0.75rem;
 		font-weight: 800;
 	}

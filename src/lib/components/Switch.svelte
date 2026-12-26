@@ -47,7 +47,7 @@
 
 	.switch > button.active {
 		background: var(--ui-accent);
-		color: var(--ui-text);
+		color: var(--ui-text-on-accent);
 		font-weight: 800;
 	}
 </style>

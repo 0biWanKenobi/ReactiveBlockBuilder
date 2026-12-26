@@ -128,7 +128,7 @@
 	.ui-dialog-button.primary {
 		border-color: var(--ui-accent);
 		background: var(--ui-accent);
-		color: var(--ui-text);
+		color: var(--ui-text-on-accent);
 		font-weight: 750;
 	}
 	.ui-dialog-button.danger {

@@ -34,7 +34,7 @@
 		height: 40px;
 		padding: 0;
 		background: var(--ui-accent);
-		color: var(--ui-text);
+		color: var(--ui-text-on-accent);
 	}
 	svg {
 		transition: rotate 200ms ease;

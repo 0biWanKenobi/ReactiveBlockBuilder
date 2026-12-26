@@ -14,6 +14,7 @@
 	--ui-text-accent: #7d5a34;
 
 	--ui-accent: #ddbd8c;
+	--ui-text-on-accent: var(--ui-text);
 	--ui-focus: #987451;
 	--ui-highlight: #b48348;
 	--ui-border: #dedad4;
@@ -70,7 +71,7 @@ button:where(:not(.sheet-content *), .rbb-block-drag-handle):disabled {
 
 button.primary:where(:not(.sheet-content *), .rbb-block-drag-handle) {
 	background: var(--ui-accent);
-	color: var(--ui-text);
+	color: var(--ui-text-on-accent);
 	font-weight: 800;
 }
 
