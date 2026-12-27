@@ -178,6 +178,9 @@ export const themeSections = {
 .rbb-dialog .rbb-element-property.rolled { background: transparent; box-shadow: none; }
 .rbb-dialog .rbb-element-property.rolled::before { border-radius: var(--sheet-radius-md); background: var(--sheet-surface-sunken); transition: box-shadow .16s ease; }
 .rbb-dialog .rbb-element-property.rolled:hover::before { box-shadow: 0 4px 14px rgb(0 0 0 / .14); }
+@media (prefers-reduced-motion: reduce) {
+  .rbb-dialog .rbb-element-property, .rbb-dialog .rbb-element-property.rolled::before { transition: none; }
+}
 .rbb-dialog .rbb-element-roll { border: 0; border-radius: 6px; background: var(--sheet-accent); color: var(--sheet-accent-strong); cursor: pointer; }
 .rbb-dialog .rbb-element-roll:hover { filter: brightness(.96); }
 .rbb-dialog .rbb-element-roll:focus-visible, .rbb-dialog .rbb-element-rolls-clear:focus-visible { outline: 2px solid var(--sheet-focus); outline-offset: 2px; }

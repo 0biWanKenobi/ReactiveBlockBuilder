@@ -76,4 +76,10 @@
 			stroke-width: 2.8;
 		}
 	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.edit svg {
+			transition: none;
+		}
+	}
 </style>

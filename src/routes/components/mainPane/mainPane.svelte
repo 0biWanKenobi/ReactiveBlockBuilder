@@ -171,8 +171,9 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.main-pane,
-		.pane-title {
-			transition-duration: 0ms;
+		.pane-title,
+		.status {
+			transition: none;
 		}
 	}
 

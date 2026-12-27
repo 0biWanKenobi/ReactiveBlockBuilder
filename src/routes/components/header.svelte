@@ -201,6 +201,12 @@
 		column-gap: 10px;
 	}
 
+	@media (prefers-reduced-motion: reduce) {
+		.topbar {
+			--ui-animation: 0ms;
+		}
+	}
+
 	@media (max-width: 620px) {
 		.topbar {
 			flex-direction: column;

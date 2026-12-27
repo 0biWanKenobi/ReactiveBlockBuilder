@@ -55,7 +55,7 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.slide-up {
-			transition-duration: 0ms;
+			transition: none;
 		}
 	}
 </style>

@@ -263,7 +263,8 @@
 		}
 		.side-pane,
 		.pane-wrapper,
-		.side-pane .pane-content {
+		.side-pane .pane-content,
+		.right:is(.collapsed, .outside-dismissed, .playing) {
 			transition-duration: 0ms;
 			transition-delay: 0ms;
 		}
