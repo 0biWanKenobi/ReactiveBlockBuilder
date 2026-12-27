@@ -107,7 +107,9 @@ async function runScenario(browser, { file, name, run }) {
 	const context = await browser.newContext({
 		baseURL: server.url,
 		viewport: { width: 1440, height: 900 },
-		permissions: ['clipboard-read', 'clipboard-write']
+		permissions: ['clipboard-read', 'clipboard-write'],
+		// Scenarios check where things end up; a slow machine could measure them mid-motion.
+		reducedMotion: 'reduce'
 	});
 	const page = await context.newPage();
 	const pageErrors = [];

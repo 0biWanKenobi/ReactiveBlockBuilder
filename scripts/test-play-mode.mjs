@@ -1,4 +1,3 @@
-import { settle } from './browser-helpers.mjs';
 import assert from 'node:assert/strict';
 
 export async function testPlayMode(page) {
@@ -36,7 +35,6 @@ export async function testPlayMode(page) {
 	assert.equal(await page.locator('.sheet-content [data-rbb-hovered]').count(), 0);
 	assert.notEqual(await title.evaluate((el) => getComputedStyle(el).outlineStyle), 'none');
 	await editorMode.getByRole('button', { name: 'Play' }).click();
-	await settle(page);
 	assert.equal(await header.isVisible(), true);
 	assert.equal(await title.isVisible(), true);
 	assert.equal(await workspace.evaluate((node) => node.classList.contains('playing')), true);
@@ -62,7 +60,6 @@ export async function testPlayMode(page) {
 	);
 
 	await editorMode.getByRole('button', { name: 'Design' }).click();
-	await settle(page);
 	assert.equal(await sidebar.isVisible(), true);
 	assert.equal(await inspector.isVisible(), true);
 	assert.equal(await tools.isVisible(), true);

@@ -35,8 +35,9 @@ Tests live in `scripts/`, not next to the source.
   `bun run test:browser` before a release; CI always does.
 - A new scenario needs an area in `scripts/browser-areas.mjs`. When a new source
   file clearly belongs to one area, add a rule; without one it runs everything.
-- Never sleep in a scenario: wait for a state, or call `settle(page)` to finish
-  animations. Fill code editors with `pasteOver(page, text)`, not
+- Never sleep in a scenario: wait for a state. Scenarios run with reduced motion,
+  so nothing animates: new animations must respect `prefers-reduced-motion`, and a
+  scenario that opens its own page must set `reducedMotion`. Fill code editors with `pasteOver(page, text)`, not
   `keyboard.insertText`, which takes seconds on large JSON.
 - Vite often misses edits made in quick succession (several edits to one file,
   or edits by shell commands) and keeps serving a stale module. When done

@@ -1,4 +1,3 @@
-import { settle } from './browser-helpers.mjs';
 import assert from 'node:assert/strict';
 
 export async function testClickToRoll(page) {
@@ -18,7 +17,6 @@ export async function testClickToRoll(page) {
 		);
 	const play = async (on) => {
 		await editorMode.getByRole('button', { name: on ? 'Play' : 'Design' }).click();
-		await settle(page);
 	};
 
 	await canvas.waitFor({ state: 'visible' });
@@ -127,7 +125,6 @@ export async function testClickToRoll(page) {
 		for (let i = 0; i < 6; i++) {
 			await popover.getByRole('button', { name: 'Roll again', exact: true }).click();
 		}
-		await settle(page); // let dropped rows finish leaving
 		assert.equal(
 			await popover.locator('.rbb-roll-row').count(),
 			4,
@@ -135,7 +132,6 @@ export async function testClickToRoll(page) {
 		);
 		const before = await popover.boundingBox();
 		await popover.getByRole('button', { name: 'Roll again', exact: true }).click();
-		await settle(page);
 		const after = await popover.boundingBox();
 		assert(Math.abs(after.height - before.height) < 1, 'A full history keeps its height');
 		await page.keyboard.press('Escape');

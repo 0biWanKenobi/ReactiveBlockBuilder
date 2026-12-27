@@ -1,4 +1,4 @@
-import { clickOutside, settle } from './browser-helpers.mjs';
+import { clickOutside } from './browser-helpers.mjs';
 import assert from 'node:assert/strict';
 
 export async function testSidePanes(runnerPage) {
@@ -6,7 +6,11 @@ export async function testSidePanes(runnerPage) {
 	const browser = runnerPage.context().browser();
 	const baseURL = new URL(runnerPage.url()).origin;
 	async function checkWidth(width) {
-		const page = await browser.newPage({ baseURL, viewport: { width, height: 700 } });
+		const page = await browser.newPage({
+			baseURL,
+			viewport: { width, height: 700 },
+			reducedMotion: 'reduce'
+		});
 		const errors = [];
 		page.on('pageerror', (error) => errors.push(error.message));
 		await page.goto('/', { waitUntil: 'load' });
@@ -27,7 +31,6 @@ export async function testSidePanes(runnerPage) {
 			const menu = page.getByRole('menu', { name: 'Block actions' });
 			assert.equal(await menu.getByRole('separator').count(), 1);
 			await menu.getByRole('menuitem', { name: 'View properties', exact: true }).click();
-			await settle(page);
 			assert.equal(await right.isVisible(), true, 'Context menu opens properties at every width');
 			assert.equal(
 				await page.locator('#inspector-pane .selection-heading strong').innerText(),
@@ -51,7 +54,6 @@ export async function testSidePanes(runnerPage) {
 		await openInspector();
 		const initialMain = await main.boundingBox();
 		await page.getByRole('button', { name: 'Hide inspector', exact: true }).click();
-		await settle(page);
 		if (compact) {
 			assert.equal(await right.isVisible(), false, 'Burger closes the drawer completely');
 			assert.equal(
@@ -71,7 +73,6 @@ export async function testSidePanes(runnerPage) {
 		await openInspector();
 
 		await page.getByRole('button', { name: 'Hide block palette', exact: true }).click();
-		await settle(page);
 		assert.equal(await page.locator('#block-palette-pane').getAttribute('inert'), '');
 		assert.equal(
 			await page
@@ -85,7 +86,6 @@ export async function testSidePanes(runnerPage) {
 
 		if (compact) await openInspector();
 		await page.getByRole('button', { name: 'Hide inspector', exact: true }).click();
-		await settle(page);
 		assert.equal(await page.locator('#inspector-pane').getAttribute('inert'), '');
 		assert.equal(
 			await page.getByRole('button', { name: 'Show inspector', exact: true }).isVisible(),
@@ -141,7 +141,6 @@ export async function testSidePanes(runnerPage) {
 		}
 
 		await page.getByRole('button', { name: 'Show block palette', exact: true }).click();
-		await settle(page);
 		assert.equal(
 			await page.getByLabel('Search formula..', { exact: true }).inputValue(),
 			'UNSAVED_DRAFT'
@@ -150,12 +149,10 @@ export async function testSidePanes(runnerPage) {
 		assert.equal(await page.locator('#inspector-pane').getAttribute('inert'), '');
 
 		await page.getByRole('button', { name: '▶ Play', exact: true }).click();
-		await settle(page);
 		assert.equal(await left.isVisible(), false);
 		assert.equal(await right.isVisible(), false);
 
 		await page.getByRole('button', { name: '✎ Design', exact: true }).click();
-		await settle(page);
 		assert.equal(
 			await page.getByRole('button', { name: 'Hide block palette', exact: true }).isVisible(),
 			true
@@ -171,7 +168,6 @@ export async function testSidePanes(runnerPage) {
 
 		await openInspector();
 		await clickOutside(page);
-		await settle(page);
 		assert.equal(
 			await right.isVisible(),
 			!compact,

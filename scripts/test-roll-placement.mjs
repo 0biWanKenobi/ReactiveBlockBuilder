@@ -1,4 +1,3 @@
-import { settle } from './browser-helpers.mjs';
 import assert from 'node:assert/strict';
 
 export async function testRollPlacement(page) {
@@ -9,7 +8,6 @@ export async function testRollPlacement(page) {
 	const editorMode = page.getByRole('group', { name: 'Editor mode', exact: true });
 	const play = async (on) => {
 		await editorMode.getByRole('button', { name: on ? 'Play' : 'Design' }).click();
-		await settle(page);
 	};
 	const viewport = page.viewportSize();
 	const inside = (box, area, message) => {
@@ -53,7 +51,6 @@ export async function testRollPlacement(page) {
 		await opener.click();
 		const below = page.getByRole('dialog', { name: 'Roll result for Opener' });
 		await below.waitFor({ state: 'visible' });
-		await settle(page);
 		const top = await opener.boundingBox();
 		const popover = await below.boundingBox();
 		assert(popover.y >= top.y + top.height, 'The popover opens below');
@@ -69,7 +66,6 @@ export async function testRollPlacement(page) {
 		const last = details.getByRole('button', { name: /^Roll( again)? Hit 20$/ });
 		for (let i = 0; i < 5; i++) {
 			await last.click();
-			await settle(page); // rows slide in, then the list scrolls
 		}
 		const rolls = details.getByLabel('Last rolls of Hit 20', { exact: true });
 		assert.equal(await rolls.locator('.rbb-element-roll-row').count(), 5);
