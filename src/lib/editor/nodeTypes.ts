@@ -8,14 +8,15 @@
  * again). scripts/test-node-type-assumptions.mjs fails until the decision is made.
  */
 export type SheetNodeType =
-	'container' | 'element' | 'textBlock' | 'formula' | 'image' | 'checkmark';
+	'container' | 'element' | 'textBlock' | 'formula' | 'image' | 'checkmark' | 'header';
 export const allowedNodeTypes: Set<SheetNodeType> = new Set([
 	'container',
 	'element',
 	'textBlock',
 	'formula',
 	'image',
-	'checkmark'
+	'checkmark',
+	'header'
 ] satisfies SheetNodeType[]);
 
 export type TreeNodeType = SheetNodeType | 'text';

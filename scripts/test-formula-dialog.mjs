@@ -29,13 +29,17 @@ export async function testFormulaDialog(page) {
 	try {
 		// Two formula blocks: STR_MOD (renamed later) and SAVE (created below).
 		await canvas.evaluate((element) =>
-			element.editor.commands.setContent({
-				type: 'doc',
-				content: [
-					{ type: 'formula', attrs: { field: 'STR_MOD', showLabel: false } },
-					{ type: 'formula', attrs: { field: 'STR', showLabel: false } }
-				]
-			})
+			element.editor
+				.chain()
+				.setMeta('rbbCustomNodeSync', true)
+				.setContent({
+					type: 'doc',
+					content: [
+						{ type: 'formula', attrs: { field: 'STR_MOD', showLabel: false } },
+						{ type: 'formula', attrs: { field: 'STR', showLabel: false } }
+					]
+				})
+				.run()
 		);
 		await page
 			.locator('#block-palette-pane')

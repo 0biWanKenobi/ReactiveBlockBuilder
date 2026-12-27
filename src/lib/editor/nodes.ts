@@ -1,4 +1,4 @@
-import { Node, mergeAttributes, type Extensions } from '@tiptap/core';
+import { Node, mergeAttributes, type EditorEvents, type Extensions } from '@tiptap/core';
 import { BlockDragPreview } from './blockDragPreview';
 import { BlockInteraction } from './blockInteraction';
 import { BlockDragHandle } from './blockDragHandle';
@@ -8,15 +8,16 @@ import Text from '@tiptap/extension-text';
 import { flushSync, mount, unmount } from 'svelte';
 import FormulaBlock from '../blocks/FormulaBlock/FormulaBlock.svelte';
 import ImageBlock from '../blocks/ImageBlock.svelte';
+import { blockAdded } from './blockPalette';
+import { headerItemClasses } from './headerItemClasses';
 import { reactiveNodeAttrs } from './reactive.svelte';
 import type { Sheet } from '../formula/engine';
-import type { TypedNode } from '#lib/custom-blocks/types';
 import CheckmarkBlock from '#lib/blocks/CheckmarkBlock.svelte';
 import ElementBlock from '#lib/blocks/ElementBlock/ElementBlock.svelte';
-import type { SheetNodeType } from './nodeTypes';
-import type { ViewState } from '#lib/viewState.svelte';
+import type { BlockPosition, ViewState } from '#lib/viewState.svelte';
 import { NodeSelection } from '@tiptap/pm/state';
 import type { DetailsTab } from '#lib/blocks/ElementBlock/ElementTabs.svelte';
+import HeaderBlock from '#lib/blocks/HeaderBlock/HeaderBlock.svelte';
 
 /** Storage of the `element` node: opens an element's details dialog by its id. */
 type ElementStorage = {
@@ -193,20 +194,11 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 		parseHTML: () => [{ tag: 'cs-formula' }],
 		renderHTML: ({ HTMLAttributes }) => ['cs-formula', HTMLAttributes],
 		/**
-		 * We want to open a formula selection modal when a formula is dragged onto the sheet
+		 * We want to open a formula selection modal when a formula is added to the sheet
 		 */
 		onTransaction(event) {
-			const transaction = event.transaction;
-			if (transaction.getMeta('uiEvent') !== 'drop') return; // if the event is not a drop, exit
-
-			const { selection } = transaction;
-			if (
-				// if the dropped block is not a formula, or if the block already has a selected formula, exit
-				!(selection instanceof NodeSelection) ||
-				selection.node.type.name !== this.type.name ||
-				selection.node.attrs.field != ''
-			)
-				return;
+			const [valid, selection] = isValidEvent(event, this.type.name);
+			if (!valid || selection.node.attrs.field != '') return;
 
 			// Ask which formula the new block shows; keep it on confirm, remove it on cancel.
 			const editor = this.editor;
@@ -347,6 +339,101 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 		}
 	});
 
+	const HeaderNode = Node.create({
+		name: 'header',
+		group: 'block',
+		content: 'block*', // the blocks its button added
+		defining: true,
+		addAttributes: () => ({
+			...classes('sheet-header-block'),
+			title: { default: '' },
+			/** What the button adds: a stock block type or a custom block's typeId. */
+			outputType: { default: null as string | null },
+			/** Where it adds it among the header's blocks. */
+			blockPosition: { default: null as BlockPosition | null },
+			/** Optional classes shown on each block the header holds; see headerItemClasses. */
+			itemClass: { default: '' }
+		}),
+		parseHTML: () => [{ tag: 'cs-header' }],
+		renderHTML: ({ HTMLAttributes }) => ['cs-header', HTMLAttributes, 0],
+		addProseMirrorPlugins: () => [headerItemClasses()],
+		onTransaction(event) {
+			const [valid, selection] = isValidEvent(event, this.type.name);
+			// Moving a configured header is a drop too.
+			if (!valid || selection.node.attrs.outputType) return;
+
+			const editor = this.editor;
+			const pos = selection.from;
+			viewState.headerRequest = {
+				onconfirm: (title, selectedBlockType, position, itemClass) => {
+					editor.view.dispatch(
+						editor.state.tr
+							.setNodeAttribute(pos, 'outputType', selectedBlockType)
+							.setNodeAttribute(pos, 'blockPosition', position)
+							.setNodeAttribute(pos, 'title', title)
+							.setNodeAttribute(pos, 'itemClass', itemClass)
+					);
+
+					viewState.headerRequest = undefined;
+				},
+				oncancel: () => {
+					editor.view.dispatch(editor.state.tr.delete(pos, pos + selection.node.nodeSize));
+					viewState.headerRequest = undefined;
+				}
+			};
+		},
+		addNodeView() {
+			return ({ node, getPos }) => {
+				const dom = document.createElement('div');
+				const contentDOM = document.createElement('div');
+				contentDOM.dataset.sheetContent = '';
+
+				const attrs = reactiveNodeAttrs({
+					title: String(node.attrs.title ?? ''),
+					outputType: node.attrs.outputType as string | null,
+					blockPosition: node.attrs.blockPosition as BlockPosition | null,
+					editor: this.editor,
+					contentDOM,
+					viewState,
+					getPos
+				});
+
+				const updateClasses = nodeViewClasses(dom);
+				updateClasses(node.attrs.class);
+				dom.dataset.sheetBlock = 'header';
+				const component = mount(HeaderBlock, {
+					target: dom,
+					props: attrs
+				});
+				flushSync(); // place contentDOM before ProseMirror measures or targets it
+				return {
+					dom,
+					contentDOM,
+					update(next) {
+						if (next.type.name !== 'header') return false;
+						attrs.title = String(next.attrs.title ?? '');
+						attrs.outputType = next.attrs.outputType;
+						attrs.blockPosition = next.attrs.blockPosition;
+
+						updateClasses(next.attrs.class);
+						return true;
+					},
+					ignoreMutation(m) {
+						if (m.type === 'selection') return false;
+						return !contentDOM.contains(m.target);
+					},
+					stopEvent(event) {
+						const t = event.target as Element | null;
+						return !contentDOM.contains(t) && !!t?.closest?.('button');
+					},
+					destroy() {
+						void unmount(component);
+					}
+				};
+			};
+		}
+	});
+
 	return [
 		Document,
 		Text,
@@ -359,32 +446,24 @@ export function createSheetExtensions(fields: Sheet, viewState: ViewState): Exte
 		BlockInteraction,
 		BlockDragPreview,
 		CheckmarkNode,
-		BlockDragHandle
+		BlockDragHandle,
+		HeaderNode
 	];
 }
 
-export const insertionSamples: Record<SheetNodeType, TypedNode> = {
-	container: {
-		type: 'container',
-		attrs: { class: 'sheet-container' },
-		content: [
-			{
-				type: 'textBlock',
-				attrs: { class: 'sheet-text' },
-				content: [{ type: 'text', text: 'New container' }]
-			}
-		]
-	},
-	element: {
-		type: 'element',
-		attrs: { class: 'sheet-element', properties: [] }
-	},
-	textBlock: {
-		type: 'textBlock',
-		attrs: { class: 'sheet-text' },
-		content: [{ type: 'text', text: 'Edit this text' }]
-	},
-	formula: { type: 'formula', attrs: { class: 'sheet-formula' } },
-	image: { type: 'image', attrs: { class: 'sheet-image', src: '', alt: '' } },
-	checkmark: { type: 'checkmark', attrs: { class: 'sheet-checkmark', field: '', label: '' } }
+const isValidEvent = (event: EditorEvents['transaction'], type: string) => {
+	const transaction = event.transaction;
+	// if the event neither drops nor adds a block, exit
+	if (transaction.getMeta('uiEvent') !== 'drop' && !transaction.getMeta(blockAdded))
+		return [false, null] as const;
+
+	const { selection } = transaction;
+	if (
+		// if the dropped block is not a formula, or if the block already has a selected formula, exit
+		!(selection instanceof NodeSelection) ||
+		selection.node.type.name !== type
+	)
+		return [false, null] as const;
+
+	return [true, selection] as const;
 };

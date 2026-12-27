@@ -2,6 +2,7 @@ import { createContext } from 'svelte';
 import { get } from 'svelte/store';
 import { CustomBlockLibrary } from '../custom-blocks/library.svelte';
 import { prepareDocument } from '../custom-blocks/model';
+import type { CustomBlockDefinition } from '../custom-blocks/types';
 import { CustomBlockRepository } from '../custom-blocks/repository';
 import { customNodeSync } from '../editor/customNodes';
 import { LocalStorageAdapter } from '../storage/StorageAdapter';
@@ -24,7 +25,13 @@ export type DraftProvider = {
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-export function createWorkspace(editor: Editor, sheet: Sheet, report: (message: string) => void) {
+export function createWorkspace(
+	editor: Editor,
+	sheet: Sheet,
+	report: (message: string) => void,
+	/** Custom blocks of the document the editor starts with. */
+	initialBlocks: CustomBlockDefinition[] = []
+) {
 	const library = new CustomBlockLibrary();
 	const repository = new CustomBlockRepository(new LocalStorageAdapter());
 	const themeStore = createThemeStyleStore(repository, report);
@@ -78,7 +85,16 @@ export function createWorkspace(editor: Editor, sheet: Sheet, report: (message: 
 	async function init() {
 		void themeStore.load();
 		try {
-			library.replace(await repository.list());
+			const stored = await repository.list();
+			if ((await repository.readDocument()) === null) {
+				// Stored, not just listed: a saved copy of the document needs them after a reload.
+				for (const block of initialBlocks) {
+					if (stored.some(({ typeId }) => typeId === block.typeId)) continue;
+					await repository.save(block);
+					stored.push(block);
+				}
+			}
+			library.replace(stored);
 			await reloadBlockStyles();
 			const [formulas, document] = await Promise.all([
 				repository.readFormulas(),

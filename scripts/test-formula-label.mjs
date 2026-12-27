@@ -27,10 +27,14 @@ export async function testFormulaLabel(page) {
 	const formula = canvas.locator('.rbb-formula');
 	try {
 		await canvas.evaluate((element) =>
-			element.editor.commands.setContent({
-				type: 'doc',
-				content: [{ type: 'formula', attrs: { field: 'STR', showLabel: false } }]
-			})
+			element.editor
+				.chain()
+				.setMeta('rbbCustomNodeSync', true)
+				.setContent({
+					type: 'doc',
+					content: [{ type: 'formula', attrs: { field: 'STR', showLabel: false } }]
+				})
+				.run()
 		);
 		check((await attrs()).label === '', 'Formula label defaults to an empty string');
 		await page.locator('#sync-sheet-json').evaluate((element) => element.click());
@@ -92,7 +96,8 @@ export async function testFormulaLabel(page) {
 		return 'Formula showLabel: JSON apply, sidepane toggles and JSON export passed';
 	} finally {
 		await canvas.evaluate(
-			(element, document) => element.editor.commands.setContent(document),
+			(element, document) =>
+				element.editor.chain().setMeta('rbbCustomNodeSync', true).setContent(document).run(),
 			original
 		);
 		await code(originalSource);

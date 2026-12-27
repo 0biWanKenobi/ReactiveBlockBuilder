@@ -52,7 +52,7 @@ export async function testWizardFixture(page) {
 		(element, document) =>
 			new Promise((done) => {
 				const started = performance.now();
-				element.editor.commands.setContent(document);
+				element.editor.chain().setMeta('rbbCustomNodeSync', true).setContent(document).run();
 				requestAnimationFrame(() => requestAnimationFrame(() => done(performance.now() - started)));
 			}),
 		document

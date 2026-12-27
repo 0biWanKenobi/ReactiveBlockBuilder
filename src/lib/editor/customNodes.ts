@@ -17,6 +17,7 @@ function sameStructure(before: Node, after: Node): boolean {
 			if (
 				key === 'field' ||
 				key === 'label' ||
+				key === 'title' ||
 				key === 'showLabel' ||
 				key === 'src' ||
 				key === 'alt'
@@ -25,7 +26,9 @@ function sameStructure(before: Node, after: Node): boolean {
 			if (before.attrs[key] !== after.attrs[key]) return false;
 		}
 	}
-	if (before.isTextblock || before.content === after.content) return true;
+	// A header's blocks are values: its button adds them to the instance.
+	if (before.isTextblock || before.type.name === 'header' || before.content === after.content)
+		return true;
 	if (before.childCount !== after.childCount) return false;
 	for (let i = 0; i < before.childCount; i++) {
 		if (!sameStructure(before.child(i), after.child(i))) return false;

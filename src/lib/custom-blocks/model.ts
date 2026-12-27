@@ -1,6 +1,11 @@
 import type { JSONContent } from '@tiptap/core';
 import type { BlockLibrary, CustomBlockDefinition, PopulatedNode } from './types';
-import { treeNodeTypes, type TreeNodeType } from '#lib/editor/nodeTypes';
+import {
+	allowedNodeTypes,
+	treeNodeTypes,
+	type SheetNodeType,
+	type TreeNodeType
+} from '#lib/editor/nodeTypes';
 
 const id = () => crypto.randomUUID();
 const isCustomNode = (node: JSONContent): boolean => node.attrs?.customNode === true;
@@ -49,12 +54,13 @@ export function makeInstance(definition: CustomBlockDefinition): PopulatedNode<'
 	return root;
 }
 
-/** Index one definition scope, through any block-holding node, stopping at nested instances. */
+/** Index one definition scope, through any block-holding node, stopping at nested instances
+ * and at headers, whose blocks belong to the instance. */
 function slots(root: JSONContent): Map<string, JSONContent> {
 	const result = new Map<string, JSONContent>();
 	const visit = (node: JSONContent) => {
 		if (node.attrs?.nodeId) result.set(String(node.attrs.nodeId), node);
-		if (!isCustomNode(node)) node.content?.forEach(visit);
+		if (!isCustomNode(node) && node.type !== 'header') node.content?.forEach(visit);
 	};
 	root.content?.forEach(visit);
 	return result;
@@ -117,6 +123,9 @@ export function prepareDocument<T extends JSONContent>(document: T, library: Blo
 					field: previous.attrs?.field,
 					label: previous.attrs?.label
 				};
+			} else if (template.type === 'header') {
+				result.attrs = { ...result.attrs, title: previous.attrs?.title };
+				result.content = (previous.content ?? []).map(visit);
 			} else if (result.content) {
 				result.content = result.content.map(merge);
 			}
@@ -162,7 +171,9 @@ export function createDefinition(
 			.replace(/[^a-z0-9]+/g, '-')
 			.replace(/^-|-$/g, '') || 'custom-block';
 	let typeId = stem;
-	for (let suffix = 2; library.get(typeId); suffix++) typeId = `${stem}-${suffix}`;
+	// A header's outputType names either a stock type or a typeId, so they must differ.
+	const taken = () => library.get(typeId) || allowedNodeTypes.has(typeId as SheetNodeType);
+	for (let suffix = 2; taken(); suffix++) typeId = `${stem}-${suffix}`;
 	const root = ensureNodeIds(prepareDocument(structure, library));
 	root.attrs = { ...root.attrs, customNode: false, typeId: '', instanceId: '' };
 	return { typeId, name, rootClass: '', structure: root };

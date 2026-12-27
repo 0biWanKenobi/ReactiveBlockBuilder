@@ -10,18 +10,22 @@ export async function testThemeVariables(page) {
 		const canvas = page.locator('.main-pane .sheet-document');
 		await canvas.waitFor();
 		await canvas.evaluate((element) =>
-			element.editor.commands.setContent({
-				type: 'doc',
-				content: [
-					{
-						type: 'element',
-						attrs: {
-							properties: [{ label: 'Damage', field: 'LONGSWORD_DMG' }],
-							clickAction: 'properties'
+			element.editor
+				.chain()
+				.setMeta('rbbCustomNodeSync', true)
+				.setContent({
+					type: 'doc',
+					content: [
+						{
+							type: 'element',
+							attrs: {
+								properties: [{ label: 'Damage', field: 'LONGSWORD_DMG' }],
+								clickAction: 'properties'
+							}
 						}
-					}
-				]
-			})
+					]
+				})
+				.run()
 		);
 		await page
 			.getByRole('group', { name: 'Editor mode', exact: true })

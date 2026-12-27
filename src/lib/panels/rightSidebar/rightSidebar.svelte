@@ -8,9 +8,10 @@
 	import Formula from './formula.svelte';
 	import Image from './image.svelte';
 	import Checkmark from './checkmark.svelte';
+	import HeaderBlock from './headerBlock.svelte';
 	import type { ElementClick, Note, Property } from '#lib/blocks/ElementBlock/ElementBlock.svelte';
 	import Element from './element/element.svelte';
-	import { getViewState } from '#lib/viewState.svelte';
+	import { getViewState, type BlockPosition } from '#lib/viewState.svelte';
 	import { createSubscriber } from 'svelte/reactivity';
 
 	type RightSidebarProps = {
@@ -93,6 +94,15 @@
 			<Checkmark
 				label={selected.attrs.label}
 				field={selected.attrs.field}
+				editAttribute={(...params) => editAttribute(editor, selectedPos, ...params)}
+			/>
+		{:else if selected.type === 'header'}
+			<HeaderBlock
+				title={String(selected.attrs.title ?? '')}
+				outputType={String(selected.attrs.outputType ?? '')}
+				blockPosition={(selected.attrs.blockPosition as BlockPosition | null) ?? ''}
+				itemClass={String(selected.attrs.itemClass ?? '')}
+				inCustomBlock={selected.customParent !== undefined}
 				editAttribute={(...params) => editAttribute(editor, selectedPos, ...params)}
 			/>
 		{:else if selected.type === 'textBlock'}

@@ -53,7 +53,7 @@ async function inApp(page, body) {
 		const modules = {
 			state: await appModule('/@tiptap_pm_state.js'),
 			nodeTypes: await appModule('/src/lib/editor/nodeTypes.ts'),
-			nodes: await appModule('/src/lib/editor/nodes.ts'),
+			palette: await appModule('/src/lib/editor/blockPalette.ts'),
 			selection: await appModule('/src/lib/editor/selection.ts'),
 			interaction: await appModule('/src/lib/editor/blockInteraction.ts'),
 			model: await appModule('/src/lib/custom-blocks/model.ts')
@@ -101,9 +101,9 @@ export async function testNonSheetNodesAreUnselectableLeaves(page) {
 }
 
 export async function testSelectedBlockReturnsSheetTypes(page) {
-	await inApp(page, ({ schema, state, nodes, nodeTypes, selection, fail }) => {
+	await inApp(page, ({ schema, state, palette, nodeTypes, selection, fail }) => {
 		const { EditorState, NodeSelection, TextSelection } = state;
-		const doc = schema.nodeFromJSON(assumptionDocument(nodes.insertionSamples));
+		const doc = schema.nodeFromJSON(assumptionDocument(palette.insertionSamples));
 		let found = 0;
 		const check = (chosen, label) => {
 			const block = selection.selectedBlock({
@@ -127,10 +127,14 @@ export async function testSelectedBlockReturnsSheetTypes(page) {
 }
 
 export async function testSheetBlockMarkersSitOnBlockRoots(page) {
-	await inApp(page, async ({ editor, nodes, nodeTypes, interaction, fail }) => {
+	await inApp(page, async ({ editor, palette, nodeTypes, interaction, fail }) => {
 		const original = editor.getJSON();
 		try {
-			editor.commands.setContent(assumptionDocument(nodes.insertionSamples));
+			editor
+				.chain()
+				.setMeta('rbbCustomNodeSync', true)
+				.setContent(assumptionDocument(palette.insertionSamples))
+				.run();
 			await new Promise(requestAnimationFrame);
 			const { view } = editor;
 			const markers = [...view.dom.querySelectorAll('[data-sheet-block]')];
@@ -146,13 +150,13 @@ export async function testSheetBlockMarkersSitOnBlockRoots(page) {
 			});
 			if (markers.length !== blocks) fail(`${markers.length} markers for ${blocks} sheet blocks`);
 		} finally {
-			editor.commands.setContent(original);
+			editor.chain().setMeta('rbbCustomNodeSync', true).setContent(original).run();
 		}
 	});
 }
 
 export async function testPaletteBlocksAreSheetTypes(page) {
-	await inApp(page, ({ schema, nodes, nodeTypes, model, fail }) => {
+	await inApp(page, ({ schema, palette, nodeTypes, model, fail }) => {
 		const check = (json, label) => {
 			const node = schema.nodeFromJSON(json);
 			node.check();
@@ -164,14 +168,14 @@ export async function testPaletteBlocksAreSheetTypes(page) {
 			get: (id) => definitions.find((d) => d.typeId === id),
 			list: () => definitions
 		};
-		for (const [key, sample] of Object.entries(nodes.insertionSamples)) {
+		for (const [key, sample] of Object.entries(palette.insertionSamples)) {
 			if (sample.type !== key) fail(`palette entry ${key} inserts a ${sample.type}`);
 			check(model.prepareDocument(structuredClone(sample), library), `palette entry ${key}`);
 		}
 		const structure = {
 			type: 'container',
 			attrs: { class: 'root' },
-			content: Object.values(nodes.insertionSamples).map((s) => structuredClone(s))
+			content: Object.values(palette.insertionSamples).map((s) => structuredClone(s))
 		};
 		definitions.push(model.createDefinition('Assumption', structure, library));
 		check(
@@ -182,8 +186,8 @@ export async function testPaletteBlocksAreSheetTypes(page) {
 }
 
 export async function testBlockDragSlicesHoldOneSheetBlock(page) {
-	await inApp(page, ({ schema, state, nodes, nodeTypes, fail }) => {
-		const doc = schema.nodeFromJSON(assumptionDocument(nodes.insertionSamples));
+	await inApp(page, ({ schema, state, palette, nodeTypes, fail }) => {
+		const doc = schema.nodeFromJSON(assumptionDocument(palette.insertionSamples));
 		doc.descendants((node, pos) => {
 			if (!state.NodeSelection.isSelectable(node)) return;
 			const slice = state.NodeSelection.create(doc, pos).content();

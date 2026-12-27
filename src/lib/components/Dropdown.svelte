@@ -1,17 +1,39 @@
 <script lang="ts" generics="T extends string">
+	import type { Snippet } from 'svelte';
+
+	interface OptionHelpers {
+		/** For the element with role="option": the combobox points at it. */
+		id: string;
+		select: (value: T) => void;
+		active: boolean;
+		index: number;
+		selected: boolean;
+		className: string;
+	}
+
+	type Option = { value: T; label: string };
+
+	type DropdownProps = {
+		value: T;
+		options: readonly Option[];
+		label: string;
+		disabled?: boolean;
+		fullWidth?: boolean;
+		hint?: string;
+		option?: Snippet<[item: Option, helpers: OptionHelpers]>;
+		selected?: Snippet<[item: Option, className: string]>;
+	};
+
 	let {
 		value = $bindable(),
 		options,
 		label,
 		disabled = false,
-		fullWidth = false
-	}: {
-		value: T;
-		options: readonly { value: T; label: string }[];
-		label: string;
-		disabled?: boolean;
-		fullWidth?: boolean;
-	} = $props();
+		fullWidth = false,
+		hint,
+		option,
+		selected
+	}: DropdownProps = $props();
 
 	const id = $props.id();
 	let trigger: HTMLButtonElement;
@@ -110,7 +132,17 @@
 		disabled={disabled || !options.length}
 		onkeydown={keydown}
 	>
-		<span class="value">{selectedLabel}</span>
+		{#if selected}
+			{@render selected(
+				{
+					label: selectedLabel,
+					value
+				},
+				'value'
+			)}
+		{:else}
+			<span class={['value', { hint: !selectedLabel }]}>{selectedLabel || hint}</span>
+		{/if}
 		<svg inline-src="chevron-down" class="arrow" />
 	</button>
 	<div
@@ -125,21 +157,34 @@
 		onpointerdown={(event) => event.preventDefault()}
 		onkeydown={keydown}
 	>
-		{#each options as option, index (option.value)}
-			<button
-				type="button"
-				role="option"
-				id={`${id}-option-${index}`}
-				aria-selected={value === option.value}
-				class:highlighted={activeIndex === index}
-				tabindex="-1"
-				onpointermove={() => (activeIndex = index)}
-				onclick={() => choose(index)}
-			>
-				<span>{option.label}</span>
-				<span class="check" aria-hidden="true">{value === option.value ? '✓' : ''}</span>
-			</button>
-		{/each}
+		{#if option}
+			{#each options as item, index (item.value)}
+				{@render option(item, {
+					id: `${id}-option-${index}`,
+					select: () => choose(index),
+					index,
+					active: activeIndex === index,
+					selected: value === item.value,
+					className: 'dropdown-option'
+				})}
+			{/each}
+		{:else}
+			{#each options as option, index (option.value)}
+				<button
+					type="button"
+					role="option"
+					id={`${id}-option-${index}`}
+					aria-selected={value === option.value}
+					class={[{ highlighted: activeIndex === index }, 'dropdown-option']}
+					tabindex="-1"
+					onpointermove={() => (activeIndex = index)}
+					onclick={() => choose(index)}
+				>
+					<span>{option.label}</span>
+					<span class="check" aria-hidden="true">{value === option.value ? '✓' : ''}</span>
+				</button>
+			{/each}
+		{/if}
 	</div>
 </div>
 
@@ -167,12 +212,21 @@
 		color: var(--ui-text);
 		font: inherit;
 		text-align: left;
+
+		:global {
+			.value {
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+
+				&.hint {
+					color: var(--ui-text-muted);
+					font-size: 0.8rem;
+				}
+			}
+		}
 	}
-	.value {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
+
 	.arrow {
 		width: 14px;
 		height: 14px;
@@ -215,27 +269,32 @@
 		box-shadow: 0 8px 24px color-mix(in srgb, var(--ui-shadow) 15%, transparent);
 		font: inherit;
 		font-size: var(--ui-font-size-s);
-	}
-	.options button {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 16px;
-		width: 100%;
-		padding: 8px 10px;
-		border: none;
-		border-radius: var(--ui-radius-s);
-		background: transparent;
-		color: inherit;
-		font: inherit;
-		text-align: left;
-		cursor: pointer;
-	}
-	.options button[aria-selected='true'] {
-		font-weight: 700;
-	}
-	.options button.highlighted {
-		background: var(--ui-bg-hover);
+
+		:global {
+			.dropdown-option {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 16px;
+				width: 100%;
+				padding: 8px 10px;
+				border: none;
+				border-radius: var(--ui-radius-s);
+				background: transparent;
+				color: inherit;
+				font: inherit;
+				text-align: left;
+				cursor: pointer;
+
+				&[aria-selected='true'] {
+					font-weight: 700;
+				}
+
+				&.highlighted {
+					background: var(--ui-bg-hover);
+				}
+			}
+		}
 	}
 	.check {
 		width: 1em;

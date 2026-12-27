@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { makeInstance } from '../custom-blocks/model';
 	import type { CustomBlockDefinition, TypedNode } from '../custom-blocks/types';
-	import { insertionSamples } from './nodes';
+	import { insertionSamples, stock } from './blockPalette';
 
 	let {
 		show = 'all',
@@ -21,15 +21,6 @@
 		onEdit?: (block: CustomBlockDefinition) => void;
 		onDelete?: (block: CustomBlockDefinition) => void;
 	} = $props();
-
-	const stock = [
-		{ key: 'container', icon: '▦', title: 'Container' },
-		{ key: 'textBlock', icon: '¶', title: 'Text' },
-		{ key: 'formula', icon: 'ƒ', title: 'Formula' },
-		{ key: 'image', icon: '▧', title: 'Image' },
-		{ key: 'checkmark', icon: '☑', title: 'Checkmark' },
-		{ key: 'element', icon: '⬢', title: 'Element' }
-	] as const;
 
 	function instance(block: CustomBlockDefinition): TypedNode {
 		return makeInstance($state.snapshot(block));

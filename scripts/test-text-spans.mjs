@@ -7,12 +7,16 @@ export async function testTextSpans(page) {
 	try {
 		// Serialization and rendering use stock spans.
 		const html = await canvas.evaluate((element) => {
-			element.editor.commands.setContent(
-				'<section data-sheet-block="container" class="span-test-row">' +
-					'<span data-sheet-block="textBlock" class="stat-label">VALUE</span>' +
-					'<cs-formula class="stat-number" field="STR"></cs-formula>' +
-					'</section>'
-			);
+			element.editor
+				.chain()
+				.setMeta('rbbCustomNodeSync', true)
+				.setContent(
+					'<section data-sheet-block="container" class="span-test-row">' +
+						'<span data-sheet-block="textBlock" class="stat-label">VALUE</span>' +
+						'<cs-formula class="stat-number" field="STR"></cs-formula>' +
+						'</section>'
+				)
+				.run();
 			return element.editor.getHTML();
 		});
 		assert.match(html, /<span[^>]+data-sheet-block="textBlock"/);
@@ -94,7 +98,8 @@ export async function testTextSpans(page) {
 			await modal.getByRole('button', { name: 'Close editor', exact: true }).click();
 		}
 		await canvas.evaluate(
-			(element, document) => element.editor.commands.setContent(document),
+			(element, document) =>
+				element.editor.chain().setMeta('rbbCustomNodeSync', true).setContent(document).run(),
 			original
 		);
 		await page

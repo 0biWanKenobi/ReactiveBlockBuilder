@@ -3,6 +3,8 @@ import type { Field, Sheet } from '#lib/formula/engine';
 // Avatar: crop of Albert Lynch, "Jeanne d'Arc" (1901), public domain (PD-old, CC PDM 1.0).
 // https://commons.wikimedia.org/wiki/File:Albert_Lynch_-_Jeanne_d'Arc.png
 import avatar from './assets/sample-avatar.png';
+import type { BlockPosition } from '#lib/viewState.svelte.ts';
+import type { CustomBlockDefinition } from '#lib/custom-blocks/types';
 
 /*
  * Default sheet: Isolde Marren, a level 5 Human Paladin (Oath of Devotion), built with the
@@ -184,6 +186,24 @@ const element = (name: string, options: ElementOptions = {}): JSONContent => ({
 	},
 	content: [text(name, 'row-label'), ...(options.children ?? [])]
 });
+
+type HeaderOptions = {
+	title: string;
+	blockPosition: BlockPosition | null;
+	outputType: string | null;
+	children?: JSONContent[];
+};
+const header = (classes = 'sheet-header', options: HeaderOptions): JSONContent => ({
+	type: 'header',
+	attrs: {
+		class: classes,
+		title: options.title,
+		blockPosition: options.blockPosition,
+		outputType: options.outputType
+	},
+	content: [...(options.children ?? [])]
+});
+
 const section = (heading: string, children: JSONContent[]): JSONContent =>
 	container('sheet-section', [text(heading, 'sheet-heading'), ...children]);
 const vital = (label: string, fieldId: string): JSONContent =>
@@ -203,11 +223,40 @@ const trackRow = (label: string, fields: string[]): JSONContent =>
 		text(label, 'row-label'),
 		...fields.map((id) => checkbox('slot-check', '', id))
 	]);
-const diary = (title: string, paragraphs: string[]): JSONContent =>
-	container('diary-entry', [
-		text(title, 'diary-title'),
-		...paragraphs.map((paragraph) => text(paragraph, 'sheet-note'))
-	]);
+
+const withNodeId = (node: JSONContent, nodeId: string): JSONContent => ({
+	...node,
+	attrs: { ...node.attrs, nodeId }
+});
+/** The texts of a diary entry; their ids tie an entry to the definition's slots. */
+const diaryTexts = (title: string, contents: string): [JSONContent, JSONContent] => [
+	withNodeId(text(title, 'diary-title'), 'a9c3ee5e-0ce8-49a0-868c-ba3cf38826e5'),
+	withNodeId(text(contents, 'sheet-note'), '0124447a-a105-431e-92b0-bdfefa257fc4')
+];
+const diaryEntryBlock: CustomBlockDefinition = {
+	typeId: 'diary-entry',
+	name: 'Diary',
+	rootClass: '',
+	structure: {
+		type: 'container',
+		attrs: { class: 'diary-entry', nodeId: '9c60ec48-4fda-45b6-b7f6-ca781b5ae9ff' },
+		content: diaryTexts('Title', 'Contents')
+	}
+};
+/** The custom blocks the sample document uses. */
+export const sampleBlocks: CustomBlockDefinition[] = [diaryEntryBlock];
+
+const diaryEntry = (title: string, paragraphs: string[]): JSONContent => ({
+	type: 'container',
+	attrs: {
+		class: 'diary-entry',
+		customNode: true,
+		typeId: diaryEntryBlock.typeId,
+		instanceId: `sample: ${title}`,
+		nodeId: `sample: ${title}`
+	},
+	content: diaryTexts(title, paragraphs.join('\n\n'))
+});
 
 const character: JSONContent[] = [
 	container('sheet-header', [
@@ -614,21 +663,26 @@ const equipment: JSONContent[] = [
 ];
 
 const diaryEntries: JSONContent[] = [
-	section('Diary', [
-		diary('Session 1 · The bridge at Harrowmere', [
-			'The toll bridge was held by bandits wearing stolen militia colors. We talked half of them down; the rest ran when Brother Aldo set the barricade alight.',
-			'I kept the captain alive for the magistrate. He named a buyer in Corlis who pays well for militia tabards.'
-		]),
-		diary('Session 2 · Corlis', [
-			'The buyer is a guild factor called Wenna Sorrel. Her ledgers mention shipments to the old abbey on the cliffs, every new moon.',
-			'Spent the evening at the shrine. The prior asked me to look into the bells: they have rung at night three times this month, with no one in the tower.'
-		]),
-		diary('Session 4 · The abbey', [
-			'Ghouls in the undercroft. Divine Smite through the first one lit the whole crypt; the others fled from the light.',
-			'Behind the reliquary: crates of militia tabards and a letter sealed with a black sun. Whoever is arming the bandits is paying in relics.'
-		])
+	diaryEntry('Session 1 · The bridge at Harrowmere', [
+		'The toll bridge was held by bandits wearing stolen militia colors. We talked half of them down; the rest ran when Brother Aldo set the barricade alight.',
+		'I kept the captain alive for the magistrate. He named a buyer in Corlis who pays well for militia tabards.'
+	]),
+	diaryEntry('Session 2 · Corlis', [
+		'The buyer is a guild factor called Wenna Sorrel. Her ledgers mention shipments to the old abbey on the cliffs, every new moon.',
+		'Spent the evening at the shrine. The prior asked me to look into the bells: they have rung at night three times this month, with no one in the tower.'
+	]),
+	diaryEntry('Session 4 · The abbey', [
+		'Ghouls in the undercroft. Divine Smite through the first one lit the whole crypt; the others fled from the light.',
+		'Behind the reliquary: crates of militia tabards and a letter sealed with a black sun. Whoever is arming the bandits is paying in relics.'
 	])
 ];
+
+const diary = header(undefined, {
+	title: 'Diary',
+	blockPosition: 'bottom',
+	outputType: diaryEntryBlock.typeId,
+	children: diaryEntries
+});
 
 export const sampleDocument: JSONContent = {
 	type: 'doc',
@@ -637,7 +691,7 @@ export const sampleDocument: JSONContent = {
 		...magic,
 		...talents,
 		...equipment,
-		...diaryEntries,
+		diary,
 		container('sheet-footer', [
 			text(
 				'Tap a weapon or spell card in Play mode to roll it; edit LEVEL or a score in Formulas and everything follows.',

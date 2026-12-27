@@ -29,40 +29,47 @@ export async function testClickToRoll(page) {
 		// A second rollable formula, outside the element, for the picker's other group.
 		await setField('PERCEPTION', { id: 'PERCEPTION', formula: '1d20 + 1' });
 		await canvas.evaluate((element) =>
-			element.editor.commands.setContent({
-				type: 'doc',
-				content: [
-					{ type: 'formula', attrs: { field: 'LONGSWORD_DMG', label: 'Damage', showLabel: true } },
-					{ type: 'formula', attrs: { field: 'STR', showLabel: false } },
-					{
-						type: 'element',
-						attrs: {
-							properties: [{ label: 'Damage', field: 'LONGSWORD_DMG' }],
-							notes: [{ title: 'Versatile', content: 'Two hands.' }],
-							clickAction: 'roll',
-							rollField: 'LONGSWORD_DMG'
-						}
-					},
-					{
-						type: 'element',
-						attrs: {
-							properties: [],
-							notes: [{ title: 'Second Wind', content: 'Heal.' }],
-							clickAction: 'notes'
-						}
-					},
-					{
-						type: 'element',
-						attrs: { properties: [], notes: [], clickAction: 'nothing' },
-						content: [
-							{
-								type: 'formula',
-								attrs: { field: 'LONGSWORD_DMG', label: 'Inner', showLabel: true }
+			element.editor
+				.chain()
+				.setMeta('rbbCustomNodeSync', true)
+				.setContent({
+					type: 'doc',
+					content: [
+						{
+							type: 'formula',
+							attrs: { field: 'LONGSWORD_DMG', label: 'Damage', showLabel: true }
+						},
+						{ type: 'formula', attrs: { field: 'STR', showLabel: false } },
+						{
+							type: 'element',
+							attrs: {
+								properties: [{ label: 'Damage', field: 'LONGSWORD_DMG' }],
+								notes: [{ title: 'Versatile', content: 'Two hands.' }],
+								clickAction: 'roll',
+								rollField: 'LONGSWORD_DMG'
 							}
-						]
-					}
-				]
-			})
+						},
+						{
+							type: 'element',
+							attrs: {
+								properties: [],
+								notes: [{ title: 'Second Wind', content: 'Heal.' }],
+								clickAction: 'notes'
+							}
+						},
+						{
+							type: 'element',
+							attrs: { properties: [], notes: [], clickAction: 'nothing' },
+							content: [
+								{
+									type: 'formula',
+									attrs: { field: 'LONGSWORD_DMG', label: 'Inner', showLabel: true }
+								}
+							]
+						}
+					]
+				})
+				.run()
 		);
 		const damage = canvas.locator('[data-sheet-block="formula"]').nth(0);
 		const strength = canvas.locator('[data-sheet-block="formula"]').nth(1);

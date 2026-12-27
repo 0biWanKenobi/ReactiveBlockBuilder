@@ -39,19 +39,23 @@ export async function testDialogHost(page) {
 	// A sheet dialog keeps its theme and the state its component provides to the panels.
 	const canvas = page.locator('.main-pane .sheet-document');
 	await canvas.evaluate((element) =>
-		element.editor.commands.setContent({
-			type: 'doc',
-			content: [
-				{
-					type: 'element',
-					attrs: {
-						properties: [{ label: 'Damage', field: 'LONGSWORD_DMG' }],
-						notes: [{ title: 'Versatile', content: 'Two hands.' }],
-						clickAction: 'notes'
+		element.editor
+			.chain()
+			.setMeta('rbbCustomNodeSync', true)
+			.setContent({
+				type: 'doc',
+				content: [
+					{
+						type: 'element',
+						attrs: {
+							properties: [{ label: 'Damage', field: 'LONGSWORD_DMG' }],
+							notes: [{ title: 'Versatile', content: 'Two hands.' }],
+							clickAction: 'notes'
+						}
 					}
-				}
-			]
-		})
+				]
+			})
+			.run()
 	);
 	await page
 		.getByRole('group', { name: 'Editor mode', exact: true })

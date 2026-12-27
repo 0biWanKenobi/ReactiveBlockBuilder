@@ -201,7 +201,40 @@ export const themeSections = {
 .rbb-dialog .rbb-element-empty { font-size: .82rem; font-style: italic; color: var(--sheet-text-muted); }
 `
 	},
-	dialog: { label: 'Dialogs', css: defaultDialogCSS }
+	dialog: { label: 'Dialogs', css: defaultDialogCSS },
+	header: {
+		label: 'Header',
+		css: `
+.sheet-content .rbb-header-block { 
+display: flex; border-bottom: 1px solid var(--sheet-border); background: var(--sheet-surface); padding: 6px; 
+justify-content:space-between; align-items: center;
+}
+/* The blocks added by the header's button */
+.sheet-content .rbb-header-content > [data-sheet-content]:not(:empty) { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.sheet-content {
+	.rbb-header .rbb-dialog-button {
+		border: 1px solid var(--sheet-border-control);
+		border-radius: var(--sheet-radius-md);
+		padding: 4px 6px;
+		font: inherit;
+		font-size: 0.4rem;
+		cursor: pointer;
+		&:hover {
+			filter: brightness(0.97);
+		}
+		&:focus-visible {
+			outline: 2px solid var(--sheet-focus);
+			outline-offset: 2px;
+		}
+		&.primary {
+			border-color: var(--sheet-accent-soft);
+			background: var(--sheet-accent-soft);
+			color: var(--sheet-surface);
+		}
+	}
+}
+`
+	}
 } satisfies Record<ThemeStylesheet, { label: string; css: string }>;
 
 export type ThemeStylesheets = Record<ThemeStylesheet, string>;

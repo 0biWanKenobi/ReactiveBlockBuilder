@@ -3,6 +3,9 @@
 	import type { Editor } from '@tiptap/core';
 	import Checkbox from '#lib/components/Checkbox.svelte';
 	import type { SelectedBlock } from '#lib/types/shared';
+	import BlockTypeDropdown from '#lib/blocks/HeaderBlock/BlockTypeDropdown.svelte';
+	import PositionDropdown from '#lib/blocks/HeaderBlock/PositionDropdown.svelte';
+	import type { BlockPosition } from '#lib/viewState.svelte';
 
 	let {
 		block,
@@ -54,6 +57,41 @@
 			oninput={(e) => updateAttr('src', e.currentTarget.value)}
 		/>
 	</label>
+{:else if block.type === 'header'}
+	<label>
+		Title <input
+			type="text"
+			value={String(block.attrs.title ?? '')}
+			oninput={(e) => updateAttr('title', e.currentTarget.value)}
+		/>
+	</label>
+	{#if block.customParent === undefined}
+		<div class="field">
+			On add
+			<BlockTypeDropdown
+				bind:value={
+					() => String(block.attrs.outputType ?? ''), (value) => updateAttr('outputType', value)
+				}
+			/>
+		</div>
+		<div class="field">
+			Position
+			<PositionDropdown
+				bind:value={
+					() => (block.attrs.blockPosition as BlockPosition | null) ?? '',
+					(value) => updateAttr('blockPosition', value)
+				}
+			/>
+		</div>
+		<label>
+			Item classes <input
+				type="text"
+				placeholder="Optional"
+				value={String(block.attrs.itemClass ?? '')}
+				oninput={(e) => updateAttr('itemClass', e.currentTarget.value)}
+			/>
+		</label>
+	{/if}
 {/if}
 {#if !block.attrs.customNode && block.customParent === undefined}
 	<label>
@@ -93,7 +131,8 @@
 		color: var(--ui-text-muted);
 	}
 
-	label {
+	label,
+	.field {
 		display: grid;
 		gap: 5px;
 		font-size: var(--ui-font-size-s);

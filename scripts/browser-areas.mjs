@@ -19,6 +19,7 @@ export const areas = {
 	],
 	formulas: ['dialog-host', 'formula-dialog', 'formula-label', 'wizard-fixture'],
 	rolls: ['click-to-roll', 'dialog-host', 'play-mode', 'roll-placement'],
+	header: ['header-block', 'node-type-assumptions'],
 	layout: ['dropdowns', 'play-mode', 'side-panes'],
 	theme: ['dropdowns', 'source-panels', 'stock-themes', 'theme-variables']
 };
@@ -31,16 +32,18 @@ const rules = [
 	[/^scripts\/(.+\.test\.ts|experiments\/.*|benchmark-.*)$/, []],
 
 	[/^src\/lib\/formula\//, ['formulas', 'rolls']],
-	[/^src\/lib\/(custom-blocks|editor\/customNodes)/, ['customBlocks', 'drag', 'theme']],
+	[/^src\/lib\/(custom-blocks|editor\/customNodes)/, ['customBlocks', 'drag', 'theme', 'header']],
 	[/^src\/lib\/(workspace|storage)\//, ['customBlocks', 'theme']],
 	[/^src\/lib\/themes\//, ['theme', 'customBlocks']],
 
 	[/^src\/lib\/blocks\/ElementBlock\/SearchField/, ['formulas', 'rolls', 'layout']],
 	[/^src\/lib\/blocks\/ElementBlock\/(?!ElementBlock\.svelte)/, ['rolls', 'formulas']],
 	[/^src\/lib\/blocks\/FormulaBlock\/Roll/, ['rolls', 'layout']],
+	[/^src\/lib\/blocks\/HeaderBlock\//, ['header']],
 	[/^src\/lib\/blocks\/(Image|Checkmark)Block/, ['theme', 'drag', 'rolls']],
 
 	[/^src\/lib\/editor\/(blockDrag|BlockPalette)/, ['drag', 'customBlocks']],
+	[/^src\/lib\/editor\/headerItemClasses/, ['header']],
 	[/^src\/lib\/editor\/fieldRefs/, ['formulas', 'drag']],
 	[/^src\/lib\/editor\/CodeEditor/, ['theme', 'customBlocks', 'drag', 'layout']],
 
@@ -48,6 +51,7 @@ const rules = [
 	[/^src\/lib\/panels\/leftSidebar\/blocks/, ['layout', 'customBlocks']],
 	[/^src\/lib\/panels\/rightSidebar\/element\//, ['rolls']],
 	[/^src\/lib\/panels\/rightSidebar\/formula/, ['formulas', 'rolls', 'customBlocks']],
+	[/^src\/lib\/panels\/rightSidebar\/headerBlock/, ['header']],
 	[/^src\/lib\/panels\/rightSidebar\/(image|checkmark)/, ['theme']],
 
 	[/^src\/lib\/components\/(AddToggle|DeleteButton|FormulaRow)/, ['formulas', 'rolls', 'layout']],

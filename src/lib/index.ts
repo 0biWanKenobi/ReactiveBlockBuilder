@@ -1,4 +1,5 @@
-export { createSheetExtensions, insertionSamples } from './editor/nodes';
+export { createSheetExtensions } from './editor/nodes';
+export { insertionSamples } from './editor/blockPalette';
 export { allowedNodeTypes, type SheetNodeType } from './editor/nodeTypes';
 export { default as ConfirmationDialog } from './components/ConfirmationDialog.svelte';
 export type { DialogButton } from './components/ConfirmationDialog.svelte';
@@ -8,6 +9,7 @@ export { default as SheetCanvas } from './canvas/SheetCanvas.svelte';
 export { default as LeftSidebar } from './panels/leftSidebar/leftSidebar.svelte';
 export { default as RightSidebar } from './panels/rightSidebar/rightSidebar.svelte';
 export { default as FormulaSelector } from './panels/formula/formulaSelector.svelte';
+export { default as HeaderConfigurationDialog } from './blocks/HeaderBlock/HeaderConfigurationDialog.svelte';
 export { default as Switch } from './components/Switch.svelte';
 export { createSheet, createSheetEditor, setSheet, setSheetEditor } from './editor/editor.svelte';
 export { ViewState, setViewState } from './viewState.svelte';

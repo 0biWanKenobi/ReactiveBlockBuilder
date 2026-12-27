@@ -22,26 +22,30 @@ export async function testRollPlacement(page) {
 	const original = await canvas.evaluate((element) => element.editor.getJSON());
 	try {
 		await canvas.evaluate((element) =>
-			element.editor.commands.setContent({
-				type: 'doc',
-				content: [
-					{
-						type: 'formula',
-						attrs: { field: 'LONGSWORD_DMG', label: 'Opener', showLabel: true }
-					},
-					{
-						type: 'element',
-						attrs: {
-							properties: Array.from({ length: 20 }, (_, i) => ({
-								label: `Hit ${i + 1}`,
-								field: 'LONGSWORD_DMG'
-							})),
-							notes: [],
-							clickAction: 'properties'
+			element.editor
+				.chain()
+				.setMeta('rbbCustomNodeSync', true)
+				.setContent({
+					type: 'doc',
+					content: [
+						{
+							type: 'formula',
+							attrs: { field: 'LONGSWORD_DMG', label: 'Opener', showLabel: true }
+						},
+						{
+							type: 'element',
+							attrs: {
+								properties: Array.from({ length: 20 }, (_, i) => ({
+									label: `Hit ${i + 1}`,
+									field: 'LONGSWORD_DMG'
+								})),
+								notes: [],
+								clickAction: 'properties'
+							}
 						}
-					}
-				]
-			})
+					]
+				})
+				.run()
 		);
 		await play(true);
 
