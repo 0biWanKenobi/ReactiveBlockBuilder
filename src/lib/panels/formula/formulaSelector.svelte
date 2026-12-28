@@ -194,12 +194,14 @@
 		overflow-y: auto;
 	}
 	.form {
+		/* Hints are too faint to read on the sunken tone. */
+		--ui-text-faint: var(--ui-text-muted);
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
-		padding: 14px;
-		border: 1px solid var(--ui-border);
-		border-radius: var(--ui-radius-m);
+		padding: 16px;
+		border: 1px solid var(--ui-border-control);
+		border-radius: var(--ui-radius-l);
 		background: var(--ui-bg-sunken);
 	}
 	.choices {

@@ -98,12 +98,12 @@
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
-		/* An inset panel, set apart from the list rather than just divided from it. */
+		/* A recessed tray: --ui-bg can match the dialog behind it, so it needs the sunken tone. */
 		margin-top: 16px;
-		padding: 14px;
-		border: 1px solid var(--ui-border);
+		padding: 16px;
+		border: 1px solid var(--ui-border-control);
 		border-radius: var(--ui-radius-l);
-		background: var(--ui-bg);
+		background: var(--ui-bg-sunken);
 		transition: flex-grow 300ms ease;
 	}
 	.form.maximized {

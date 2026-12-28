@@ -17,16 +17,18 @@
 	.pill {
 		display: inline-block;
 		padding: 4px 8px;
+		border: 1px solid transparent;
 		border-radius: 999px;
-		background-color: var(--ui-accent);
-		color: var(--ui-text-accent);
+		background-color: var(--ui-bg-sunken);
+		color: var(--ui-text-muted);
 		cursor: pointer;
 		user-select: none;
 
 		&:has(:checked) {
-			color: var(--ui-text);
+			border-color: var(--ui-border);
+			background-color: var(--ui-accent);
+			color: var(--ui-text-on-accent);
 			font-weight: 700;
-			border: 1px solid var(--ui-border);
 		}
 
 		&:has(:focus-visible) {

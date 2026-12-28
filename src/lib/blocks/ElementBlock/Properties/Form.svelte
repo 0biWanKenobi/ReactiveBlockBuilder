@@ -83,12 +83,12 @@
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		align-items: end;
 		gap: 10px;
-		/* An inset panel, set apart from the list rather than just divided from it. */
-		margin-top: 4px;
-		padding: 14px;
-		border: 1px solid var(--ui-border);
+		/* A recessed tray: --ui-bg can match the dialog behind it, so it needs the sunken tone. */
+		margin-top: 12px;
+		padding: 16px;
+		border: 1px solid var(--ui-border-control);
 		border-radius: var(--ui-radius-l);
-		background: var(--ui-bg);
+		background: var(--ui-bg-sunken);
 	}
 	.add label {
 		display: flex;
