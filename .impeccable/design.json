@@ -1,0 +1,600 @@
+{
+	"schemaVersion": 2,
+	"generatedAt": "2026-12-28T09:06:21Z",
+	"title": "Design System: ReactiveBlockBuilder",
+	"extensions": {
+		"colorMeta": {
+			"ledger-brass": {
+				"role": "primary",
+				"displayName": "Ledger Brass",
+				"canonical": "#ddbd8c",
+				"tonalRamp": [
+					"#130900",
+					"#352201",
+					"#5b3f0c",
+					"#7d6132",
+					"#a28455",
+					"#c5a575",
+					"#e2caa6",
+					"#faedd9"
+				]
+			},
+			"deep-brass": {
+				"role": "primary",
+				"displayName": "Deep Brass",
+				"canonical": "#7d5a34",
+				"tonalRamp": [
+					"#140800",
+					"#372105",
+					"#5e3d16",
+					"#815e38",
+					"#a6815a",
+					"#c9a37b",
+					"#e6c8aa",
+					"#fcebdb"
+				]
+			},
+			"worn-brass": {
+				"role": "primary",
+				"displayName": "Worn Brass",
+				"canonical": "#9c8668",
+				"tonalRamp": [
+					"#110a02",
+					"#312410",
+					"#554125",
+					"#776245",
+					"#9b8567",
+					"#bea788",
+					"#ddcbb3",
+					"#f7ede0"
+				]
+			},
+			"focus-bronze": {
+				"role": "primary",
+				"displayName": "Focus Bronze",
+				"canonical": "#987451",
+				"tonalRamp": [
+					"#140801",
+					"#372108",
+					"#5e3d1a",
+					"#815e3c",
+					"#a6815e",
+					"#c9a37e",
+					"#e5c8ac",
+					"#fcebdc"
+				]
+			},
+			"marker-ochre": {
+				"role": "primary",
+				"displayName": "Marker Ochre",
+				"canonical": "#b48348",
+				"tonalRamp": [
+					"#160700",
+					"#3c1e00",
+					"#653900",
+					"#895b1c",
+					"#af7e43",
+					"#d2a065",
+					"#edc69a",
+					"#ffebd3"
+				]
+			},
+			"ink": {
+				"role": "neutral",
+				"displayName": "Ink",
+				"canonical": "#312d2a",
+				"tonalRamp": [
+					"#0c0b0a",
+					"#292624",
+					"#484441",
+					"#6a6562",
+					"#8d8884",
+					"#afaaa6",
+					"#d1cdca",
+					"#f0eeec"
+				]
+			},
+			"umber": {
+				"role": "neutral",
+				"displayName": "Umber",
+				"canonical": "#5e4e3f",
+				"tonalRamp": [
+					"#0f0a05",
+					"#2f241a",
+					"#514233",
+					"#736353",
+					"#978675",
+					"#b9a796",
+					"#d9cbbe",
+					"#f5ede6"
+				]
+			},
+			"faded-umber": {
+				"role": "neutral",
+				"displayName": "Faded Umber",
+				"canonical": "#756b61",
+				"tonalRamp": [
+					"#0e0a07",
+					"#2b251f",
+					"#4c433a",
+					"#6e645a",
+					"#92877d",
+					"#b4a99e",
+					"#d5ccc4",
+					"#f2eee9"
+				]
+			},
+			"faded-ink": {
+				"role": "neutral",
+				"displayName": "Faded Ink",
+				"canonical": "#7c7165",
+				"tonalRamp": [
+					"#0e0a07",
+					"#2c251d",
+					"#4d4338",
+					"#6f6458",
+					"#92877b",
+					"#b4a99c",
+					"#d5ccc2",
+					"#f3ede8"
+				]
+			},
+			"desk": {
+				"role": "neutral",
+				"displayName": "Desk",
+				"canonical": "#f1efea",
+				"tonalRamp": [
+					"#0c0b0a",
+					"#272624",
+					"#464541",
+					"#686662",
+					"#8b8984",
+					"#acaba6",
+					"#cfceca",
+					"#efeeec"
+				]
+			},
+			"panel": {
+				"role": "neutral",
+				"displayName": "Panel",
+				"canonical": "#fdfbf9",
+				"tonalRamp": [
+					"#0c0b0a",
+					"#272625",
+					"#464543",
+					"#676664",
+					"#8a8987",
+					"#acaaa8",
+					"#cfcdcc",
+					"#efeeed"
+				]
+			},
+			"sunken": {
+				"role": "neutral",
+				"displayName": "Sunken",
+				"canonical": "#eae4db",
+				"tonalRamp": [
+					"#0d0b08",
+					"#292621",
+					"#49443d",
+					"#6a655d",
+					"#8e8880",
+					"#b0aaa1",
+					"#d1cdc6",
+					"#f0eeea"
+				]
+			},
+			"hover-sand": {
+				"role": "neutral",
+				"displayName": "Hover Sand",
+				"canonical": "#eee1cc",
+				"tonalRamp": [
+					"#0e0b05",
+					"#2d2519",
+					"#4e4332",
+					"#706452",
+					"#938774",
+					"#b5a995",
+					"#d6ccbd",
+					"#f3eee5"
+				]
+			},
+			"page": {
+				"role": "neutral",
+				"displayName": "Page",
+				"canonical": "#fdfaf4",
+				"tonalRamp": [
+					"#0c0b09",
+					"#282623",
+					"#474540",
+					"#686661",
+					"#8b8983",
+					"#adaaa5",
+					"#d0cdc9",
+					"#efeeec"
+				]
+			},
+			"card": {
+				"role": "neutral",
+				"displayName": "Card",
+				"canonical": "#fffaf1",
+				"tonalRamp": [
+					"#0c0b08",
+					"#292621",
+					"#48443d",
+					"#6a655e",
+					"#8d8980",
+					"#afaaa2",
+					"#d1cdc7",
+					"#f0eeeb"
+				]
+			},
+			"hairline": {
+				"role": "neutral",
+				"displayName": "Hairline",
+				"canonical": "#dedad4",
+				"tonalRamp": [
+					"#0c0b09",
+					"#282623",
+					"#484440",
+					"#696560",
+					"#8c8983",
+					"#aeaaa4",
+					"#d0cdc9",
+					"#f0eeec"
+				]
+			},
+			"control-line": {
+				"role": "neutral",
+				"displayName": "Control Line",
+				"canonical": "#d4c7b7",
+				"tonalRamp": [
+					"#0e0a06",
+					"#2c251c",
+					"#4e4336",
+					"#706456",
+					"#938778",
+					"#b5a999",
+					"#d6ccc0",
+					"#f3eee7"
+				]
+			},
+			"card-line": {
+				"role": "neutral",
+				"displayName": "Card Line",
+				"canonical": "#cab89d",
+				"tonalRamp": [
+					"#100a04",
+					"#2f2514",
+					"#52422b",
+					"#74634b",
+					"#97866d",
+					"#baa88d",
+					"#d9ccb7",
+					"#f5ede2"
+				]
+			},
+			"ruled-line": {
+				"role": "neutral",
+				"displayName": "Ruled Line",
+				"canonical": "#c3ad8f",
+				"tonalRamp": [
+					"#100a03",
+					"#312411",
+					"#544127",
+					"#766247",
+					"#9b8569",
+					"#bda789",
+					"#dccbb4",
+					"#f6ede1"
+				]
+			},
+			"brick": {
+				"role": "status",
+				"displayName": "Brick",
+				"canonical": "#a74335",
+				"tonalRamp": [
+					"#1f0000",
+					"#4d0702",
+					"#7e1b10",
+					"#a54134",
+					"#ce6656",
+					"#f48876",
+					"#ffb5a6",
+					"#ffe2d9"
+				]
+			},
+			"brick-wash": {
+				"role": "status",
+				"displayName": "Brick Wash",
+				"canonical": "#fff5f3",
+				"tonalRamp": [
+					"#0d0a0a",
+					"#2a2524",
+					"#4b4341",
+					"#6c6462",
+					"#908785",
+					"#b2a8a6",
+					"#d3ccca",
+					"#f1eded"
+				]
+			},
+			"brick-line": {
+				"role": "status",
+				"displayName": "Brick Line",
+				"canonical": "#e5c8c0",
+				"tonalRamp": [
+					"#110907",
+					"#32221e",
+					"#563f38",
+					"#795f58",
+					"#9d827b",
+					"#c0a49c",
+					"#dec8c2",
+					"#f8ebe8"
+				]
+			},
+			"error-red": {
+				"role": "status",
+				"displayName": "Error Red",
+				"canonical": "#bb3434",
+				"tonalRamp": [
+					"#230000",
+					"#550000",
+					"#8a0008",
+					"#b42c2e",
+					"#de5551",
+					"#ff7971",
+					"#ffaca2",
+					"#ffddd7"
+				]
+			}
+		},
+		"typographyMeta": {
+			"roll-total": {
+				"displayName": "Roll Total",
+				"purpose": "The result of a roll."
+			},
+			"sheet-title": {
+				"displayName": "Sheet Title",
+				"purpose": "The character's name."
+			},
+			"sheet-number": {
+				"displayName": "Sheet Number",
+				"purpose": "The main value on a stat card."
+			},
+			"sheet-body": {
+				"displayName": "Sheet Body",
+				"purpose": "Row labels, values and notes on the sheet."
+			},
+			"sheet-heading": {
+				"displayName": "Sheet Heading",
+				"purpose": "Section names on the sheet."
+			},
+			"sheet-label": {
+				"displayName": "Sheet Label",
+				"purpose": "The name of a stat."
+			},
+			"ui-l": {
+				"displayName": "UI L",
+				"purpose": "Editor dialog titles."
+			},
+			"ui-m": {
+				"displayName": "UI M",
+				"purpose": "Longer editor text and text areas."
+			},
+			"ui-s": {
+				"displayName": "UI S",
+				"purpose": "Editor buttons, fields and hints."
+			},
+			"ui-xs": {
+				"displayName": "UI Xs",
+				"purpose": "Panel headings and badges."
+			},
+			"mono": {
+				"displayName": "Mono",
+				"purpose": "Formulas and roll breakdowns."
+			}
+		},
+		"shadows": [
+			{
+				"name": "sheet",
+				"value": "0 10px 30px color-mix(in srgb, var(--ui-shadow) 6%, transparent)",
+				"purpose": "The sheet on the desk."
+			},
+			{
+				"name": "menu",
+				"value": "0 8px 24px color-mix(in srgb, var(--ui-shadow) 15%, transparent)",
+				"purpose": "Dropdowns and popover menus."
+			},
+			{
+				"name": "dialog",
+				"value": "0 24px 80px color-mix(in srgb, var(--ui-shadow) 25%, transparent), 0 4px 16px color-mix(in srgb, var(--ui-shadow) 10%, transparent)",
+				"purpose": "Editor dialogs."
+			},
+			{
+				"name": "roll-result",
+				"value": "0 10px 28px rgb(0 0 0 / .22)",
+				"purpose": "The roll popover on the sheet."
+			},
+			{
+				"name": "hover-lift",
+				"value": "0 4px 14px rgb(0 0 0 / .14)",
+				"purpose": "Element properties under the pointer."
+			}
+		],
+		"motion": [
+			{
+				"name": "icon-hover",
+				"value": "120ms ease",
+				"purpose": "Icon stroke changes."
+			},
+			{
+				"name": "dialog-appear",
+				"value": "160ms ease-out",
+				"purpose": "Editor dialogs opening."
+			},
+			{
+				"name": "toggle",
+				"value": "200ms ease",
+				"purpose": "Add button rotation and forms opening."
+			},
+			{
+				"name": "sheet-resize",
+				"value": "460ms cubic-bezier(0.2, 0.7, 0.2, 1)",
+				"purpose": "The sheet changing width between Design and Play."
+			}
+		],
+		"breakpoints": [
+			{
+				"name": "sheet-narrow",
+				"value": "480px (rbb-sheet container)"
+			},
+			{
+				"name": "sheet-medium",
+				"value": "760px (rbb-sheet container)"
+			},
+			{
+				"name": "editor-phone",
+				"value": "620px"
+			},
+			{
+				"name": "editor-block-modal",
+				"value": "900px"
+			},
+			{
+				"name": "demo-side-panes",
+				"value": "1000px"
+			}
+		]
+	},
+	"components": [
+		{
+			"name": "Button",
+			"kind": "button",
+			"refersTo": "button",
+			"description": "Default editor action.",
+			"html": "<button class=\"ds-btn\">Select parent container</button>",
+			"css": ".ds-btn{font-family:Inter,system-ui,-apple-system,sans-serif;font-size:.75rem;font-weight:400;padding:8px 11px;border:1px solid var(--ui-border-control,#d4c7b7);border-radius:8px;background:var(--ui-bg-panel,#fdfbf9);color:var(--ui-text-muted,#5e4e3f);cursor:pointer}.ds-btn:hover{filter:brightness(.97)}.ds-btn:active{filter:brightness(.94)}.ds-btn:disabled{opacity:.5;cursor:not-allowed}.ds-btn:focus-visible{outline:2px solid #987451;outline-offset:2px}"
+		},
+		{
+			"name": "Primary Button",
+			"kind": "button",
+			"refersTo": "button-primary",
+			"description": "The one main action in a view.",
+			"html": "<button class=\"ds-btn-primary\">Save</button>",
+			"css": ".ds-btn-primary{font-family:Inter,system-ui,-apple-system,sans-serif;font-size:.75rem;font-weight:800;padding:8px 11px;border:1px solid var(--ui-border-control,#d4c7b7);border-radius:8px;background:var(--ui-accent,#ddbd8c);color:var(--ui-text-on-accent,#312d2a);cursor:pointer}.ds-btn-primary:hover{filter:brightness(.97)}.ds-btn-primary:active{filter:brightness(.94)}.ds-btn-primary:disabled{opacity:.5;cursor:not-allowed}.ds-btn-primary:focus-visible{outline:2px solid #987451;outline-offset:2px}"
+		},
+		{
+			"name": "Danger Button",
+			"kind": "button",
+			"refersTo": "button-danger",
+			"description": "Destructive editor action.",
+			"html": "<button class=\"ds-btn-danger\">Delete</button>",
+			"css": ".ds-btn-danger{font-family:Inter,system-ui,-apple-system,sans-serif;font-size:.75rem;font-weight:400;padding:8px 11px;border:1px solid var(--ui-danger-border,#e5c8c0);border-radius:8px;background:var(--ui-danger-bg,#fff5f3);color:var(--ui-danger,#a74335);cursor:pointer}.ds-btn-danger:hover{filter:brightness(.97)}.ds-btn-danger:active{filter:brightness(.94)}.ds-btn-danger:disabled{opacity:.5;cursor:not-allowed}.ds-btn-danger:focus-visible{outline:2px solid #987451;outline-offset:2px}"
+		},
+		{
+			"name": "Switch",
+			"kind": "nav",
+			"refersTo": "switch",
+			"description": "Chooses between a few modes.",
+			"html": "<div class=\"ds-switch\" role=\"group\" aria-label=\"Mode\"><button class=\"ds-on\" aria-pressed=\"true\">Design</button><button aria-pressed=\"false\">Play</button></div>",
+			"css": ".ds-switch{display:inline-flex;gap:4px;padding:3px;border-radius:8px;background:var(--ui-bg-sunken,#eae4db)}.ds-switch button{font-family:Inter,system-ui,-apple-system,sans-serif;font-size:.75rem;padding:8px 11px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ui-text-muted,#5e4e3f);cursor:pointer}.ds-switch button:hover{filter:brightness(.97)}.ds-switch button:active{filter:brightness(.94)}.ds-switch .ds-on{background:var(--ui-accent,#ddbd8c);color:var(--ui-text-on-accent,#312d2a);font-weight:800}.ds-switch button:focus-visible{outline:2px solid #987451;outline-offset:2px}"
+		},
+		{
+			"name": "Text Input",
+			"kind": "input",
+			"refersTo": "input",
+			"description": "Editor text field.",
+			"html": "<input class=\"ds-input\" aria-label=\"CSS classes\" value=\"sheet-title\">",
+			"css": ".ds-input{font-family:Inter,system-ui,-apple-system,sans-serif;font-size:.75rem;padding:8px;border:1px solid var(--ui-border-control,#d4c7b7);border-radius:8px;background:var(--ui-bg-panel,#fdfbf9);color:var(--ui-text,#312d2a)}.ds-input:focus-visible{outline:2px solid #987451;outline-offset:2px}"
+		},
+		{
+			"name": "Sheet Checkmark",
+			"kind": "input",
+			"description": "A box players tap during play.",
+			"html": "<label class=\"ds-check-label\"><input class=\"ds-check\" type=\"checkbox\" checked>Heroic Inspiration</label>",
+			"css": ".ds-check-label{font-family:Inter,system-ui,-apple-system,sans-serif;display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:#5e4e3f}.ds-check{appearance:none;box-sizing:border-box;width:24px;height:24px;margin:0;padding:3px;border:1px solid #9c8668;border-radius:4px;background:#fdfaf4;cursor:pointer}.ds-check:checked{background:#9c8668}.ds-check:checked::before{content:'';display:block;width:100%;height:100%;background:#fffaf1;clip-path:polygon(14% 44%,0 65%,50% 100%,100% 20%,80% 0,43% 62%)}.ds-check:focus-visible{outline:2px solid #987451;outline-offset:2px}"
+		},
+		{
+			"name": "Stat Card",
+			"kind": "card",
+			"refersTo": "stat-card",
+			"description": "A label above a large number.",
+			"html": "<div class=\"ds-stat\"><span class=\"ds-stat-label\">STRENGTH</span><span class=\"ds-stat-number\">18</span><span class=\"ds-stat-mod\">+4</span></div>",
+			"css": ".ds-stat{font-family:Inter,system-ui,-apple-system,sans-serif;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:134px;min-height:125px;padding:18px 8px;border:1px solid #cab89d;border-radius:12px;background:#fffaf1;color:#312d2a}.ds-stat-label{font-size:.68rem;font-weight:700;letter-spacing:.12em;color:#5e4e3f}.ds-stat-number{font-size:1.4rem;font-weight:750}.ds-stat-mod{font-size:.85rem;color:#5e4e3f}"
+		},
+		{
+			"name": "Roll Result",
+			"kind": "custom",
+			"refersTo": "roll-popover",
+			"description": "Shows a roll: expression, total and breakdown.",
+			"html": "<div class=\"ds-roll\"><span class=\"ds-roll-expr\">1d20 + 4</span><strong class=\"ds-roll-total\">17</strong><span class=\"ds-roll-detail\">[13] + 4</span><button class=\"ds-roll-again\">Roll again</button></div>",
+			"css": ".ds-roll{font-family:Inter,system-ui,-apple-system,sans-serif;display:inline-flex;flex-direction:column;gap:6px;min-width:180px;padding:12px 14px 14px;border-radius:8px;background:#7d5a34;color:#fffaf1;font-size:.8rem;box-shadow:0 10px 28px rgb(0 0 0/.22)}.ds-roll-expr,.ds-roll-detail{font-family:ui-monospace,'Cascadia Code',Consolas,monospace;font-size:.75rem}.ds-roll-total{font-size:1.9rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}.ds-roll-again{font:inherit;font-weight:800;padding:10px 12px;border:0;border-radius:8px;background:#ddbd8c;color:#312d2a;cursor:pointer}.ds-roll-again:hover{filter:brightness(.97)}.ds-roll-again:active{filter:brightness(.94)}.ds-roll-again:focus-visible{outline:2px solid #fffaf1;outline-offset:2px}"
+		}
+	],
+	"narrative": {
+		"northStar": "The Adventurer's Ledger",
+		"overview": "A well-kept record book: ruled lines, clear numbers and a place for everything. That describes how a sheet is organized, not its colors. The sheet is the star. The tools around it are compact and quiet, and they step back completely in Play mode.\n\nThere are two layers, each with its own tokens. The **editor UI** (`--ui-*`) covers sidebars, editor tools and their dialogs, and takes its look from the host app. The **sheet** (`--sheet-*`) covers blocks and everything opened from them, and its look belongs entirely to the user. **We design the editor UI; users design their sheets.** All of a sheet's CSS can be edited or replaced, so it can be parchment, neon Cyberpunk or anything else. We provide a sample theme, built on `--sheet-*` variables because they make theming easier and more consistent. Using them is optional: dialogs opened from the sheet use the host's `--ui-*` values for any that are missing. Nothing in this file is a requirement for a user's sheet. Sheet values and rules here describe that sample. Editor values are the demo's defaults, which each host replaces.\n\nThe editor UI and the sample theme reject two looks. They are not a generic SaaS app, with interchangeable dashboard cards and no character. They are not a dense spreadsheet, with tiny cells, grid lines everywhere and no hierarchy. Neither is about hue, and neither limits what users make.",
+		"keyCharacteristics": [
+			"Hosts color the editor and users style the sheet; warm neutrals and brass are only our defaults",
+			"Numbers are the largest and heaviest text on a card",
+			"Small, spaced capitals name sections and stats",
+			"Thin borders and ruled lines organize the page",
+			"Compact editor controls around a roomier sheet"
+		],
+		"rules": [
+			{
+				"name": "The User's Sheet Rule",
+				"body": "The sheet's look is 100% the user's. Put its styling in the editable theme CSS, never in component styles that a user can't change. Every `--sheet-*` variable is optional: where a component reads one, give it a fallback to the host's `--ui-*` value, as `Dialog.svelte` does.",
+				"section": "colors"
+			},
+			{
+				"name": "The Two Books Rule",
+				"body": "Editor UI uses `--ui-*`. The sample theme uses `--sheet-*`. Inside a dialog opened from the sheet, the `--ui-*` colors and radii are remapped to the sheet's where its theme defines them, so shared components fit in without changes.",
+				"section": "colors"
+			},
+			{
+				"name": "The Armed Red Rule",
+				"body": "Red means an action will destroy something or a formula has failed. A delete icon stays neutral, even on hover, until its first click arms it.",
+				"section": "colors"
+			},
+			{
+				"name": "The Four Sizes Rule",
+				"body": "Editor text uses the four `--ui-font-size-*` tokens. Only symbols, such as block palette icons, may set their own size. The sample theme writes its sizes directly.",
+				"section": "typography"
+			},
+			{
+				"name": "The Steady Numbers Rule",
+				"body": "Values in rows and roll results use tabular figures, so they line up and don't shift as they change.",
+				"section": "typography"
+			},
+			{
+				"name": "The Sheet's Own Width Rule",
+				"body": "The sample theme responds to the sheet's width, through `@container rbb-sheet`, and not to the window. Only the editor around the sheet uses `@media`.",
+				"section": "layout"
+			}
+		],
+		"dos": [
+			"**Do** use `--ui-*` for editor UI, and `--sheet-*` in the sample theme.",
+			"**Do** define any new `--ui-*` token in every host, because the package ships no defaults.",
+			"**Do** choose editor colors by token role, and check new editor UI against a dark host as well as the demo.",
+			"**Do** make the number the strongest element on the sample theme's stat cards.",
+			"**Do** give every control a visible focus outline (2px, offset by 2px).",
+			"**Do** keep interface motion short, mostly 120 to 300ms, and turn it off for `prefers-reduced-motion`."
+		],
+		"donts": [
+			"**Don't** drift toward a generic SaaS app: no interchangeable dashboard cards. In our own defaults, also avoid cold grays and blue accents.",
+			"**Don't** drift toward a dense spreadsheet: no tiny cells, grid lines everywhere or missing hierarchy.",
+			"**Don't** impose a look on the user's sheet. Warm tones, type sizes and card styles are only the sample's.",
+			"**Don't** hardcode colors or font sizes in the editor UI when a token exists.",
+			"**Don't** use `@media` to lay out the sample theme.",
+			"**Don't** use red for emphasis or for a delete icon that isn't armed."
+		]
+	},
+	"designMdFingerprint": {
+		"algorithm": "sha256",
+		"normalization": "lf-v1",
+		"digest": "39c53a3fbab44293cd2db291026a3bc487d61eda780953e4c71e65be2d4a2ed2"
+	}
+}

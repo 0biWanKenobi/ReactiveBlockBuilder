@@ -33,6 +33,7 @@ A Svelte 5 library for building interactive character sheets from blocks, then p
 - Styling is split by place. Sidebars and editor tools follow the host app. Dialogs and menus opened from the sheet follow the sheet's theme.
 - The sheet can be much narrower than the window. Narrow layouts follow the sheet's own width, through the `rbb-sheet` container, not the window's.
 - The host can decide where dialogs are shown.
+- The package does not ship defaults for the `--ui-*` tokens. Each host app defines them, so adding a token means every host must be updated.
 - Animations must respect `prefers-reduced-motion`.
 - User CSS is not sandboxed. Untrusted styles must be isolated before sheets or templates can be shared.
 - Direction, not confirmed as available: importing a template as a regular player. The packaged library does not currently export a template import.
