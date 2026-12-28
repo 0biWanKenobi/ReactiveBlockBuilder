@@ -201,7 +201,7 @@
 	.group-name {
 		padding: 8px 10px 4px;
 		color: var(--ui-text-faint);
-		font-size: 0.66rem;
+		font-size: var(--ui-font-size-xs);
 		font-weight: 800;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
@@ -213,7 +213,7 @@
 		padding: 8px 10px;
 		border-radius: var(--ui-radius-s);
 		color: var(--ui-text);
-		font-size: 0.78rem;
+		font-size: var(--ui-font-size-s);
 		cursor: pointer;
 	}
 	.option.active {
@@ -226,7 +226,7 @@
 		margin: 0;
 		padding: 10px;
 		color: var(--ui-text-faint);
-		font-size: 0.78rem;
+		font-size: var(--ui-font-size-s);
 	}
 	.mono {
 		font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;

@@ -29,7 +29,7 @@
 		overflow: hidden;
 		border: 1px solid var(--ui-border-control);
 		border-radius: var(--ui-radius-s);
-		font-size: 0.7rem;
+		font-size: var(--ui-font-size-xs);
 	}
 	.field,
 	.value {

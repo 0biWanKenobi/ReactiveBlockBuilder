@@ -121,6 +121,6 @@
 
 <style>
 	.sidebar :global(.property input) {
-		font-size: 0.77rem;
+		font-size: var(--ui-font-size-s);
 	}
 </style>

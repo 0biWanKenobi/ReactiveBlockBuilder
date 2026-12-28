@@ -115,7 +115,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-		font-size: 0.75rem;
+		font-size: var(--ui-font-size-s);
 		font-weight: 700;
 		color: var(--ui-text-muted);
 	}
@@ -145,7 +145,7 @@
 		color: var(--ui-text);
 		font: inherit;
 		font-weight: 400;
-		font-size: 0.8rem;
+		font-size: var(--ui-font-size-m);
 		line-height: 1.5;
 		resize: none;
 		outline-color: var(--ui-focus);
@@ -169,7 +169,7 @@
 	}
 	.hint {
 		margin: 0;
-		font-size: 0.75rem;
+		font-size: var(--ui-font-size-s);
 		color: var(--ui-danger);
 	}
 	.form-actions {

@@ -82,13 +82,13 @@
 		gap: 6px 10px;
 	}
 	.label {
-		font-size: 0.75rem;
+		font-size: var(--ui-font-size-s);
 		font-weight: 700;
 		color: var(--ui-text-muted);
 	}
 	.field-message {
 		margin: 0;
-		font-size: 0.75rem;
+		font-size: var(--ui-font-size-s);
 		color: var(--ui-text-faint);
 	}
 	.field-message.error {

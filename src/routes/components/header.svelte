@@ -187,7 +187,7 @@
 				color: var(--ui-text-muted);
 				padding: 8px 11px;
 				font: inherit;
-				font-size: 0.76rem;
+				font-size: var(--ui-font-size-s);
 				cursor: pointer;
 			}
 		}

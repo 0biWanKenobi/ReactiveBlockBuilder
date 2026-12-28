@@ -131,7 +131,7 @@
 	}
 	.label-notice {
 		margin: 0;
-		font-size: 0.72rem;
+		font-size: var(--ui-font-size-xs);
 		line-height: 1.4;
 		color: var(--ui-text-faint);
 	}

@@ -95,7 +95,7 @@
 	}
 	.hint {
 		margin: 0;
-		font-size: 0.75rem;
+		font-size: var(--ui-font-size-s);
 	}
 	.hint.warning {
 		color: var(--ui-danger);

@@ -46,7 +46,7 @@
 		gap: 6px 10px;
 	}
 	.label {
-		font-size: 0.75rem;
+		font-size: var(--ui-font-size-s);
 		font-weight: 700;
 		color: var(--ui-text-muted);
 	}
@@ -54,12 +54,12 @@
 		box-sizing: border-box;
 		min-width: 0;
 		width: 64px;
-		font-size: 1rem;
+		font-size: var(--ui-font-size-l);
 		text-align: center;
 	}
 	.field-message {
 		margin: 0;
-		font-size: 0.75rem;
+		font-size: var(--ui-font-size-s);
 		color: var(--ui-text-faint);
 	}
 	.hint {

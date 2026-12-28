@@ -48,7 +48,7 @@
 		margin: 18px 0;
 
 		strong {
-			font-size: 0.85rem;
+			font-size: var(--ui-font-size-m);
 		}
 	}
 
@@ -68,7 +68,7 @@
 			height: 32px;
 			padding: 0;
 			color: var(--ui-text-accent);
-			font-size: 12px;
+			font-size: var(--ui-font-size-s);
 			line-height: 1;
 		}
 

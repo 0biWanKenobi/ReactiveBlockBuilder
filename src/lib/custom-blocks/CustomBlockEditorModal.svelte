@@ -442,7 +442,7 @@
 
 		& strong {
 			margin-right: auto;
-			font-size: 0.75rem;
+			font-size: var(--ui-font-size-s);
 		}
 	}
 
@@ -462,7 +462,7 @@
 		}
 		span {
 			color: var(--ui-text-faint);
-			font: 0.73rem monospace;
+			font: var(--ui-font-size-s) monospace;
 		}
 	}
 	.nav-actions {
@@ -485,7 +485,7 @@
 	label {
 		display: grid;
 		gap: 5px;
-		font-size: 0.73rem;
+		font-size: var(--ui-font-size-s);
 		font-weight: 700;
 	}
 	input {
@@ -494,7 +494,7 @@
 	}
 
 	.section-title {
-		font-size: 0.75rem;
+		font-size: var(--ui-font-size-s);
 		font-weight: 800;
 		margin-bottom: 12px;
 	}

@@ -163,7 +163,7 @@
 		background: transparent;
 		color: var(--ui-text);
 		font: inherit;
-		font-size: 0.82rem;
+		font-size: var(--ui-font-size-m);
 		text-align: left;
 		cursor: pointer;
 	}

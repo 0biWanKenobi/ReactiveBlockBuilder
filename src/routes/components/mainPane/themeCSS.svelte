@@ -110,7 +110,7 @@
 		gap: 8px;
 		padding: 11px 13px;
 		border-bottom: 1px solid var(--ui-border);
-		font-size: 0.76rem;
+		font-size: var(--ui-font-size-s);
 	}
 	.theme-actions {
 		display: flex;
@@ -119,7 +119,7 @@
 		align-items: center;
 
 		button {
-			font-size: 0.86rem;
+			font-size: var(--ui-font-size-m);
 		}
 	}
 	.theme-title {
@@ -134,7 +134,7 @@
 	.theme-target {
 		padding: 8px 13px;
 		border-bottom: 1px solid var(--ui-border);
-		font-size: 0.76rem;
+		font-size: var(--ui-font-size-s);
 	}
 	.theme-target p {
 		margin: 0;
@@ -157,6 +157,6 @@
 		justify-content: center;
 		gap: 10px;
 		background: color-mix(in srgb, var(--ui-bg-panel) 85%, transparent);
-		font-size: 0.85rem;
+		font-size: var(--ui-font-size-m);
 	}
 </style>

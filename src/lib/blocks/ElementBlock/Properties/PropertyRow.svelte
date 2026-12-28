@@ -62,7 +62,7 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-size: 0.82rem;
+		font-size: var(--ui-font-size-m);
 	}
 
 	.edit {

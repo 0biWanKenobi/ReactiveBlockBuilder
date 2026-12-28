@@ -94,7 +94,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-		font-size: 0.75rem;
+		font-size: var(--ui-font-size-s);
 		font-weight: 700;
 		color: var(--ui-text-muted);
 	}
@@ -113,7 +113,7 @@
 	}
 	.hint {
 		margin: 0;
-		font-size: 0.75rem;
+		font-size: var(--ui-font-size-s);
 		color: var(--ui-danger);
 	}
 </style>

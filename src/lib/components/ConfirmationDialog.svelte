@@ -79,7 +79,7 @@
 		overflow-wrap: anywhere;
 		h2 {
 			margin: 0;
-			font-size: 1.05rem;
+			font-size: var(--ui-font-size-l);
 			line-height: 1.35;
 			font-weight: 750;
 		}
@@ -101,7 +101,7 @@
 	.ui-dialog-message {
 		margin: 0;
 		color: var(--ui-text-muted);
-		font-size: 0.85rem;
+		font-size: var(--ui-font-size-m);
 		line-height: 1.65;
 		white-space: pre-line;
 	}
@@ -113,7 +113,7 @@
 		color: var(--ui-text-muted);
 		padding: 10px 14px;
 		font: inherit;
-		font-size: 0.8rem;
+		font-size: var(--ui-font-size-m);
 		font-weight: 600;
 		cursor: pointer;
 		user-select: none;

@@ -83,20 +83,20 @@
 
 <style>
 	.section-title {
-		font-size: 0.75rem;
+		font-size: var(--ui-font-size-s);
 		font-weight: 800;
 		margin-bottom: 12px;
 	}
 
 	.hint {
-		font-size: 0.74rem;
+		font-size: var(--ui-font-size-s);
 		color: var(--ui-text-muted);
 	}
 
 	label {
 		display: grid;
 		gap: 5px;
-		font-size: 0.73rem;
+		font-size: var(--ui-font-size-s);
 		font-weight: 700;
 		margin-top: 12px;
 	}

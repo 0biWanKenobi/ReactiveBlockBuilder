@@ -214,7 +214,7 @@
 		color: var(--ui-text-muted);
 		box-shadow: 0 8px 24px color-mix(in srgb, var(--ui-shadow) 15%, transparent);
 		font: inherit;
-		font-size: 0.76rem;
+		font-size: var(--ui-font-size-s);
 	}
 	.options button {
 		display: flex;

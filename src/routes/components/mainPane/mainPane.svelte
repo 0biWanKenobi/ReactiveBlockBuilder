@@ -121,12 +121,12 @@
 	}
 	.pane-title strong {
 		display: block;
-		font-size: 0.89rem;
+		font-size: var(--ui-font-size-m);
 	}
 	.pane-title span {
 		display: block;
 		color: var(--ui-text-faint);
-		font-size: 0.76rem;
+		font-size: var(--ui-font-size-s);
 		margin-top: 4px;
 	}
 	.canvas-actions {
@@ -137,7 +137,7 @@
 		justify-content: flex-end;
 	}
 	.status {
-		font-size: 0.73rem;
+		font-size: var(--ui-font-size-s);
 		color: var(--ui-text-accent);
 		margin: 12px 0;
 		min-height: 18px;

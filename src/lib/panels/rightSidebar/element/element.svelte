@@ -110,7 +110,7 @@
 		border-radius: 999px;
 		background: var(--ui-accent);
 		color: var(--ui-text-on-accent);
-		font-size: 0.75rem;
+		font-size: var(--ui-font-size-s);
 		font-weight: 800;
 	}
 </style>

@@ -83,7 +83,7 @@
 	}
 	.empty {
 		padding: 8px 12px;
-		font-size: 0.8rem;
+		font-size: var(--ui-font-size-m);
 		font-style: italic;
 		color: var(--ui-text-faint);
 	}

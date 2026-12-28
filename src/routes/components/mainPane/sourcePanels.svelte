@@ -345,7 +345,7 @@
 		justify-content: space-between;
 		padding: 11px 13px;
 		border-bottom: 1px solid var(--ui-border);
-		font-size: 0.76rem;
+		font-size: var(--ui-font-size-s);
 	}
 	.source-actions {
 		display: flex;

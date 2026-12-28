@@ -20,13 +20,13 @@
 }
 
 .sidebar .property span {
-	font-size: 0.75rem;
+	font-size: var(--ui-font-size-s);
 	color: var(--ui-text-muted);
 	font-weight: 700;
 }
 
 .sidebar .muted {
-	font-size: 0.76rem;
+	font-size: var(--ui-font-size-s);
 	line-height: 1.55;
 	color: var(--ui-text-faint);
 	margin: 9px 0 16px;
@@ -37,5 +37,5 @@
 	text-transform: uppercase;
 	letter-spacing: 0.09em;
 	font-weight: 800;
-	font-size: 0.72rem;
+	font-size: var(--ui-font-size-xs);
 }

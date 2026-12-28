@@ -16,7 +16,7 @@
 		margin: 0 0 14px;
 		min-height: 26px;
 		color: var(--ui-text-muted);
-		font-size: 0.75rem;
+		font-size: var(--ui-font-size-s);
 		font-weight: 700;
 		cursor: pointer;
 	}

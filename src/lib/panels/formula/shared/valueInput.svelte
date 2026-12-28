@@ -108,7 +108,7 @@
 	}
 	.field-message {
 		margin: 0;
-		font-size: 0.75rem;
+		font-size: var(--ui-font-size-s);
 		color: var(--ui-text-faint);
 	}
 	.field-message.confirmed {

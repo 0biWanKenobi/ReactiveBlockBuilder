@@ -169,7 +169,7 @@
 		border-radius: 999px;
 		background: var(--ui-bg-sunken);
 		color: var(--ui-text-muted);
-		font-size: 0.62rem;
+		font-size: var(--ui-font-size-xs);
 		letter-spacing: 0;
 		font-variant-numeric: tabular-nums;
 	}
