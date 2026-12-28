@@ -75,7 +75,7 @@
 			easing: cubicIn,
 			css: (t, u) =>
 				`height: ${t * height}px; opacity: ${t}; transform: scale(${0.9 + 0.1 * t});` +
-				`background-color: color-mix(in srgb, var(--sheet-error) ${Math.min(1, u * 3) * 100}%, transparent);`
+				`background-color: color-mix(in srgb, var(--sheet-error, var(--ui-danger)) ${Math.min(1, u * 3) * 100}%, transparent);`
 		};
 	}
 </script>

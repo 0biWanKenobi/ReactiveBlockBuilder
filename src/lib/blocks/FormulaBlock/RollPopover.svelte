@@ -109,7 +109,7 @@
 			easing: cubicInOut,
 			css: (t, u) =>
 				`height: ${t * ROW}px; opacity: ${t * 0.75};` +
-				`background-color: color-mix(in srgb, var(--sheet-error) ${Math.min(1, u * 3) * 100}%, transparent);`
+				`background-color: color-mix(in srgb, var(--sheet-error, var(--ui-danger)) ${Math.min(1, u * 3) * 100}%, transparent);`
 		};
 	}
 

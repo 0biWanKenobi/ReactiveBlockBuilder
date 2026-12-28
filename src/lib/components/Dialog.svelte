@@ -205,33 +205,34 @@
 	/* 
 	This dialog is used both by the sheet and by the host (a web page, Obsidian, etc.),
 	so uses a different theme based on the situation. The same happens for subcomponents 
-	the dialog uses, so many variables below are here for those.	
+	the dialog uses, so many variables below are here for those.
+	A theme may leave out any --sheet-* variable: `inherit` then keeps the host's value.
 	*/
 	.rbb-dialog {
-		--ui-bg: var(--sheet-bg);
-		--ui-bg-panel: var(--sheet-surface);
-		--ui-bg-sunken: var(--sheet-surface-sunken);
-		--ui-bg-hover: color-mix(in srgb, var(--sheet-accent) 35%, var(--sheet-surface));
+		--ui-bg: var(--sheet-bg, inherit);
+		--ui-bg-panel: var(--sheet-surface, inherit);
+		--ui-bg-sunken: var(--sheet-surface-sunken, inherit);
+		--ui-bg-hover: color-mix(in srgb, var(--ui-accent) 35%, var(--ui-bg-panel));
 
-		--ui-text: var(--sheet-text);
-		--ui-text-muted: var(--sheet-text-control);
-		--ui-text-faint: var(--sheet-text-muted);
-		--ui-text-accent: var(--sheet-accent-strong);
+		--ui-text: var(--sheet-text, inherit);
+		--ui-text-muted: var(--sheet-text-control, inherit);
+		--ui-text-faint: var(--sheet-text-muted, inherit);
+		--ui-text-accent: var(--sheet-accent-strong, inherit);
 
-		--ui-accent: var(--sheet-accent);
-		--ui-text-on-accent: var(--sheet-text);
-		--ui-focus: var(--sheet-focus);
-		--ui-highlight: var(--sheet-accent-soft);
-		--ui-border: var(--sheet-border-control);
-		--ui-border-control: var(--sheet-border-control);
+		--ui-accent: var(--sheet-accent, inherit);
+		--ui-text-on-accent: var(--sheet-text, inherit);
+		--ui-focus: var(--sheet-focus, inherit);
+		--ui-highlight: var(--sheet-accent-soft, inherit);
+		--ui-border: var(--sheet-border-control, inherit);
+		--ui-border-control: var(--sheet-border-control, inherit);
 
-		--ui-danger: var(--sheet-error);
-		--ui-danger-bg: color-mix(in srgb, var(--sheet-error) 8%, var(--sheet-surface));
-		--ui-danger-border: color-mix(in srgb, var(--sheet-error) 35%, var(--sheet-surface));
+		--ui-danger: var(--sheet-error, inherit);
+		--ui-danger-bg: color-mix(in srgb, var(--ui-danger) 8%, var(--ui-bg-panel));
+		--ui-danger-border: color-mix(in srgb, var(--ui-danger) 35%, var(--ui-bg-panel));
 
-		--ui-radius-s: var(--sheet-radius-sm);
-		--ui-radius-m: var(--sheet-radius-md);
-		--ui-radius-l: var(--sheet-radius-lg);
+		--ui-radius-s: var(--sheet-radius-sm, inherit);
+		--ui-radius-m: var(--sheet-radius-md, inherit);
+		--ui-radius-l: var(--sheet-radius-lg, inherit);
 	}
 
 	.ui-dialog {

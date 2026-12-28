@@ -20,7 +20,7 @@ export const areas = {
 	formulas: ['dialog-host', 'formula-dialog', 'formula-label', 'wizard-fixture'],
 	rolls: ['click-to-roll', 'dialog-host', 'play-mode', 'roll-placement'],
 	layout: ['dropdowns', 'play-mode', 'side-panes'],
-	theme: ['dropdowns', 'source-panels', 'stock-themes']
+	theme: ['dropdowns', 'source-panels', 'stock-themes', 'theme-variables']
 };
 
 const ALL = Object.keys(areas);
