@@ -1,3 +1,4 @@
+import path from 'node:path';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { inlineSvg } from '@svelte-put/inline-svg/preprocessor';
@@ -18,7 +19,8 @@ export default defineConfig({
 			},
 
 			// Here rather than as a Vite plugin so svelte-package inlines icons into dist too.
-			preprocess: [inlineSvg({ directories: iconDir })],
+			// Absolute because the editor's Svelte server may run from another folder.
+			preprocess: [inlineSvg({ directories: path.resolve(import.meta.dirname, iconDir) })],
 
 			// SPA build (ssr is off) deployed to Cloudflare Pages on version tags.
 			adapter: adapter({ fallback: 'index.html' })
