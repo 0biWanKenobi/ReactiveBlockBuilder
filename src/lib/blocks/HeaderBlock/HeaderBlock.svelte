@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { makeInstance, prepareDocument } from '#lib/custom-blocks/model.ts';
-	import type { TypedNode } from '#lib/custom-blocks/types.ts';
-	import { blockAdded, insertionSamples } from '#lib/editor/blockPalette.ts';
-	import { allowedNodeTypes, type SheetNodeType } from '#lib/editor/nodeTypes.ts';
-	import type { BlockPosition, ViewState } from '#lib/viewState.svelte.ts';
+	import { makeInstance, prepareDocument } from '#lib/custom-blocks/model';
+	import type { TypedNode } from '#lib/custom-blocks/types';
+	import { blockAdded, insertionSamples } from '#lib/editor/blockPalette';
+	import { allowedNodeTypes, type SheetNodeType } from '#lib/editor/nodeTypes';
+	import type { BlockPosition, ViewState } from '#lib/viewState.svelte';
 	import type { Editor } from '@tiptap/core';
 	import { NodeSelection } from '@tiptap/pm/state';
 

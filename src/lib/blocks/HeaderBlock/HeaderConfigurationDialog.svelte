@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Dialog from '#lib/components/Dialog.svelte';
-	import type { BlockPosition, HeaderSelectorRequest } from '#lib/viewState.svelte.ts';
+	import type { BlockPosition, HeaderSelectorRequest } from '#lib/viewState.svelte';
 	import BlockTypeDropdown from './BlockTypeDropdown.svelte';
 	import PositionDropdown from './PositionDropdown.svelte';
 

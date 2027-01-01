@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Dropdown from '#lib/components/Dropdown.svelte';
-	import type { BlockPosition } from '#lib/viewState.svelte.ts';
+	import type { BlockPosition } from '#lib/viewState.svelte';
 
 	/** Where a header adds its blocks; empty until chosen. */
 	let { value = $bindable() }: { value: BlockPosition | '' } = $props();

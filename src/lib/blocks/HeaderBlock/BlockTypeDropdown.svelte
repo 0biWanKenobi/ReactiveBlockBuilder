@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Dropdown from '#lib/components/Dropdown.svelte';
-	import { allowedNodeTypes } from '#lib/editor/nodeTypes.ts';
-	import { getViewState } from '#lib/viewState.svelte.ts';
+	import { allowedNodeTypes } from '#lib/editor/nodeTypes';
+	import { getViewState } from '#lib/viewState.svelte';
 
 	/** What a header adds: a stock block type or a custom block's typeId. */
 	let { value = $bindable() }: { value: string } = $props();
