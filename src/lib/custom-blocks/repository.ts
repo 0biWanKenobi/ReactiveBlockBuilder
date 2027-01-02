@@ -10,6 +10,7 @@ import {
 export const DEFAULT_THEME = 'default';
 const DOCUMENT_PATH = 'sheet/document.json';
 const FORMULAS_PATH = 'sheet/formulas.json';
+const SETTINGS_PATH = 'sheet/settings.json';
 const blockPath = (id: string) => `custom-blocks/${id}.json`;
 const stylePath = (theme: string, id: string) => `themes/${theme}/blocks/${id}.css`;
 const basePath = (theme: string) => `themes/${theme}/base.css`;
@@ -76,6 +77,15 @@ export class CustomBlockRepository {
 
 	async writeFormulas(json: string): Promise<void> {
 		await this.storage.write(FORMULAS_PATH, json);
+	}
+
+	/** The sheet's serialized settings, or null when none were ever stored. */
+	async readSettings(): Promise<string | null> {
+		return this.storage.read(SETTINGS_PATH);
+	}
+
+	async writeSettings(json: string): Promise<void> {
+		await this.storage.write(SETTINGS_PATH, json);
 	}
 
 	async readBlockCSS(typeId: string, theme = DEFAULT_THEME): Promise<string> {

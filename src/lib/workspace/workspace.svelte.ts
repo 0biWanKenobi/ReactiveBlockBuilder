@@ -10,6 +10,7 @@ import { createThemeStyleStore } from '../themes/store';
 import type { Editor, JSONContent } from '@tiptap/core';
 import type { Sheet } from '../formula/engine';
 import { parseField } from '../formula/fieldModel';
+import { getSheetSettings, parseSheetSettings } from '../formula/settings';
 import { parseDocument, parseFormulas, readArchive, writeArchive } from './archive';
 
 /** Sync state of an editable source (e.g. a JSON panel) against the live preview. */
@@ -34,6 +35,7 @@ export function createWorkspace(
 ) {
 	const library = new CustomBlockLibrary();
 	const repository = new CustomBlockRepository(new LocalStorageAdapter());
+	const settings = getSheetSettings(sheet);
 	const themeStore = createThemeStyleStore(repository, report);
 	/** Bumped whenever the document and formulas are replaced wholesale (restore, open). */
 	let revision = $state(0);
@@ -96,15 +98,18 @@ export function createWorkspace(
 			}
 			library.replace(stored);
 			await reloadBlockStyles();
-			const [formulas, document] = await Promise.all([
+			const [formulas, document, storedSettings] = await Promise.all([
 				repository.readFormulas(),
-				repository.readDocument()
+				repository.readDocument(),
+				repository.readSettings()
 			]);
-			// Parse both before applying either, so a corrupt entry keeps the sample sheet.
+			// Parse all before applying either, so a corrupt entry keeps the sample sheet.
 			const parsed = {
 				formulas: formulas === null ? null : parseFormulas(formulas),
-				document: document === null ? null : parseDocument(document)
+				document: document === null ? null : parseDocument(document),
+				settings: storedSettings === null ? null : parseSheetSettings(JSON.parse(storedSettings))
 			};
+			if (parsed.settings) Object.assign(settings, parsed.settings);
 			if (parsed.formulas) applyFormulas(parsed.formulas);
 			if (parsed.document) applyDocument(parsed.document);
 			if (parsed.formulas || parsed.document) revision++;
@@ -134,7 +139,7 @@ export function createWorkspace(
 	}
 
 	/**
-	 * Persists everything on screen: document, formulas and every theme draft.
+	 * Persists everything on screen: document, formulas, settings and every theme draft.
 	 * With `applyDrafts`, unapplied draft sources are applied first; a failed apply aborts.
 	 */
 	async function save({ applyDrafts = false } = {}) {
@@ -146,6 +151,7 @@ export function createWorkspace(
 			await Promise.all([
 				repository.writeDocument(JSON.stringify(editor.getJSON())),
 				repository.writeFormulas(JSON.stringify($state.snapshot(sheet))),
+				repository.writeSettings(JSON.stringify(settings)),
 				themeStore.replace(get(themeStore).drafts)
 			]);
 			report('Workspace saved');
@@ -159,6 +165,7 @@ export function createWorkspace(
 		const data = await writeArchive({
 			document: editor.getJSON(),
 			formulas: $state.snapshot(sheet),
+			settings: $state.snapshot(settings),
 			theme: get(themeStore).drafts,
 			blocks: library.list().map((definition) => ({
 				definition: $state.snapshot(definition),
@@ -189,7 +196,9 @@ export function createWorkspace(
 			await themeStore.replace(archive.theme);
 			await repository.writeFormulas(JSON.stringify(archive.formulas));
 			await repository.writeDocument(JSON.stringify(archive.document));
+			await repository.writeSettings(JSON.stringify(archive.settings));
 
+			Object.assign(settings, archive.settings);
 			applyFormulas(archive.formulas);
 			applyDocument(archive.document);
 			revision++;

@@ -3,6 +3,7 @@ import type { CustomBlockDefinition } from '../custom-blocks/types';
 import { validateDefinition } from '../custom-blocks/model';
 import type { Sheet } from '../formula/engine';
 import { parseSheet } from '../formula/fieldModel';
+import { parseSheetSettings, type SheetSettings } from '../formula/settings';
 import {
 	defaultThemeStylesheets,
 	themeStylesheetIds,
@@ -14,6 +15,7 @@ import {
 export type WorkspaceArchive = {
 	document: JSONContent;
 	formulas: Sheet;
+	settings: SheetSettings;
 	theme: ThemeStylesheets;
 	blocks: { definition: CustomBlockDefinition; css: string }[];
 };
@@ -26,7 +28,8 @@ export async function writeArchive(archive: WorkspaceArchive): Promise<Uint8Arra
 	const zip = new JSZip();
 	zip
 		.file('document.json', JSON.stringify(archive.document))
-		.file('formulas.json', JSON.stringify(archive.formulas));
+		.file('formulas.json', JSON.stringify(archive.formulas))
+		.file('settings.json', JSON.stringify(archive.settings));
 	for (const section of themeStylesheetIds) {
 		zip.file(`theme/${section}.css`, archive.theme[section]);
 	}
@@ -67,6 +70,7 @@ export async function readArchive(
 
 	const document = parseDocument(await read('document.json'));
 	const formulas = parseFormulas(await read('formulas.json'));
+	const settings = parseSheetSettings(JSON.parse(await read('settings.json')));
 
 	const theme = { ...defaultThemeStylesheets };
 	// Entries are listed in write order, which is the library's cascade order.
@@ -94,5 +98,5 @@ export async function readArchive(
 	const library = { get: (id: string) => byId.get(id), list: () => [...byId.values()] };
 	for (const { definition } of blocks) validateDefinition(definition, library);
 
-	return { document, formulas, theme, blocks };
+	return { document, formulas, settings, theme, blocks };
 }

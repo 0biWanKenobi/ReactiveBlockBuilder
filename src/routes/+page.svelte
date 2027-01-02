@@ -29,9 +29,9 @@
 	import { resolve } from '$app/paths';
 	import type { ViewMode } from '#lib/types/shared.ts';
 	import { goto } from '$app/navigation';
-	import { initialFields, sampleBlocks, sampleDocument } from '../sample';
+	import { initialFields, initialSettings, sampleBlocks, sampleDocument } from '../sample';
 
-	const sheet = setSheet(createSheet(structuredClone(initialFields)));
+	const sheet = setSheet(createSheet(structuredClone(initialFields), { ...initialSettings }));
 	// The browser scenarios read and edit formulas through this.
 	if (import.meta.env.DEV) Object.assign(window, { sheet });
 

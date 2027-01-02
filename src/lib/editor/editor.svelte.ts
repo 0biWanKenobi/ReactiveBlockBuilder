@@ -2,14 +2,25 @@ import { Editor, type Content } from '@tiptap/core';
 import { createContext } from 'svelte';
 import { createSheetExtensions } from './nodes';
 import type { Sheet } from '#lib';
+import {
+	attachSheetSettings,
+	defaultSheetSettings,
+	type SheetSettings
+} from '#lib/formula/settings';
 import type { ViewState } from '#lib/viewState.svelte';
 
 /**
  * Makes one character's formulas reactive. Editors and panels keep a reference to the
- * result, so change its entries instead of replacing it.
+ * result, so change its entries instead of replacing it. `getSheetSettings` returns the
+ * sheet's settings, reactive too.
  */
-const createSheet = (formulas: Sheet = {}): Sheet => {
+const createSheet = (
+	formulas: Sheet = {},
+	settings: SheetSettings = defaultSheetSettings()
+): Sheet => {
 	const sheet = $state(formulas);
+	const sheetSettings = $state(settings);
+	attachSheetSettings(sheet, sheetSettings);
 	return sheet;
 };
 

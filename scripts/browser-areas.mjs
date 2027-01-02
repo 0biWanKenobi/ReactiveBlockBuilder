@@ -53,6 +53,7 @@ const rules = [
 	[/^src\/lib\/editor\/fieldRefs/, ['formulas', 'drag']],
 	[/^src\/lib\/editor\/CodeEditor/, ['theme', 'customBlocks', 'drag', 'layout']],
 
+	[/^src\/lib\/panels\/SheetSettings/, ['formulas']],
 	[/^src\/lib\/panels\/(formula\/|leftSidebar\/formulas)/, ['formulas', 'layout']],
 	[/^src\/lib\/panels\/leftSidebar\/blocks/, ['layout', 'customBlocks']],
 	[/^src\/lib\/panels\/rightSidebar\/element\//, ['rolls']],

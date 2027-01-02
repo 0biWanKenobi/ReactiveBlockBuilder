@@ -1,5 +1,6 @@
 import type { JSONContent } from '@tiptap/core';
 import type { Field, Sheet } from '#lib/formula/engine';
+import type { SheetSettings } from '#lib/formula/settings';
 // Avatar: crop of Albert Lynch, "Jeanne d'Arc" (1901), public domain (PD-old, CC PDM 1.0).
 // https://commons.wikimedia.org/wiki/File:Albert_Lynch_-_Jeanne_d'Arc.png
 import avatar from './assets/sample-avatar.png';
@@ -75,13 +76,16 @@ const signed = { view: 'sign' } as const;
 /** A D20 Test (check, save or attack roll): shown signed, rolled as a bonus to BASE_ROLL. */
 const d20Test = { view: 'sign', roll: 'bonus', baseDie: 'BASE_ROLL' } as const;
 
+/** D&D rounds down unless a rule says otherwise. */
+export const initialSettings: SheetSettings = { rounding: 'down' };
+
 export const initialFields: Sheet = Object.fromEntries([
 	field('LEVEL', '5'),
 	field('PROF', 'ceil({LEVEL} / 4) + 1', signed),
 	field('BASE_ROLL', '1d20'),
 	...ABILITIES.flatMap(([id, , score]) => [
 		field(id, score),
-		field(`${id}_MOD`, `floor(({${id}} - 10) / 2)`, signed)
+		field(`${id}_MOD`, `({${id}} - 10) / 2`, signed)
 	]),
 	...SAVES.flatMap(([ability, , proficient]) => [
 		field(`PROF_SAVE_${ability}`, String(proficient)),

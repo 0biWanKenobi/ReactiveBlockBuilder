@@ -11,6 +11,7 @@ export { default as RightSidebar } from './panels/rightSidebar/rightSidebar.svel
 export { default as FormulaSelector } from './panels/formula/formulaSelector.svelte';
 export { default as HeaderConfigurationDialog } from './blocks/HeaderBlock/HeaderConfigurationDialog.svelte';
 export { default as Switch } from './components/Switch.svelte';
+export { default as SheetSettingsDialog } from './panels/SheetSettingsDialog.svelte';
 export { createSheet, createSheetEditor, setSheet, setSheetEditor } from './editor/editor.svelte';
 export { ViewState, setViewState } from './viewState.svelte';
 export { CustomBlockLibrary } from './custom-blocks/library.svelte';
@@ -19,5 +20,7 @@ export { LocalStorageAdapter, type StorageAdapter } from './storage/StorageAdapt
 
 export { resolve, executeRoll, validateId } from './formula/engine';
 export type { Sheet, Resolution, RollOutcome } from './formula/engine';
+export { getSheetSettings, parseSheetSettings } from './formula/settings';
+export type { SheetRounding, SheetSettings } from './formula/settings';
 export { composeThemeCSS, themeSections, defaultThemeStylesheets } from './themes/styles';
 export type { StockBlockType, ThemeStylesheet, ThemeStylesheets } from './themes/styles';

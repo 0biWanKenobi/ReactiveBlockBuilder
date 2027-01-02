@@ -1,4 +1,5 @@
 import { CompiledFormula, FormulaContext, Rounding } from '@0biwankenobi/dice-wasm';
+import { getSheetSettings, type SheetRounding } from './settings';
 
 /** How a formula is rolled: its own dice ("as is") or added to another formula's roll. */
 export type FormulaRoll = 'as is' | 'bonus';
@@ -42,13 +43,18 @@ export type RollOutcome = { total: number; dice: DiceResult[] };
 
 type WasmOutcome = { value: number | boolean; dice: DiceResult[] };
 type CachedFormula = { compiled: CompiledFormula; dependencies: string[] };
-type SheetContext = { wasm: FormulaContext; sources: Map<string, string> };
+type SheetContext = {
+	wasm: FormulaContext;
+	sources: Map<string, string>;
+	rounding: SheetRounding;
+};
 const cache = new Map<string, CachedFormula>();
 const contexts = new WeakMap<Sheet, SheetContext>();
 const CACHE_LIMIT = 512;
 const MAX_FORMULA = 1024;
 const MAX_DEPTH = 128;
 const MAX_VISITS = 100_000;
+const wasmRounding = { down: Rounding.Down, up: Rounding.Up, none: undefined };
 
 function compile(source: string): CachedFormula {
 	const previous = cache.get(source);
@@ -78,13 +84,16 @@ export function inspectFormula(source: string): { dependencies: string[]; dice: 
 function synchronize(sheet: Sheet, id: string): FormulaContext {
 	let context = contexts.get(sheet);
 	if (!context) {
-		context = { wasm: new FormulaContext(), sources: new Map() };
-		// Every formula's result rounds down, as in most tabletop games. Plain numbers
-		// such as 2.5 stay as written, and ceil() still rounds up where a rule says so.
-		context.wasm.set_rounding(Rounding.Down);
+		context = { wasm: new FormulaContext(), sources: new Map(), rounding: 'none' };
 		contexts.set(sheet, context);
 	}
 	const { wasm, sources } = context;
+	// Read here, like the sources below, so a caller's $derived follows the setting.
+	const { rounding } = getSheetSettings(sheet);
+	if (context.rounding !== rounding) {
+		wasm.set_rounding(wasmRounding[rounding]);
+		context.rounding = rounding;
+	}
 
 	const visited = new Set<string>();
 	let visits = 0;

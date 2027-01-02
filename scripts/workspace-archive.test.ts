@@ -4,7 +4,7 @@ import { createDefinition } from '../src/lib/custom-blocks/model';
 import type { CustomBlockDefinition, PopulatedNode } from '../src/lib/custom-blocks/types';
 import { defaultThemeStylesheets } from '../src/lib/themes/styles';
 import { CustomBlockRepository } from '../src/lib/custom-blocks/repository';
-import { sampleDocument, initialFields } from '../src/sample';
+import { sampleDocument, initialFields, initialSettings } from '../src/sample';
 import {
 	parseDocument,
 	parseFormulas,
@@ -29,6 +29,7 @@ function archive(): WorkspaceArchive {
 	return {
 		document: sampleDocument,
 		formulas: structuredClone(initialFields),
+		settings: { rounding: 'up' },
 		theme: { ...defaultThemeStylesheets, base: '.sheet-content { color: red; }' },
 		// Deliberately not alphabetical: order is the CSS cascade order.
 		blocks: [
@@ -62,6 +63,9 @@ test('invalid archives are rejected before anything is applied', async () => {
 	await expect(
 		broken((zip) => zip.file('formulas.json', '{"1bad":{"formula":"1"}}'))
 	).rejects.toThrow('Invalid formula field');
+	await expect(
+		broken((zip) => zip.file('settings.json', '{"rounding":"sideways"}'))
+	).rejects.toThrow('Unknown rounding: sideways');
 	await expect(broken((zip) => zip.file('blocks/orphan.css', '.x {}'))).rejects.toThrow(
 		'blocks/orphan.json'
 	);
@@ -77,8 +81,11 @@ test('the sheet document and formulas persist through the repository', async () 
 	});
 	expect(await repository.readDocument()).toBeNull();
 	expect(await repository.readFormulas()).toBeNull();
+	expect(await repository.readSettings()).toBeNull();
 	await repository.writeDocument(JSON.stringify(sampleDocument));
 	await repository.writeFormulas(JSON.stringify(initialFields));
+	await repository.writeSettings(JSON.stringify(initialSettings));
 	expect(parseDocument((await repository.readDocument())!)).toEqual(sampleDocument);
 	expect(parseFormulas((await repository.readFormulas())!)).toEqual(initialFields);
+	expect(JSON.parse((await repository.readSettings())!)).toEqual(initialSettings);
 });

@@ -3,6 +3,7 @@
 	import PopoverMenu from '#lib/components/popover/PopoverMenu.svelte';
 	import PopoverMenuItem from '#lib/components/popover/PopoverMenuItem.svelte';
 	import Switch from '#lib/components/Switch.svelte';
+	import SheetSettingsDialog from '#lib/panels/SheetSettingsDialog.svelte';
 	import UnappliedJsonDialog from '#lib/components/UnappliedJsonDialog.svelte';
 	import type { Tab } from '#lib/types/shared';
 	import { getViewState } from '#lib/viewState.svelte';
@@ -35,6 +36,8 @@
 		picker.value = '';
 	}
 
+	let settingsOpen = $state(false);
+
 	let definitionMenu: HTMLDivElement;
 </script>
 
@@ -66,6 +69,13 @@
 				hidden
 			/>
 			<Button title="Open" elemType="label" id="file-open-btn" for="file-picker">📂</Button>
+			<Button
+				title="Sheet settings"
+				aria-label="Sheet settings"
+				onclick={() => (settingsOpen = true)}
+			>
+				⚙️
+			</Button>
 		</div>
 
 		<PopoverMenu
@@ -100,6 +110,10 @@
 		aria-label="Editor mode"
 	/>
 </header>
+
+{#if settingsOpen}
+	<SheetSettingsDialog onclose={() => (settingsOpen = false)} />
+{/if}
 
 {#if savePrompt}
 	<UnappliedJsonDialog
