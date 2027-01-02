@@ -17,7 +17,13 @@ export const areas = {
 		'formula-label',
 		'text-spans'
 	],
-	formulas: ['dialog-host', 'formula-dialog', 'formula-label', 'wizard-fixture'],
+	formulas: [
+		'dialog-host',
+		'formula-dialog',
+		'formula-label',
+		'formula-rounding',
+		'wizard-fixture'
+	],
 	rolls: ['click-to-roll', 'dialog-host', 'play-mode', 'roll-placement'],
 	header: ['header-block', 'node-type-assumptions'],
 	layout: ['dropdowns', 'play-mode', 'side-panes'],

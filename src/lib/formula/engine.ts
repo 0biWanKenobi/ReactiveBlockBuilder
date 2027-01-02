@@ -1,4 +1,4 @@
-import { CompiledFormula, FormulaContext } from '@0biwankenobi/dice-wasm';
+import { CompiledFormula, FormulaContext, Rounding } from '@0biwankenobi/dice-wasm';
 
 /** How a formula is rolled: its own dice ("as is") or added to another formula's roll. */
 export type FormulaRoll = 'as is' | 'bonus';
@@ -79,6 +79,9 @@ function synchronize(sheet: Sheet, id: string): FormulaContext {
 	let context = contexts.get(sheet);
 	if (!context) {
 		context = { wasm: new FormulaContext(), sources: new Map() };
+		// Every formula's result rounds down, as in most tabletop games. Plain numbers
+		// such as 2.5 stay as written, and ceil() still rounds up where a rule says so.
+		context.wasm.set_rounding(Rounding.Down);
 		contexts.set(sheet, context);
 	}
 	const { wasm, sources } = context;
