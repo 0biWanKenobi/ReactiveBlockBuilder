@@ -5,7 +5,7 @@
     "": {
       "name": "reactiveblockbuilder",
       "dependencies": {
-        "@0biwankenobi/dice-wasm": "https://github.com/0biWanKenobi/dice-wasm/releases/download/v0.2.1/dice-wasm-v0.2.1.tgz",
+        "@0biwankenobi/dice-wasm": "https://github.com/0biWanKenobi/dice-wasm/releases/download/v0.4.0/dice-wasm-v0.4.0.tgz",
         "@codemirror/lang-css": "^6.3.1",
         "@codemirror/lang-json": "^6.0.2",
         "@tiptap/core": "^3.35.0",
@@ -45,7 +45,7 @@
     },
   },
   "packages": {
-    "@0biwankenobi/dice-wasm": ["@0biwankenobi/dice-wasm@https://github.com/0biWanKenobi/dice-wasm/releases/download/v0.2.1/dice-wasm-v0.2.1.tgz", {}, "sha512-SwyJnqn8jZmi238xRPvPKgoVWy8XVmva7uG/F4B0PwZOKHvnOtrqbVpK6WofEryN/u2gBk93/LrxLDkWrV7LSQ=="],
+    "@0biwankenobi/dice-wasm": ["@0biwankenobi/dice-wasm@https://github.com/0biWanKenobi/dice-wasm/releases/download/v0.4.0/dice-wasm-v0.4.0.tgz", {}, "sha512-O3nB3td6ylmDOxbs6r+2Aqpk2rO8h+rVG1g+yPvjAcbzwRpVae3YCYn+dXQTsPmHwfNvgUSl0x2pefrDrW5Kvw=="],
 
     "@babel/runtime": ["@babel/runtime@7.29.10", "", {}, "sha512-NpugTzbKgGrNe45Ui32cN8vCFFMxVtP/9rtfwv0nP5FRDAjvYBxJcLVpYA9mr1jxP6cnIT7x9LUzuDTbWYYNRA=="],
 

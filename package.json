@@ -36,7 +36,7 @@
 		"svelte": "^5.0.0"
 	},
 	"dependencies": {
-		"@0biwankenobi/dice-wasm": "https://github.com/0biWanKenobi/dice-wasm/releases/download/v0.2.1/dice-wasm-v0.2.1.tgz",
+		"@0biwankenobi/dice-wasm": "https://github.com/0biWanKenobi/dice-wasm/releases/download/v0.4.0/dice-wasm-v0.4.0.tgz",
 		"@codemirror/lang-css": "^6.3.1",
 		"@codemirror/lang-json": "^6.0.2",
 		"@tiptap/core": "^3.35.0",

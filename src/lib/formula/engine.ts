@@ -134,6 +134,14 @@ export function resolve(sheet: Sheet, id: string): Resolution {
 }
 
 /**
+ * Whether the formula has dice, its own or through the formulas it references. Cheaper than
+ * {@link resolve}, which already includes it. Throws on unknown or circular references.
+ */
+export function rollable(sheet: Sheet, id: string): boolean {
+	return synchronize(sheet, id).rollable(id);
+}
+
+/**
  * Includes the formulas referenced by the one we look up, including indirect dependencies.
  */
 export function resolveWithDependencies(sheet: Sheet, id: string): ResolutionExt {

@@ -8,6 +8,7 @@ import {
 	inspectFormula,
 	resolve,
 	resolveWithDependencies,
+	rollable,
 	type RollOutcome,
 	type Sheet
 } from './engine';
@@ -20,7 +21,7 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
 /** Whether a sheet formula rolls dice, its own or through the formulas it references. */
 function isRollable(sheet: Sheet, id: string): boolean {
 	try {
-		return resolve(sheet, id).rollable;
+		return rollable(sheet, id);
 	} catch {
 		return false;
 	}
