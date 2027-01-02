@@ -30,8 +30,9 @@
 	const resolved = $derived.by(() => {
 		return resolveFormula({ sheet, field: property.field });
 	});
+	const hasDice = $derived(resolved.value?.rollable);
 	/** Its own dice, or a bonus added to another formula's roll. */
-	const rollable = $derived(!resolved.error && canRoll(sheet, property.field));
+	const rollable = $derived(!resolved.error && canRoll(sheet, property.field, hasDice));
 	const rolled = $derived(rolls.length > 0);
 	const motion = $derived(prefersReducedMotion.current ? 0 : 1);
 

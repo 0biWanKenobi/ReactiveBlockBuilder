@@ -92,17 +92,20 @@ export function baseDieCandidates(sheet: Sheet, selfId: string | null): string[]
 	});
 }
 
-/** Whether the formula can be rolled from the sheet. */
-export function canRoll(sheet: Sheet, id: string): boolean {
+/**
+ * Whether the formula can be rolled from the sheet: it has dice, or adds to a base die.
+ * Pass `hasDice` (`Resolution.rollable`) when the formula is already resolved.
+ */
+export function canRoll(sheet: Sheet, id: string, hasDice?: boolean): boolean {
 	const field = sheet[id];
 	if (!field) return false;
 	if (field.roll === 'bonus') return !!field.baseDie && Object.hasOwn(sheet, field.baseDie);
-	return isRollable(sheet, id);
+	return hasDice ?? isRollable(sheet, id);
 }
 
 /** Whether tapping a block of this formula in Play mode rolls it. */
-export function rollsOnClick(sheet: Sheet, id: string): boolean {
-	return sheet[id]?.onClick !== 'nothing' && canRoll(sheet, id);
+export function rollsOnClick(sheet: Sheet, id: string, hasDice?: boolean): boolean {
+	return sheet[id]?.onClick !== 'nothing' && canRoll(sheet, id, hasDice);
 }
 
 /** Rolls a formula. A bonus formula rolls its base die and adds its own value or roll. */

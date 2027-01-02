@@ -229,3 +229,82 @@ export async function testClickToRoll(page) {
 		);
 	}
 }
+
+/** A bonus rolls through its base die, so having dice and being able to roll differ. */
+export async function testBonusRollsOnClick(page) {
+	const errors = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	const canvas = page.locator('.main-pane .sheet-document');
+	await canvas.waitFor({ state: 'visible' });
+
+	const fields = {
+		T_DICE: { formula: '1d20' },
+		T_PLAIN: { formula: '3' },
+		T_BONUS: { formula: '3', roll: 'bonus', baseDie: 'T_DICE' },
+		T_NO_BASE: { formula: '1d4', roll: 'bonus' }
+	};
+	const ids = Object.keys(fields);
+	const expected = { T_DICE: true, T_PLAIN: false, T_BONUS: true, T_NO_BASE: false };
+
+	const rolls = await page.evaluate(async (fields) => {
+		const { rollsOnClick } = await import('/src/lib/formula/fields.ts');
+		const { resolve } = await import('/src/lib/formula/engine.ts');
+		for (const [id, field] of Object.entries(fields)) window.sheet[id] = { id, ...field };
+		const all = (hasDice) =>
+			Object.fromEntries(
+				Object.keys(fields).map((id) => [id, rollsOnClick(window.sheet, id, hasDice(id))])
+			);
+		return {
+			omitted: all(() => undefined),
+			passed: all((id) => resolve(window.sheet, id).rollable)
+		};
+	}, fields);
+	assert.deepEqual(rolls.omitted, expected, 'rollsOnClick without hasDice');
+	assert.deepEqual(rolls.passed, expected, 'rollsOnClick with hasDice');
+
+	await canvas.evaluate(
+		(element, ids) =>
+			element.editor
+				.chain()
+				.setMeta('rbbCustomNodeSync', true)
+				.setContent({
+					type: 'doc',
+					content: [
+						...ids.map((id) => ({
+							type: 'formula',
+							attrs: { field: id, label: id, showLabel: true }
+						})),
+						{
+							type: 'element',
+							attrs: {
+								properties: ids.map((id) => ({ label: id, field: id })),
+								notes: [],
+								clickAction: 'properties'
+							}
+						}
+					]
+				})
+				.run(),
+		ids
+	);
+	await page
+		.getByRole('group', { name: 'Editor mode', exact: true })
+		.getByRole('button', { name: 'Play' })
+		.click();
+
+	const details = page.locator('dialog.rbb-dialog');
+	const checkRolls = async (where, name) => {
+		for (const id of ids) {
+			const count = await where.getByRole('button', { name: name(id) }).count();
+			assert.equal(count, expected[id] ? 1 : 0, `Roll button for ${id}`);
+		}
+	};
+	await canvas.getByRole('button', { name: /^Roll T_DICE:/ }).waitFor({ state: 'visible' });
+	await checkRolls(canvas, (id) => new RegExp(`^Roll ${id}:`));
+	await canvas.locator('.rbb-element-block').click();
+	await details.waitFor({ state: 'visible' });
+	await checkRolls(details, (id) => new RegExp(`^Roll ${id}$`));
+
+	assert.deepEqual(errors, []);
+	return 'Rolls on click: dice, plain numbers and bonus formulas passed';
+}

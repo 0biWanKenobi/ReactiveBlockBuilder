@@ -11,6 +11,7 @@
 	let { attrs, sheet, viewState }: { attrs: Attrs; sheet: Sheet; viewState: ViewState } = $props();
 
 	const evaluated = $derived(resolveFormula({ sheet, field: attrs.field }));
+	const hasDice = $derived(evaluated.value?.rollable);
 	const shownValue = $derived.by(() => {
 		const value = evaluated.value;
 		if (value?.rollable) return value.expression;
@@ -18,7 +19,7 @@
 	});
 	/** The value is the control: only in Play mode, and only when the formula rolls on click. */
 	const clickable = $derived(
-		viewState.mode === 'play' && !evaluated.error && rollsOnClick(sheet, attrs.field)
+		viewState.mode === 'play' && !evaluated.error && rollsOnClick(sheet, attrs.field, hasDice)
 	);
 	/** What a tap rolls: its own dice, or its base die plus this value. */
 	const rolled = $derived.by(() => {
